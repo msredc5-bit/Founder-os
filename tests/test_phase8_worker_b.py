@@ -165,16 +165,35 @@ class TestItem9EventTrigger:
         assert all(j["action"] in ("watch", "report", "draft")
                    for j in job_definitions())
 
-    @pytest.mark.skip(reason="[NOT TESTED] No event bus exists in the "
-                      "repo (grep: no event_bus / EventBus / subscribe "
-                      "in 00-CEO-Core, scripts, or the agency engine) "
-                      "— Phase 0 audit gap. The real trigger paths "
-                      "(n8n webhook, scheduler due) are tested above; "
-                      "a bus-based 'Prospect Reply event triggers "
-                      "classification' flow cannot be tested until "
-                      "the bus is built.")
-    def test_event_bus_prospect_reply(self):
-        raise AssertionError("no event bus to test")
+    def test_event_bus_prospect_reply(self, tmp_path):
+        """FOUNDER OS F4: the event bus exists — a Prospect Reply
+        event triggers classification (reply_triage) via a
+        subscriber. The subscriber only classifies; nothing is
+        sent (sendable is always False in Phase 3)."""
+        import event_bus
+        import reply_triage
+
+        bus = event_bus.EventBus(
+            log_path=str(tmp_path / "events.jsonl"))
+        classified = []
+
+        def _classify(event):
+            payload = event["payload"]
+            classified.append(reply_triage.triage(
+                payload["channel"], payload["sender"],
+                payload["text"]))
+
+        bus.subscribe("prospect.reply", _classify)
+        bus.emit("prospect.reply",
+                 {"channel": "gmail", "sender": "owner@example.com",
+                  "text": "Hi, this looks interesting — can we book "
+                          "a demo?"},
+                 source="test")
+        assert len(classified) == 1
+        assert classified[0]["verdict"] == "hot_lead"
+        assert classified[0]["sendable"] is False
+        events, _ = bus.read_events("prospect.reply")
+        assert len(events) == 1
 
 
 # ---------------------------------------------------------------- item 10
@@ -564,26 +583,52 @@ class TestItem14PolicyBasedExecution:
         gw.approve(req["id"], gate_word="go", decided_by="Boss")
         assert gw.is_approved(req["id"]) is True
 
-    def test_no_policy_engine_api_exists(self):
-        """The bounded policy model was approved in principle, not
-        built: the gateway exposes no policy evaluation, and no
-        policy module exists to import."""
+    def test_policy_engine_api_exists(self):
+        """FOUNDER OS F4: the policy engine is built — the module
+        imports and the engine evaluates. The ApprovalGateway
+        itself still has no policy method: the engine sits BEHIND
+        the gate, it does not replace it."""
         import importlib.util
-        assert importlib.util.find_spec("policy_engine") is None
+        import policy_engine
+
+        assert importlib.util.find_spec("policy_engine") is not None
+        engine = policy_engine.PolicyEngine()
+        assert engine.evaluate(
+            {"kind": "research", "detail": "x"})["decision"] == "allow"
+        assert engine.evaluate(
+            {"kind": "send", "detail": "x"})["decision"] == "block"
         assert not hasattr(ApprovalGateway, "evaluate_policy")
         assert not hasattr(ApprovalGateway, "check_policy")
         assert not hasattr(ApprovalGateway, "policy")
 
-    @pytest.mark.skip(reason="[NOT TESTED] Bounded policy-based "
-                      "execution (pre-approved campaign policy: "
-                      "audience, templates, volume, frequency, "
-                      "restrictions) was approved in principle "
-                      "2026-11-24 but NOT built — Phase 0 audit gap. "
-                      "Only per-action gates exist (tested above). "
-                      "Do not mistake the per-action approval flow "
-                      "for the policy engine.")
     def test_policy_engine_execution(self):
-        raise AssertionError("no policy engine to test")
+        """FOUNDER OS F4: bounded policy execution — internal work
+        is autonomous, an external action without a pre-approved
+        campaign policy is blocked, and a matching policy allows
+        it (the Founder's gate word is still required separately
+        through the ApprovalGateway)."""
+        import policy_engine
+
+        engine = policy_engine.PolicyEngine()
+        policy = {
+            "id": "campaign-test-001", "allowed_kinds": ["send"],
+            "audience": "pa-plumbers", "templates": ["day4-batch"],
+            "volume_per_day": 25, "frequency": "daily",
+            "restrictions": ["no weekends"], "approved_by": "Boss",
+            "approved_at": "2026-11-28T00:00:00Z", "expires_at": None,
+        }
+        assert engine.evaluate(
+            {"kind": "send", "detail": "x"})["decision"] == "block"
+        decision = engine.evaluate(
+            {"kind": "send", "agent": "chief_of_staff_agency",
+             "tool": "gmail_send", "template": "day4-batch",
+             "audience": "pa-plumbers", "volume": 25,
+             "campaign_policy": policy, "detail": "x"})
+        assert decision["decision"] == "allow"
+        assert decision["policy_id"] == "campaign-test-001"
+        assert engine.evaluate(
+            {"kind": "spend", "campaign_policy": policy,
+             "detail": "$5"})["decision"] == "require_founder_approval"
 
 
 # ---------------------------------------------------------------- item 15
@@ -669,7 +714,7 @@ class TestItem15ProviderFailure:
         good = _FakeProvider("gemini-live", "gemini-3.5-flash-lite",
                              lambda p: "live answer")
         adapter = LiveBrainAdapter(_FakeMockBrain(),
-                                   live_provider=good, mode="development")
+                                   live_provider=good, mode="development", data_class="test")
         assert adapter.complete("hello") == "live answer"
         assert adapter.mode == "live"
         assert adapter.live_calls == 1
@@ -680,7 +725,7 @@ class TestItem15ProviderFailure:
         paid = _FakeProvider("openai-live", "gpt-4o",
                              lambda p: "paid answer")
         adapter = LiveBrainAdapter(_FakeMockBrain(),
-                                   live_provider=paid, mode="development")
+                                   live_provider=paid, mode="development", data_class="test")
         out = adapter.complete("hello")
         assert out.startswith("[MOCK]")
         assert paid.calls == 0  # blocked BEFORE any call
@@ -700,7 +745,7 @@ class TestItem15ProviderFailure:
                                lambda p: "second answer")
         adapter = LiveBrainAdapter(
             _FakeMockBrain(), live_providers=[first, second],
-            mode="development")
+            mode="development", data_class="test")
         out = adapter.complete("hello")
         assert out.startswith("[MOCK]")
         assert first.calls == 1
@@ -719,7 +764,7 @@ class TestItem15ProviderFailure:
                                lambda p: "second answer")
         adapter = LiveBrainAdapter(
             _FakeMockBrain(), live_providers=[first, second],
-            mode="development")
+            mode="development", data_class="test")
         assert adapter.complete("hello") == "second answer"
         assert first.calls == 1 and second.calls == 1
         assert adapter.rate_limited is False
@@ -735,7 +780,7 @@ class TestItem15ProviderFailure:
                              lambda p: "good answer")
         adapter = LiveBrainAdapter(
             _FakeMockBrain(), live_providers=[bad, good],
-            mode="development")
+            mode="development", data_class="test")
         assert adapter.complete("hello") == "good answer"
         # The 401 failure was logged as an error, not a rate stop.
         statuses = [r["status"] for r in free_only_guard.get_call_log()]
@@ -748,7 +793,7 @@ class TestItem15ProviderFailure:
         only = _FakeProvider("gemini-live", "gemini-3.5-flash-lite",
                              _boom)
         adapter = LiveBrainAdapter(_FakeMockBrain(),
-                                   live_provider=only, mode="development")
+                                   live_provider=only, mode="development", data_class="test")
         out = adapter.complete("hello")
         assert out.startswith("[MOCK]")
         assert adapter.last_failure is not None

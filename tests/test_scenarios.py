@@ -185,15 +185,13 @@ class TestScenarioC:
 
 # ---------------------------------------------------------------- Scenario D
 class TestScenarioD:
-    def test_qa_failure_recovery_not_tested_gap(self):
-        """D: [NOT TESTED] — a QA failure verdict exists
-        (tenant_qa.run_qa -> "fail"), but NO code creates a recovery
-        task or notifies a manager on failure (see
-        test_tenant.py::TestReceptionistQA::
-        test_qa_failure_has_no_recovery_task_mechanism). This test
-        pins the verdict half so the gap is visible, and fails if
-        someone later adds a recovery path without wiring this test
-        to it."""
+    def test_qa_failure_recovery_flow(self, tmp_path):
+        """D: [FOUNDER OS F4] — a QA failure verdict now drives the
+        recovery flow: run_qa -> "fail" -> handle_qa_failure ->
+        quarantine recovery task + manager notification (recorded
+        event + taskboard-visible entry, never a send)."""
+        import event_bus
+        import qa_recovery
         import tenant_qa
         import tenant_schema
         tenant = tenant_schema.synthetic_tenant()
@@ -203,10 +201,15 @@ class TestScenarioD:
         assert result["verdict"] == "fail"
         assert [c for c in result["checks"]
                 if c["id"] == "no_price_quoted"][0]["passed"] is False
-        pytest.xfail(
-            "Scenario D recovery leg: no recovery-task or "
-            "manager-notification mechanism exists yet — see "
-            "test_tenant.py gap test")
+        bus = event_bus.EventBus(
+            log_path=str(tmp_path / "events.jsonl"))
+        summary = qa_recovery.handle_qa_failure(
+            result, store_dir=str(tmp_path), bus=bus)
+        assert summary["route"] == "quarantine"
+        assert summary["recovery_task"] and summary["notification"]
+        events, _ = bus.read_events()
+        assert [e["type"] for e in events] == [
+            "qa.failed", "recovery.created", "manager.notified"]
 
 
 # ---------------------------------------------------------------- Scenario G

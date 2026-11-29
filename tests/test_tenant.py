@@ -166,12 +166,16 @@ class TestReceptionistQA:
         result = run_qa(synthetic_tenant(), None)
         assert result["verdict"] == "fail"
 
-    def test_qa_failure_has_no_recovery_task_mechanism(self):
-        """GAP (honest): tenant_qa.run_qa returns a verdict only.
-        No function in tenant_qa (or anywhere it calls) creates a
-        recovery task or notifies a manager on failure — Scenario D
-        is therefore [NOT TESTED] as an end-to-end recovery flow.
-        This test pins the gap so a future fix flips it."""
+    def test_qa_failure_creates_recovery_task_and_notifies_manager(
+            self, tmp_path):
+        """FOUNDER OS F4 (was the pinned gap): a QA failure now
+        creates a bounded recovery task and notifies the manager —
+        as a recorded event + a taskboard-visible entry, never a
+        send. run_qa itself stays pure: it returns a verdict only,
+        with no recovery fields on the result."""
+        import event_bus
+        import qa_recovery
+
         assert not hasattr(tenant_qa, "create_recovery_task")
         assert not hasattr(tenant_qa, "notify_manager")
         assert "recovery" not in dir(tenant_qa)
@@ -182,3 +186,13 @@ class TestReceptionistQA:
         assert result["verdict"] == "fail"
         assert "recovery_task" not in result
         assert "notified_manager" not in result
+        bus = event_bus.EventBus(
+            log_path=str(tmp_path / "events.jsonl"))
+        summary = qa_recovery.handle_qa_failure(
+            result, store_dir=str(tmp_path), bus=bus)
+        assert summary["route"] == "quarantine"
+        assert summary["recovery_task"] and summary["notification"]
+        assert summary["manager"] == "chief_of_staff_agency"
+        events, _ = bus.read_events()
+        assert [e["type"] for e in events] == [
+            "qa.failed", "recovery.created", "manager.notified"]
