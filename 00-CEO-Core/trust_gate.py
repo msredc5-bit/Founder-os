@@ -55,6 +55,13 @@ import re
 import uuid
 from datetime import datetime, timedelta, timezone
 
+try:
+    from store_io import write_json_atomic
+except ImportError:  # direct script run from another directory
+    import sys
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from store_io import write_json_atomic  # noqa: E402
+
 # ---------------------------------------------------------------------------
 # Paths / config
 # ---------------------------------------------------------------------------
@@ -392,8 +399,9 @@ class ConfirmationStore:
         parent = os.path.dirname(self.confirmations_path)
         if parent:
             os.makedirs(parent, exist_ok=True)
-        with open(self.confirmations_path, "w", encoding="utf-8") as f:
-            json.dump(payload, f, indent=2, ensure_ascii=False)
+        # F10 (H5) — atomic write: a crash mid-save must never leave a
+        # torn confirmations.json (byte-identical output to the old write).
+        write_json_atomic(self.confirmations_path, payload)
 
     def create(self, action, args, question, requested_by="Main CEO Bot"):
         """A new confirmation + a linked approval request in the gateway.

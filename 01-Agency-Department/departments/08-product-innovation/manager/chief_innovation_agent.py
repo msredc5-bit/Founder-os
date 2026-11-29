@@ -86,6 +86,7 @@ class ChiefInnovationAgent:
     task_kind = "manage_product_innovation"
     gate = "ok"
     department = "08-product-innovation"
+    manager_key = "dept_innovation"
     role = "Chief Innovation Agent"
 
     def _gateway(self, approvals_path=None):
@@ -154,7 +155,144 @@ class ChiefInnovationAgent:
         spec.loader.exec_module(mod)
         return getattr(mod, entry["class"])()
 
+    def _wiring(self):
+        """manager_wiring lazy-load — departments/ is not on sys.path
+        when the Chief loads this file via importlib, so the path is
+        computed from __file__ (same pattern as _gateway)."""
+        here = os.path.dirname(os.path.abspath(__file__))
+        departments_dir = os.path.normpath(os.path.join(here, "..", ".."))
+        if departments_dir not in sys.path:
+            sys.path.insert(0, departments_dir)
+        import manager_wiring
+        return manager_wiring
+
     def run(self, task, brain=None, gateway=None, approvals_path=None):
+        """F5 wrapper: policy-evaluate + emit lifecycle events, then
+        delegate to _run_draft (the pre-F5 draft logic, unchanged).
+
+        The policy decision is recorded on the result ("policy" key)
+        and a block / escalate decision is emitted as a
+        policy.blocked / policy.escalated event. It never overrides
+        the ApprovalGateway: a blocked or escalated action routes
+        INTO the existing gateway flow (pending-approval) — the
+        gateway IS the Founder-approval path the policy escalates
+        to. The Chief-visible status is unchanged by this wrapper.
+        The wrapper never raises for wiring failures: a missing
+        manager_wiring degrades to a fail-closed policy decision
+        and the draft still runs.
+        """
+        task = task or {}
+        title = task.get("title") or self.role
+        try:
+            wiring = self._wiring()
+        except Exception:
+            wiring = None
+        if wiring is not None:
+            payload = task.get("payload")
+            campaign = (payload.get("campaign_policy")
+                        if isinstance(payload, dict) else None)
+            campaign = campaign or task.get("campaign_policy")
+            policy = wiring.evaluate_policy(
+                self.manager_key, task.get("gated_action"), title,
+                campaign)
+            wiring.emit_event(
+                "task.received",
+                {"task_id": task.get("id"), "title": title,
+                 "task_kind": task.get("task_kind") or self.task_kind,
+                 "manager": self.manager_key},
+                source=type(self).__name__)
+            if policy["decision"] == "block":
+                wiring.emit_event(
+                    "policy.blocked",
+                    {"manager": self.manager_key,
+                     "kind": policy.get("kind"),
+                     "rule": policy.get("rule"),
+                     "reason": policy.get("reason")},
+                    source=type(self).__name__)
+            elif policy["decision"] == "require_founder_approval":
+                wiring.emit_event(
+                    "policy.escalated",
+                    {"manager": self.manager_key,
+                     "kind": policy.get("kind"),
+                     "rule": policy.get("rule"),
+                     "reason": policy.get("reason")},
+                    source=type(self).__name__)
+        else:
+            policy = {
+                "decision": "require_founder_approval",
+                "reason": "manager_wiring unavailable — fail-closed",
+                "rule": "wiring-unavailable-fail-closed",
+                "escalate": True, "policy_id": None, "kind": None,
+            }
+        result = self._run_draft(task, brain, gateway, approvals_path)
+        if not isinstance(result, dict):
+            result = {
+                "status": "error",
+                "output": str(result),
+                "notes": "manager returned a non-dict result",
+                "draft_only": True,
+                "mock_brain": True,
+                "gate": self.gate,
+            }
+        result["policy"] = policy
+        if wiring is not None:
+            status = result.get("status")
+            if status == "pending-approval":
+                approval = result.get("approval") or {}
+                if not isinstance(approval, dict):
+                    approval = {}
+                wiring.emit_event(
+                    "approval.requested",
+                    {"manager": self.manager_key,
+                     "approval_id": approval.get("id"),
+                     "action": approval.get("action"),
+                     "title": title},
+                    source=type(self).__name__)
+            elif status == "draft-ready":
+                wiring.emit_event(
+                    "task.completed",
+                    {"task_id": task.get("id"), "title": title,
+                     "task_kind": task.get("task_kind") or self.task_kind,
+                     "manager": self.manager_key},
+                    source=type(self).__name__)
+            else:
+                wiring.emit_event(
+                    "task.failed",
+                    {"task_id": task.get("id"), "title": title,
+                     "task_kind": task.get("task_kind") or self.task_kind,
+                     "manager": self.manager_key,
+                     "reason": str(status)},
+                    source=type(self).__name__)
+        return result
+
+    def review_qa_notifications(self, store_dir=None):
+        """Pending QA-failure notifications for this department: the
+        "notified" qa_recovery records for this manager, each with
+        its bounded route. Read-only; never raises."""
+        try:
+            wiring = self._wiring()
+        except Exception:
+            wiring = None
+        if wiring is None:
+            return {"manager": self.manager_key, "pending": [],
+                    "routes": {},
+                    "error": "manager_wiring unavailable"}
+        return wiring.review_qa_notifications(self.manager_key, store_dir)
+
+    def compile_report(self, store_dir=None, tasks=None, runs=None):
+        """Compile this department's report via the shared
+        department_runtime (reports/report.py). Never raises."""
+        try:
+            wiring = self._wiring()
+        except Exception:
+            wiring = None
+        if wiring is None:
+            return {"department": self.department,
+                    "error": "manager_wiring unavailable"}
+        return wiring.compile_manager_report(
+            self.department, store_dir=store_dir, tasks=tasks, runs=runs)
+
+    def _run_draft(self, task, brain=None, gateway=None, approvals_path=None):
         """Running a specialist worker and returning its DRAFT. If it does not load,
         a DRAFT of the delegation plan (fallback). Writes no file, touches no network."""
         task = task or {}
