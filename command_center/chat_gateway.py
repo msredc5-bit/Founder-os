@@ -16,10 +16,15 @@ What this module does NOT do:
     Boss executes it himself.
   * It never invents a task type. Input it cannot map returns
     status "clarify" with the command list — no guessing.
-  * It never calls a live brain, network, send, publish, spend or
-    delete path. Execution is run_office.py in a SUBPROCESS (the
-    two vendored `src` packages collide in one process — F8
-    finding — so the gateway never imports a Chief itself).
+  * It tries the live brain FIRST (one-click app, 2026-11-29):
+    chat_gateway asks scripts/brain_interpret.py (a SUBPROCESS,
+    same pattern as run_office.py) to interpret the message into
+    a run_office task. When the brain is mock or unavailable the
+    keyword parser below decides instead — the chat works either
+    way. The brain NEVER sets a gated action or a gate word; those
+    come from the KNOWN_TYPES table only. It never calls a send,
+    publish, spend or delete path.
+  * It never executes a gated action itself. A gated task comes
   * It never attaches the gate word "ok" from chat text — "ok" is
     too common a casual word. Ok-gated drafts are approved in the
     Approval Center (module 11).
@@ -36,6 +41,11 @@ import sys
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RUN_OFFICE = os.path.join(REPO_ROOT, "scripts", "run_office.py")
+# Live-brain interpretation runs as a SUBPROCESS (same pattern as
+# run_office.py — the gateway stays stdlib-only and no vendored
+# `src` package ever loads into the taskboard server process).
+BRAIN_INTERPRET = os.path.join(REPO_ROOT, "scripts", "brain_interpret.py")
+BRAIN_TIMEOUT_S = 60
 DEFAULT_STORE_DIR = os.path.join(REPO_ROOT, "store")
 RUN_TIMEOUT_S = 300
 MAX_MESSAGE_LEN = 2000
@@ -209,6 +219,41 @@ def _word_present(word, text):
     return re.search(r"\b" + re.escape(word) + r"\b", text) is not None
 
 
+def _run_brain_interpret(message, business=None,
+                         timeout=BRAIN_TIMEOUT_S):
+    """Subprocess call to scripts/brain_interpret.py. Returns the
+    parsed JSON dict, or None on any failure (script missing,
+    timeout, bad JSON, non-zero exit). Never raises — the caller
+    falls back to the keyword parser."""
+    cmd = [sys.executable, BRAIN_INTERPRET, "--message", message]
+    if business:
+        cmd += ["--business", business]
+    try:
+        proc = subprocess.run(cmd, capture_output=True, text=True,
+                              timeout=timeout)
+    except (subprocess.TimeoutExpired, OSError):
+        return None
+    if proc.returncode != 0:
+        return None
+    try:
+        data = json.loads((proc.stdout or "").strip())
+    except json.JSONDecodeError:
+        return None
+    return data if isinstance(data, dict) else None
+
+
+def interpret_with_brain(message, business=None):
+    """Try the live brain FIRST. Returns the brain_interpret.py
+    status dict ({"status": "ok"|"mock"|"unmapped"|"error", ...}).
+    On "mock" (this VM) or any failure the caller falls back to
+    the keyword parser. Never raises."""
+    result = _run_brain_interpret(message, business=business)
+    if result is None:
+        return {"status": "error",
+                "detail": "brain_interpret.py did not answer"}
+    return result
+
+
 def parse_message(message, business=None):
     """Parse typed input into a run_office task (or a clarify reply).
 
@@ -262,8 +307,20 @@ def parse_message(message, business=None):
                          + "; ".join(f"'{e}'" for e in COMMAND_EXAMPLES)
                          + "."}
 
-    # 3. Gated action — only on an explicit execution verb that
-    #    matches the mapped type's gate word.
+    return _build_task(business, task_type, raw)
+
+
+def _build_task(business, task_type, raw):
+    """Task dict + gated action + reply for a mapped (business, type).
+
+    The gate word comes from KNOWN_TYPES only. A gated_action is
+    attached ONLY on an explicit execution verb in the message that
+    matches the mapped type's gate word — "ok" is never attached
+    (see the module docstring). Used by both the keyword parser
+    and the live-brain path, so the two paths can never disagree
+    about gates.
+    """
+    text = raw.strip().lower()
     gate_word = KNOWN_TYPES[business][task_type]
     gated_action = None
     if gate_word in ("send", "post it", "go"):
@@ -271,7 +328,6 @@ def parse_message(message, business=None):
             if action == gate_word and _word_present(verb, text):
                 gated_action = action
                 break
-
     task = {
         "type": task_type,
         "title": raw.strip()[:120],
@@ -382,12 +438,37 @@ def run_chat(message, business=None, store_dir=None,
     "reply" (the chat text), and "result" (the raw Chief result
     when a task ran). The store defaults to the real store; pass a
     temp store_dir for tests / sandbox runs. run_office.py points
-    its event log at the temp store when --store-dir is given."""
-    parsed = parse_message(message, business=business)
+    its event log at the temp store when --store-dir is given.
+
+    Interpretation order (one-click app): the live brain FIRST
+    (brain_interpret.py subprocess), the keyword parser when the
+    brain is mock / unmapped / unavailable. "interpretation" says
+    which path decided ("brain" | "keyword" | "none"); "brain_status"
+    is the brain's own status ("ok" | "mock" | "unmapped" | "error"
+    | "skipped"). Both paths build the task through _build_task,
+    so gates can never disagree."""
+    raw = message if isinstance(message, str) else ""
+    # Cheap guards first — no brain call for empty / over-long input.
+    if not raw.strip() or len(raw) > MAX_MESSAGE_LEN:
+        parsed = parse_message(message, business=business)
+        return {"status": "clarify", "reply": parsed["reply"],
+                "business": business, "task_type": None,
+                "gated_action": None, "result": None,
+                "interpretation": "none", "brain_status": "skipped"}
+
+    brain = interpret_with_brain(raw, business=business)
+    if brain.get("status") == "ok":
+        parsed = _build_task(brain["business"], brain["task_type"], raw)
+        interpretation = "brain"
+    else:
+        parsed = parse_message(message, business=business)
+        interpretation = "keyword"
     if parsed["status"] != "task":
         return {"status": "clarify", "reply": parsed["reply"],
                 "business": business, "task_type": None,
-                "gated_action": None, "result": None}
+                "gated_action": None, "result": None,
+                "interpretation": interpretation,
+                "brain_status": brain.get("status")}
 
     cmd = [sys.executable, RUN_OFFICE,
            "--business", parsed["business"],
@@ -405,13 +486,17 @@ def run_chat(message, business=None, store_dir=None,
                           "store path and try again."),
                 "business": parsed["business"],
                 "task_type": parsed["task_type"],
-                "gated_action": parsed["gated_action"], "result": None}
+                "gated_action": parsed["gated_action"], "result": None,
+                "interpretation": interpretation,
+                "brain_status": brain.get("status")}
     except OSError as exc:
         return {"status": "error",
                 "reply": f"Could not start run_office.py: {exc}",
                 "business": parsed["business"],
                 "task_type": parsed["task_type"],
-                "gated_action": parsed["gated_action"], "result": None}
+                "gated_action": parsed["gated_action"], "result": None,
+                "interpretation": interpretation,
+                "brain_status": brain.get("status")}
 
     result = _parse_result_stdout(proc.stdout)
     if result is None:
@@ -421,7 +506,9 @@ def run_chat(message, business=None, store_dir=None,
                           f"a result: {tail.strip() or 'no output'}"),
                 "business": parsed["business"],
                 "task_type": parsed["task_type"],
-                "gated_action": parsed["gated_action"], "result": None}
+                "gated_action": parsed["gated_action"], "result": None,
+                "interpretation": interpretation,
+                "brain_status": brain.get("status")}
 
     # run_office wraps the Chief result: {"routed_to", "status",
     # "chief_result": {...}}. The chat reply + the status come from
@@ -438,7 +525,9 @@ def run_chat(message, business=None, store_dir=None,
             "task_type": parsed["task_type"],
             "gated_action": parsed["gated_action"],
             "routed_to": routed_to,
-            "result": result}
+            "result": result,
+            "interpretation": interpretation,
+            "brain_status": brain.get("status")}
 
 
 def main(argv=None):

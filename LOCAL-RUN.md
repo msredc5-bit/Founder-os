@@ -8,6 +8,18 @@
 
 ## Running it in 3 steps
 
+### One click — the whole Command Center app
+
+In the repo folder, **double-click `run_command_center.bat`**. It
+starts the dashboard server (port 8765) **and** the taskboard
+server (port 8766), checks both are actually up, then opens the
+**Command Center** in the browser — the chat there talks to your
+own service (Main CEO / brain), drafts go through the approval
+gate, nothing goes out without your ok. To stop: close both
+windows the bat opened.
+
+`run_local.bat` still works for the dashboard only (no chat).
+
 ### Step 1 — Opening the dashboard (3D)
 
 In the repo folder, **double-click `run_local.bat`**. It will do this by itself:
@@ -168,6 +180,7 @@ dashboards\status.json  ← numbers come here (not hand-written)
 
 ## The files
 
+- `run_command_center.bat` — one-click Command Center app (dashboard 8765 + taskboard 8766 + health check, opens the Command Center)
 - `run_local.bat` — one-click dashboard (also shows brain key status)
 - `00-CEO-Core\PROVIDERS-SETUP.md` — key setup guide (all 7 providers: where the key comes from, `setx`, live-proof steps)
 - `scripts\sync_status.py` — syncs the numbers (now also writes `status.json`)

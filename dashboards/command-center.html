@@ -1090,7 +1090,7 @@
         });
         chatMessages.push({ role: "note",
           text: "Chat server not reachable — start "
-            + "scripts/taskboard_server.py (port 8766) and try again." });
+            + "run_command_center.bat (one click starts both servers) and try again." });
         renderChatTranscript();
       })
       .finally(function () {
@@ -1115,7 +1115,7 @@
     if (btn) btn.disabled = true;
     chatMessages.push({ role: "note",
       text: "Chat server not running — display only. Start "
-        + "scripts/taskboard_server.py (port 8766) and refresh." });
+        + "run_command_center.bat (one click starts both servers) and refresh." });
     renderChatTranscript();
   }
   (function wireChatInput() {
@@ -1896,7 +1896,7 @@
         pill.className = "pill warn";
         pill.textContent = "Approval server: not running — display only";
         banner.hidden = false;
-        banner.textContent = "Display only: the approval server (taskboard, port 8766) is not running, so Allow / Reject buttons are off. Start it with run_local.bat, or decide from the terminal with approval_centre.py. Nothing is auto-approved.";
+        banner.textContent = "Display only: the approval server (taskboard, port 8766) is not running, so Allow / Reject buttons are off. Start it with run_command_center.bat (one click starts both servers), or decide from the terminal with approval_centre.py. Nothing is auto-approved.";
         var ap = state.status && state.status.approvals;
         renderApprovals(ap && ap.pending ? ap.pending : [], loadTime.getTime());
         disableChat();
