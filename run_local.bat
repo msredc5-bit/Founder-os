@@ -7,12 +7,18 @@ REM      them the dashboard still works and the brain stays mock. The key
 REM      VALUES are never printed here.
 REM   1) Runs sync_status.py - refreshes dashboards\status.json from the real files
 REM   2) Runs a local server in the dashboards folder (http://localhost:8765)
-REM   3) Opens the 3D dashboard in the browser
-REM   F2 batch 1 — the Founder Command Center is at
-REM   http://localhost:8765/command-center.html (5 live modules:
-REM   Overview, Roster, CEO, Agency, Approvals). Its Allow/Reject
-REM   buttons need the approval server too (see below); without it
-REM   the Approval Center is display-only.
+REM   3) Opens the Founder Command Center in the browser
+REM   F2 batch 1 + Phase 3 batches 1-2 — the Founder Command Center is at
+REM   http://localhost:8765/command-center.html (21 live modules:
+REM   Founder Overview, Unified AI Chat, Voice Command, Personality
+REM   Switcher, Agent Team Roster, Main CEO Dashboard, Agency Dashboard,
+REM   Digital Business, Content Creation, Task Center, Approval Center,
+REM   Live Execution Monitor, Knowledge & Memory, Library, Reports Center,
+REM   Integration Center, Financial Dashboard, System Health, Settings &
+REM   Permissions, Chief of Staff Dashboard, Routines & Scheduler).
+REM   Its Allow/Reject buttons need the approval server too (see below);
+REM   without it the Approval Center is display-only. The 3D dashboard
+REM   is still at http://localhost:8765/dashboard-3d.html.
 REM What it does NOT do:
 REM   Does not run the taskboard - run it with a separate command:
 REM   python scripts\taskboard_server.py  (http://localhost:8766/)
@@ -50,9 +56,9 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
-echo [2/3] Starting local server - http://localhost:8765/dashboard-3d.html
+echo [2/3] Starting local server - http://localhost:8765/command-center.html
 echo [3/3] Opening the browser...
-start "" "http://localhost:8765/dashboard-3d.html"
+start "" "http://localhost:8765/command-center.html"
 echo.
 echo Server is running. To stop the dashboard, press Ctrl+C in this window.
-python -m http.server 8765 --directory dashboards
+python -m http.server 8765 --bind 127.0.0.1 --directory dashboards
