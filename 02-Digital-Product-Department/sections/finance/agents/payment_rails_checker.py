@@ -1,14 +1,16 @@
-"""Payment-Rails Checker — Gate 0 test steps + record of Boss's result (section agent).
+"""Payment-Rails Checker — Gate 0 test steps + record of Boss's result (REAL worker, F9).
 
 Role: write the Gate 0 test steps and record Boss's result —
-Lemon Squeezy signup (as a BD individual), and if it fails, the fallback order:
-Polar → Gumroad (as an individual, not an LLC).
+Boss approves a rail by name (Polar is the verified candidate, NOT
+approved; Lemon Squeezy is DEAD), then the signup/payout test for the
+approved rail; if the approved rail fails, the fallback order: the
+next rail (Gumroad as backup).
 Gate: no gate — this is only checking + recording.
 Gate 0 status: **NOT PASSED** — this role watches Gate 0,
 but never writes "PASSED" itself. Boss's result is recorded only when Boss
 reports it (as a verbatim quote); this agent does not change the Status line
 of gate0-status.md — it writes no file at all.
-Never does this: signs up on Lemon Squeezy / Polar / Gumroad itself;
+Never does this: signs up on any payment rail itself (Lemon Squeezy is DEAD, Polar is NOT approved);
 says Gate 0 PASSED on its own; brings Etsy into the plan (closed for
 Bangladesh — hard no); writes any file; touches the network.
 """
@@ -21,17 +23,17 @@ PHONE = "+1 (947) 223-0244"
 GATED_ACTIONS = ("send", "publish", "spend", "delete")
 
 GATE0_STEPS = [
-    "1. Go to lemonsqueezy.com — sign up as an individual (not MAINUDDIN LLC — the LLC is US-registered with no US bank, so individual is the right path).",
-    "2. Look at the payout method — check whether BD bank payout is available.",
-    "3. Tell Boss the result: pass / fail / what it said (a screenshot helps). Boss's step, ~15 min, $0.",
-    "4. If Lemon Squeezy fails (triage/blocked), test the backup rail — Polar (BD is on the seller/payout list, Stripe Connect Express).",
-    "5. If Polar also fails, Gumroad — BD bank payout exists, must register as an individual (not an LLC).",
+    "1. Boss approves a payment rail by name (Polar is the verified candidate — NOT approved; Lemon Squeezy is DEAD, never test it). No sign-up before the approval.",
+    "2. Boss signs up on the approved rail as an individual (not MAINUDDIN LLC — the LLC is US-registered with no US bank, so individual is the right path).",
+    "3. Look at the payout method — check whether BD bank payout is available (Polar: Stripe Connect Express to Boss's own BD bank; Wise/Payoneer/Revolut virtual accounts will NOT work).",
+    "4. Tell Boss the result: pass / fail / what it said (a screenshot helps). Boss's step, ~15 min, $0.",
+    "5. If the approved rail fails, test the backup rail — Gumroad (BD bank payout exists, must register as an individual, not an LLC).",
     "6. If all rails are closed, the product track is fully KILLed — the kit will not be built, Boss will be told.",
 ]
 
 RAIL_FEES = [
-    "Lemon Squeezy: 5% + $0.50, $50 min payout (research report §2, 2026-11-12).",
-    "Polar: 5% + $0.50.",
+    "Lemon Squeezy: DEAD — 5% + $0.50 was the old fee; new store sign-ups closed 2026-11-16, payment processing stops 2027-03-31.",
+    "Polar: 5% + $0.50 ($49 sale nets $46.05); candidate, NOT approved.",
     "Gumroad: ~12.9% + $0.80 effective, $100 min payout.",
     "Etsy: hard no — closed for Bangladesh, never in the plan.",
 ]
@@ -70,7 +72,7 @@ def _gate0_status():
                 return {"status": "PASSED",
                         "note": "gate0-status.md says Status: PASSED."}
             return {"status": "NOT PASSED",
-                    "note": "Gate 0 has not passed — the Lemon Squeezy signup test is Boss's step, still pending."}
+                    "note": "Gate 0 has not passed — no rail is approved yet; Polar is the verified candidate awaiting Boss's approval; the signup/payout test for the approved rail is Boss's step."}
     return {"status": "NOT PASSED",
             "note": "No Status line found in gate0-status.md — fail-closed: treated as NOT PASSED."}
 
@@ -88,19 +90,6 @@ def _load_gateway(gateway, approvals_path):
     return ApprovalGateway()
 
 
-def _draft_with_brain(brain, prompt, static_text):
-    """If a brain exists, uses brain.complete(prompt) to write a [MOCK DRAFT];
-    otherwise static DRAFT text. Never a live call / network — the brain is mock."""
-    if brain is not None:
-        try:
-            mock_text = brain.complete(prompt)
-        except Exception:  # noqa: BLE001
-            mock_text = ""
-        if mock_text:
-            return "[MOCK DRAFT]\n" + str(mock_text) + "\n\n---\n" + static_text
-    return "DRAFT ONLY\n" + static_text
-
-
 def _gated_check(agent, task, gateway, approvals_path):
     """If a gated_action is present, returns PENDING; if approved, None (only the
     DRAFT can proceed — the agent never executes a gated action)."""
@@ -110,7 +99,7 @@ def _gated_check(agent, task, gateway, approvals_path):
     if gated_action not in GATED_ACTIONS:
         return {"status": "error",
                 "error": "Unknown gated action %r." % (gated_action,),
-                "draft_only": True, "mock_brain": True, "gate": agent.gate}
+                "draft_only": True, "mock_brain": False, "gate": agent.gate}
     gw = _load_gateway(gateway, approvals_path)
     approval_id = task.get("approval_id")
     if approval_id:
@@ -122,7 +111,7 @@ def _gated_check(agent, task, gateway, approvals_path):
     approval = gw.request(gated_action, task.get("title") or agent.task_kind,
                           "Digital-Product-Section-Agent")
     return {"status": "pending-approval", "approval": approval,
-            "draft_only": True, "mock_brain": True, "gate": agent.gate}
+            "draft_only": True, "mock_brain": False, "gate": agent.gate}
 
 
 class PaymentRailsCheckerAgent:
@@ -141,7 +130,7 @@ class PaymentRailsCheckerAgent:
         payload = task.get("payload") or {}
         gate0 = _gate0_status()
         lines = [
-            "Gate 0 — Lemon Squeezy Signup Test (test steps + record).",
+            "Gate 0 — Approved-Rail Signup/Payout Test (test steps + record). Lemon Squeezy is DEAD; Polar is the verified candidate (NOT approved).",
             "Current status (read from gate0-status.md): %s." % gate0["status"],
             "",
             "Test steps (Boss's step, ~15 min, $0 — this agent never signs up itself):",
@@ -160,11 +149,10 @@ class PaymentRailsCheckerAgent:
             lines.append("")
             lines.append("Boss's result has not arrived yet — it will be recorded only when Boss tests and reports it. This agent never writes PASSED/FAILED on its own.")
         static_text = "\n".join(lines)
-        output = _draft_with_brain(
-            brain, "Gate 0 payment rails test steps draft", static_text)
+        output = static_text
         return {"status": "draft-ready", "task_kind": self.task_kind,
                 "section": self.section, "gate0": gate0,
                 "boss_result_recorded": bool(boss_result),
                 "output": output,
                 "notes": "Gate 0's true status, read from gate0-status.md. No verdict without Boss's result.",
-                "draft_only": True, "mock_brain": True, "gate": self.gate}
+                "draft_only": True, "mock_brain": False, "gate": self.gate}

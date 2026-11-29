@@ -11,7 +11,7 @@
 ## How work flows
 
 1. Main CEO Bot → Products Chief → `launch_prep` (existing ROUTING branch).
-2. Section agent `LaunchManagerAgent` gives a checklist DRAFT: Gate 0 → the kit's 6 parts → Gate 1 check → Lemon Squeezy listing + Gumroad backup → sales page (Boss review) → email 100 clinics at 25 a day (4 days) → write replies + sales in a sheet.
+2. Section agent `LaunchManagerAgent` gives a checklist DRAFT: Gate 0 → the kit's 6 parts → Gate 1 check → approved-rail listing (Polar, once approved) + Gumroad backup → sales page (Boss review) → email 100 clinics at 25 a day (4 days) → write replies + sales in a sheet.
 3. If Gate 0 is NOT PASSED, status is `blocked-gate0` — nothing is marked as launched.
 4. If `mark_launched` / `mark_sold` is requested, both the Chief and the agent return `blocked-gate0`.
 

@@ -1,6 +1,6 @@
 # Finance Section — Gate 0 Payment Rails
 
-**Purpose:** Write the Gate 0 test steps and record Boss's result — Lemon Squeezy signup (BD individual), and if it fails, Polar → Gumroad (individual, not LLC).
+**Purpose:** Write the Gate 0 test steps and record Boss's result — Boss approves a rail by name (Polar is the verified candidate, NOT approved; Lemon Squeezy is DEAD), then the signup/payout test for the approved rail (BD individual); if the approved rail fails, Gumroad (individual, not LLC).
 
 ## Staff roster
 
@@ -11,7 +11,7 @@
 ## How work flows
 
 1. Main CEO Bot → Products Chief → `gate0_check` (existing ROUTING branch).
-2. Section agent `PaymentRailsCheckerAgent` writes the test steps (6 steps) + rail fees (Lemon Squeezy 5% + $0.50, $50 min payout; Polar 5% + $0.50; Gumroad ~12.9% + $0.80, $100 min payout) + the current Status read from gate0-status.md.
+2. Section agent `PaymentRailsCheckerAgent` writes the test steps (6 steps) + rail fees (Lemon Squeezy is DEAD; Polar 5% + $0.50, $49 sale nets $46.05, candidate NOT approved; Gumroad ~12.9% + $0.80, $100 min payout) + the current Status read from gate0-status.md.
 3. Boss's result is recorded only when Boss reports it — as a verbatim quote, not this agent's verdict. The agent itself never writes "PASSED", never changes the Status line of gate0-status.md — it writes no file at all.
 4. If all rails are closed, the product track is fully KILLed — Boss will be told.
 

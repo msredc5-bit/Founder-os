@@ -24,10 +24,10 @@ description: "Build the Vet Kit launch checklist (DRAFT only) — Gate 0, the ki
 
 ## Step-by-step method (checklist DRAFT)
 
-1. **Gate 0 passed** (does the Lemon Squeezy store open?) — still NOT PASSED.
-2. **The kit's 6 parts built** (Sheets + Docs + script) — not done yet (0/6).
+1. **Gate 0 passed** (does the approved rail's store open? Polar is the candidate, NOT approved) — still NOT PASSED.
+2. **The kit's 6 parts built as DRAFT** (kit/, 6/6) — not for sale until Gate 0 passes.
 3. **Cadence checked against AAHA/PetDesk guidance (Gate 1)** — not done yet.
-4. **Lemon Squeezy listing + Gumroad backup listing** — not done yet.
+4. **Approved-rail listing (Polar, once approved) + Gumroad backup listing** — not done yet.
 5. **Sales page** — Boss will review before launch.
 6. **Email 100 clinics, 25 a day (4 days)** — email channel is now PAUSED (since 2026-11-14).
 7. **Write every reply + sale in a sheet** — sales are still 0.
@@ -40,7 +40,7 @@ description: "Build the Vet Kit launch checklist (DRAFT only) — Gate 0, the ki
 ## Tools used
 
 - Read-only file read: `kit-outline.md`, `gate0-status.md`, `pa-vet-list/pa-vet-clinics.csv`.
-- Mock brain draft (BrainFactory, config `brain: mock`, $0) — writes the checklist DRAFT, not a live call.
+- REAL worker (F9) — deterministic output computed from repo files, no brain call, $0 — writes the checklist DRAFT, not a live call.
 - ApprovalGateway for gated work (PENDING record).
 - No live tool, network, or file write. Sending mail is not this skill's job.
 

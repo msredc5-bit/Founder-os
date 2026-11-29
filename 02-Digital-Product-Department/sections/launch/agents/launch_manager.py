@@ -1,4 +1,4 @@
-"""Launch Manager — Vet Kit launch checklist DRAFT (section agent).
+"""Launch Manager — Vet Kit launch checklist DRAFT (REAL worker, F9).
 
 Role: build the launch checklist DRAFT — Gate 0, the kit's 6 parts,
 Gate 1 check, store listing, sales page, emailing 100 clinics, writing
@@ -21,10 +21,10 @@ PHONE = "+1 (947) 223-0244"
 GATED_ACTIONS = ("send", "publish", "spend", "delete")
 
 LAUNCH_CHECKLIST = [
-    "Gate 0 passed (does the Lemon Squeezy store open?) — still NOT PASSED",
-    "The kit's 6 parts built (Sheets + Docs + script) — not done yet (0/6)",
+    "Gate 0 passed (does the approved rail's store open? Polar is the candidate, NOT approved) — still NOT PASSED",
+    "The kit's 6 parts built as DRAFT (kit/, 6/6) — not for sale until Gate 0 passes",
     "Cadence checked against AAHA/PetDesk guidance (Gate 1) — not done yet",
-    "Lemon Squeezy listing + Gumroad backup listing — not done yet",
+    "Approved-rail listing (Polar, once approved) + Gumroad backup listing — not done yet",
     "Sales page — Boss will review before launch",
     "Email 100 clinics, 25 a day (4 days) — email channel is now PAUSED (since 2026-11-14)",
     "Write every reply + sale in a sheet — sales are still 0",
@@ -64,7 +64,7 @@ def _gate0_status():
                 return {"status": "PASSED",
                         "note": "gate0-status.md says Status: PASSED."}
             return {"status": "NOT PASSED",
-                    "note": "Gate 0 has not passed — the Lemon Squeezy signup test is Boss's step, still pending."}
+                    "note": "Gate 0 has not passed — no rail is approved yet; Polar is the verified candidate awaiting Boss's approval; the signup/payout test for the approved rail is Boss's step."}
     return {"status": "NOT PASSED",
             "note": "No Status line found in gate0-status.md — fail-closed: treated as NOT PASSED."}
 
@@ -82,19 +82,6 @@ def _load_gateway(gateway, approvals_path):
     return ApprovalGateway()
 
 
-def _draft_with_brain(brain, prompt, static_text):
-    """If a brain exists, uses brain.complete(prompt) to write a [MOCK DRAFT];
-    otherwise static DRAFT text. Never a live call / network — the brain is mock."""
-    if brain is not None:
-        try:
-            mock_text = brain.complete(prompt)
-        except Exception:  # noqa: BLE001
-            mock_text = ""
-        if mock_text:
-            return "[MOCK DRAFT]\n" + str(mock_text) + "\n\n---\n" + static_text
-    return "DRAFT ONLY\n" + static_text
-
-
 def _gated_check(agent, task, gateway, approvals_path):
     """If a gated_action is present, returns PENDING; if approved, None (only the
     DRAFT can proceed — the agent never executes a gated action)."""
@@ -104,7 +91,7 @@ def _gated_check(agent, task, gateway, approvals_path):
     if gated_action not in GATED_ACTIONS:
         return {"status": "error",
                 "error": "Unknown gated action %r." % (gated_action,),
-                "draft_only": True, "mock_brain": True, "gate": agent.gate}
+                "draft_only": True, "mock_brain": False, "gate": agent.gate}
     gw = _load_gateway(gateway, approvals_path)
     approval_id = task.get("approval_id")
     if approval_id:
@@ -116,7 +103,7 @@ def _gated_check(agent, task, gateway, approvals_path):
     approval = gw.request(gated_action, task.get("title") or agent.task_kind,
                           "Digital-Product-Section-Agent")
     return {"status": "pending-approval", "approval": approval,
-            "draft_only": True, "mock_brain": True, "gate": agent.gate}
+            "draft_only": True, "mock_brain": False, "gate": agent.gate}
 
 
 class LaunchManagerAgent:
@@ -140,20 +127,19 @@ class LaunchManagerAgent:
         summary = (
             "Launch checklist DRAFT — Vet No-Show Recovery Kit ($49 one-time).\n"
             + checklist_text + "\n"
-            "Gate 0: %s. Kit built: 0/6. PA list: 39/100. Sale: 0." % gate0["status"])
+            "Gate 0: %s. Kit built as DRAFT: 6/6. PA list: 39/100. Sale: 0." % gate0["status"])
         if payload.get("mark_sold") or payload.get("mark_launched"):
             return {"status": "blocked-gate0", "task_kind": self.task_kind,
                     "section": self.section, "gate0": gate0, "output": summary,
                     "notes": "A launch/sale claim is blocked at Gate 0 — nothing was recorded as launched/sold, sales are still 0.",
-                    "draft_only": True, "mock_brain": True, "gate": self.gate}
+                    "draft_only": True, "mock_brain": False, "gate": self.gate}
         if gate0["status"] != "PASSED":
             return {"status": "blocked-gate0", "task_kind": self.task_kind,
                     "section": self.section, "gate0": gate0, "output": summary,
                     "notes": "DRAFT checklist only — no launch has happened, and it cannot happen. Launch is blocked until Gate 0 passes.",
-                    "draft_only": True, "mock_brain": True, "gate": self.gate}
-        output = _draft_with_brain(
-            brain, "Vet No-Show Recovery Kit launch checklist draft", summary)
+                    "draft_only": True, "mock_brain": False, "gate": self.gate}
+        output = summary
         return {"status": "draft-ready", "task_kind": self.task_kind,
                 "section": self.section, "gate0": gate0, "output": output,
                 "notes": "Gate 0 has passed — moving the launch forward needs Boss's 'go'. Checklist DRAFT only; this agent does not launch.",
-                "draft_only": True, "mock_brain": True, "gate": self.gate}
+                "draft_only": True, "mock_brain": False, "gate": self.gate}
