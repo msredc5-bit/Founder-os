@@ -161,7 +161,7 @@
     <span class="top-chip">Gates: <b>ON</b></span>
   </div>
 
-  <div id="snapshot-banner" class="snap-banner" hidden>⚠️ <b>Last known snapshot, 2026-11-20</b> — status.json could not be read, so every number on this page is from the dated snapshot, NOT live. Open with run_local.bat, or run <code>python scripts\sync_status.py</code> and refresh.</div>
+  <div id="snapshot-banner" class="snap-banner" hidden>⚠️ <b>Last known snapshot, 2026-11-27</b> — status.json could not be read, so every number on this page is from the dated snapshot, NOT live. Open with run_local.bat, or run <code>python scripts\sync_status.py</code> and refresh.</div>
 
   <div id="content">
     <h1 id="greet">Good evening, Boss.</h1>
@@ -203,13 +203,13 @@
 </div>
 
 <script>
-// ---------- Fallback snapshot (shows if fetch fails; real numbers from 2026-11-20) ----------
+// ---------- Fallback snapshot (shows if fetch fails; real numbers from 2026-11-27) ----------
 const FALLBACK = {
-  phase: 9, version: "0.9.0", gates_enabled: true, spend_cap_usd: 0,
-  first_mails: 162, paying_clients: 0, email: "PAUSED", gate0: "NOT PASSED",
+  phase: "F2 batch 5", version: "0.9.0", gates_enabled: true, spend_cap_usd: 0,
+  first_mails: 163, paying_clients: 0, email: "PAUSED", gate0: "NOT PASSED",
   pa_list: 39, pipeline: { real: 0, mock: 10, stub: 0, blocked: 3 },
   toolpilot_subs: 0, tasks_count: 1, approvals_pending: 0, approvals_approved: 0,
-  voice: { label: "REAL", detail: "Jarvis voice — Piper TTS + Vosk/sherpa STT, offline, $0 (mic test still remaining on Boss's PC)" },
+  voice: { label: "REAL", detail: "Mira voice — Piper TTS + Vosk/sherpa STT, offline, $0 (mic test still remaining on Boss's PC)" },
   workflow_auto_send: { status: "NOT LIVE", nodes: 8, name: "Talvenor Tier 2 Auto-Send" },
   workflow_callback: { status: "NOT LIVE", nodes: 3, name: "Talvenor Callback" }
 };
@@ -220,7 +220,7 @@ const DETAILS = {
   ceo: { title: "🧠 Main CEO Bot — Brain", tag: "mock · $0",
     body: "<p><b>Super-intelligent second brain</b> — still mock. Thinking comes with a DRAFT label. The live brain (MetaSpark) has not been flipped on — the first live test timed out on 2026-11-06, the key path is still UNPROVEN.</p><p>Work flow: Boss → Jarvis → Main CEO Bot → 3 Chiefs → worker → results to the Main CEO Bot → Boss's approval where needed.</p><p>3 offices: Agency (MAIN) · Digital Product (Vet Kit) · Content Engine (Creator OS). 31 workers/agents, 23 section skills.</p>" },
   ai_chat: { title: "💬 AI Chat — talk with the Main CEO Bot", tag: "2 ways · brain mock",
-    body: "<p><b>1) Jarvis voice</b> — speak in Bengali, Jarvis hears it and gives it to the CEO Bot. <b>2) run_office.py</b> — give work in writing.</p><p>The brain is still <b>mock</b> — answers come as DRAFT, not real thinking. The live brain has not been flipped on.</p>" },
+    body: "<p><b>1) Mira voice</b> — speak in Bengali, Jarvis hears it and gives it to the CEO Bot. <b>2) run_office.py</b> — give work in writing.</p><p>The brain is still <b>mock</b> — answers come as DRAFT, not real thinking. The live brain has not been flipped on.</p>" },
   gate: { title: "🛡️ Approval Gate — ON", tag: "gated: send · publish · spend · delete",
     body: "<p><b>Gate words:</b> <code>ok</code> = plan/asset approval · <code>go</code> = move a build phase forward · <code>post it</code> = publish · <code>send</code> = send · <code>upload it</code> = video upload.</p><p>There is no auto-approve path. Gated work without a gate word gets stuck in <b>PENDING</b> — it never runs by itself.</p><p>Spend cap: <b>$0</b>.</p>" },
   agency: { title: "🏢 Agency — Talvenor AI Receptionist", tag: "MAIN · 5 section · 15 worker + 6 agent",
@@ -292,12 +292,12 @@ function renderAll() {
     pill("PA vet list", S.pa_list + "/100") +
     pill("Pipeline", "REAL " + p.real + " · MOCK " + p.mock + " · BLOCKED " + p.blocked) +
     pill("Upload", "OFF", "warn") +
-    pill("Jarvis voice", (S.voice && S.voice.label) || "?", (S.voice && S.voice.label === "REAL") ? "ok" : "hold") +
+    pill("Mira voice", (S.voice && S.voice.label) || "?", (S.voice && S.voice.label === "REAL") ? "ok" : "hold") +
     pill("n8n auto-send", (S.workflow_auto_send && S.workflow_auto_send.status) || "?", "hold") +
     pill("n8n callback", (S.workflow_callback && S.workflow_callback.status) || "?", "hold");
   document.getElementById("foot").textContent =
     "Talvenor Master OS · LOCAL dashboard · repo: talvenor-master-os · Phase " + S.phase + " · v" + S.version +
-    " · sync: " + (window.__statusSource || "fallback snapshot 2026-11-20") + " · numbers come from the real files (sync_status.py). Instructions for running on your PC are on a separate page (Local Run Guide).";
+    " · sync: " + (window.__statusSource || "fallback snapshot 2026-11-27") + " · numbers come from the real files (sync_status.py). Instructions for running on your PC are on a separate page (Local Run Guide).";
 }
 function showDetail(key) {
   const o = DETAILS[key];
@@ -327,7 +327,7 @@ async function loadStatus() {
     document.getElementById("snapshot-banner").hidden = true;
   } catch (e) {
     S = FALLBACK;
-    window.__statusSource = "fallback snapshot 2026-11-20 — status.json could not be read (open with run_local.bat, or run python scripts\\sync_status.py)";
+    window.__statusSource = "fallback snapshot 2026-11-27 — status.json could not be read (open with run_local.bat, or run python scripts\\sync_status.py)";
     document.getElementById("snapshot-banner").hidden = false;
   }
   renderAll();

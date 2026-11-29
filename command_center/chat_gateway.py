@@ -1,0 +1,461 @@
+#!/usr/bin/env python3
+"""Chat gateway — Command Center live wiring (Phase 6, item 3).
+
+Takes a typed Founder instruction from the Command Center chat
+(module 2), parses it into a REAL run_office task, runs it through
+scripts/run_office.py (the existing CLI routing — Main CEO ->
+Chief -> worker), and returns a short reply for the chat
+transcript.
+
+What this module does NOT do:
+  * It never executes a gated action itself. A gated task comes
+    back PENDING from the Chief; the approval lives in
+    store/approvals.json and is decided ONLY through
+    ApprovalCentre.decide with the exact gate word (module 11).
+    Even an approved gated action is never executed by a Chief —
+    Boss executes it himself.
+  * It never invents a task type. Input it cannot map returns
+    status "clarify" with the command list — no guessing.
+  * It never calls a live brain, network, send, publish, spend or
+    delete path. Execution is run_office.py in a SUBPROCESS (the
+    two vendored `src` packages collide in one process — F8
+    finding — so the gateway never imports a Chief itself).
+  * It never attaches the gate word "ok" from chat text — "ok" is
+    too common a casual word. Ok-gated drafts are approved in the
+    Approval Center (module 11).
+
+Stdlib only. No imports from the repo (the gateway must stay
+importable by the taskboard server without pulling a Chief in).
+"""
+
+import json
+import os
+import re
+import subprocess
+import sys
+
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+RUN_OFFICE = os.path.join(REPO_ROOT, "scripts", "run_office.py")
+DEFAULT_STORE_DIR = os.path.join(REPO_ROOT, "store")
+RUN_TIMEOUT_S = 300
+MAX_MESSAGE_LEN = 2000
+
+# ------------------------------------------------------------------
+# Routing table (verified against the real Chief routing tables —
+# the check script + tests re-derive them from the chief files by
+# AST and assert every mapping here exists with the same gate word):
+#   agency:   01-Agency-Department/chief_of_staff_agency.py
+#             ROUTING (15) / SECTION_ROUTING (6) /
+#             DEPARTMENT_ROUTING (8)
+#   products: 02-Digital-Product-Department/chief_of_staff_products.py
+#             ROUTING (4) / SECTION_ROUTING (3) / digital_state branch
+#   content:  03-Content-Creation-Department/chief_of_staff_content.py
+#             ROUTING (6) / SECTION_ROUTING (4) / content_state branch
+# Gate word None = the type has no gate (draft has no gate).
+# ------------------------------------------------------------------
+KNOWN_TYPES = {
+    "agency": {
+        "prospect_research": None,
+        "outreach_draft": "send",
+        "reply_triage": "send",
+        "negotiation_prep": "ok",
+        "receptionist_build": "ok",
+        "receptionist_qa": None,
+        "onboarding_draft": "ok",
+        "content_plan": "ok",
+        "video_produce": "ok",
+        "caption_write": None,
+        "publish_prep": "post it",
+        "objection_sim": "ok",
+        "inbox_triage": None,
+        "report_compile": None,
+        "schedule_help": None,
+        "find_skill": None,
+        "client_intake": "send",
+        "sales_close": "ok",
+        "followup_draft": "send",
+        "delivery_manage": "ok",
+        "client_success": "send",
+        "billing_invoice": "ok",
+        "dept_sales": "ok",
+        "dept_marketing": "ok",
+        "dept_engineering": "ok",
+        "dept_operations": "ok",
+        "dept_strategy": "ok",
+        "dept_finance": "ok",
+        "dept_quality": "ok",
+        "dept_innovation": "ok",
+    },
+    "products": {
+        "kit_build": "ok",
+        "clinic_research": None,
+        "gate0_check": None,
+        "launch_prep": "go",
+        "kit_sales": "send",
+        "kit_qa": "ok",
+        "support_draft": "send",
+        "digital_state": None,
+    },
+    "content": {
+        "content_plan": "ok",
+        "script_write": "ok",
+        "video_produce": "ok",
+        "caption_write": "ok",
+        "publish_prep": "post it",
+        "performance_track": "ok",
+        "plan_weekly": "ok",
+        "performance_analyze": "ok",
+        "growth_research": "send",
+        "repurpose_plan": "ok",
+        "content_state": None,
+    },
+}
+
+# Business inference keywords (first match wins; default agency —
+# the agency is the MAIN division, so an unmarked message goes there).
+BUSINESS_KEYWORDS = {
+    "products": ("kit", "vet", "clinic", "gate 0", "gate0",
+                 "digital product", "polar", "lemon squeezy"),
+    "content": ("creator", "toolpilot", "youtube", "script",
+                "repurpose", "growth research", "performance"),
+}
+
+# Task keyword rules per business: ordered (patterns, type).
+# First match wins. Patterns are lowercase substrings.
+TASK_RULES = {
+    "agency": [
+        (("outreach", "cold email", "day 4", "day 5"), "outreach_draft"),
+        (("reply triage", "triage the repl", "triage repl"), "reply_triage"),
+        (("research", "prospect"), "prospect_research"),
+        (("content plan",), "content_plan"),
+        (("caption",), "caption_write"),
+        (("publish prep", "prepare to publish", "ready to publish",
+          "prep the post", "publish"), "publish_prep"),
+        (("reel", "video"), "video_produce"),
+        (("report",), "report_compile"),
+        (("inbox",), "inbox_triage"),
+        (("schedule",), "schedule_help"),
+        (("receptionist build", "build the receptionist",
+          "build a receptionist"), "receptionist_build"),
+        (("receptionist qa", "qa the receptionist"), "receptionist_qa"),
+        (("onboarding",), "onboarding_draft"),
+        (("negotiat",), "negotiation_prep"),
+        (("objection",), "objection_sim"),
+        (("find skill", "skill for", "find a skill"), "find_skill"),
+        (("follow up", "followup", "follow-up"), "followup_draft"),
+        (("sales close", "close the sale", "close a client"), "sales_close"),
+        (("client intake", "intake a client"), "client_intake"),
+        (("delivery",), "delivery_manage"),
+        (("invoice", "billing"), "billing_invoice"),
+    ],
+    "products": [
+        (("gate 0", "gate0"), "gate0_check"),
+        (("kit sales", "sell the kit", "sell kit"), "kit_sales"),
+        (("kit qa", "qa the kit"), "kit_qa"),
+        (("support draft", "support reply", "draft a support"),
+         "support_draft"),
+        (("clinic",), "clinic_research"),
+        (("launch",), "launch_prep"),
+        (("digital state", "digital status"), "digital_state"),
+        (("kit",), "kit_build"),
+    ],
+    "content": [
+        (("content plan",), "content_plan"),
+        (("script",), "script_write"),
+        (("publish prep", "prepare to publish", "ready to publish",
+          "publish"), "publish_prep"),
+        (("caption",), "caption_write"),
+        (("performance analyze", "analyse performance",
+          "analyze performance"), "performance_analyze"),
+        (("performance",), "performance_track"),
+        (("weekly plan", "plan weekly", "week plan"), "plan_weekly"),
+        (("growth research",), "growth_research"),
+        (("repurpose",), "repurpose_plan"),
+        (("video", "reel"), "video_produce"),
+        (("content state", "content status"), "content_state"),
+    ],
+}
+
+# Explicit execution verbs that attach a gated_action — ONLY when
+# the mapped type's gate word matches the verb. "ok" is deliberately
+# absent (see the module docstring).
+GATE_VERBS = {
+    "send": "send",
+    "post it": "post it",
+    "publish": "post it",
+    "go": "go",
+}
+
+COMMAND_EXAMPLES = (
+    "write a caption for the Monday reel",
+    "send the day 4 outreach email",
+    "make a content plan for next week",
+    "build the vet no-show kit",
+    "gate 0 check for the kit",
+    "write a script for the ToolPilot video",
+)
+
+
+def infer_business(text):
+    """Agency by default; products/content only on a keyword hit."""
+    text = (text or "").lower()
+    for business, keywords in BUSINESS_KEYWORDS.items():
+        if any(k in text for k in keywords):
+            return business
+    return "agency"
+
+
+def _word_present(word, text):
+    return re.search(r"\b" + re.escape(word) + r"\b", text) is not None
+
+
+def parse_message(message, business=None):
+    """Parse typed input into a run_office task (or a clarify reply).
+
+    Returns a dict with at least "status":
+      * {"status": "task", "business", "task_type", "gated_action",
+         "task", "reply"} — ready for run_chat().
+      * {"status": "clarify", "reply"} — could not be mapped; the
+        reply lists example commands. Never invents a type.
+    """
+    raw = message if isinstance(message, str) else ""
+    text = raw.strip().lower()
+    if not text:
+        return {"status": "clarify",
+                "reply": "Type an instruction first — for example: "
+                         f"'{COMMAND_EXAMPLES[0]}'."}
+    if len(raw) > MAX_MESSAGE_LEN:
+        return {"status": "clarify",
+                "reply": "That message is too long — keep it under "
+                         f"{MAX_MESSAGE_LEN} characters."}
+
+    business = business or infer_business(text)
+    if business not in KNOWN_TYPES:
+        return {"status": "clarify",
+                "reply": f"Unknown business {business!r} — use agency, "
+                         "products or content."}
+
+    # 1. An explicit task-type name in the message wins. A type that
+    #    exists in several businesses (caption_write) uses the
+    #    inferred business.
+    named = [t for t in KNOWN_TYPES[business] if t in text]
+    if not named:
+        for other in KNOWN_TYPES:
+            if other == business:
+                continue
+            named = [t for t in KNOWN_TYPES[other] if t in text]
+            if named:
+                business = other
+                break
+    task_type = named[0] if named else None
+
+    # 2. Keyword rules for the business, in order.
+    if task_type is None:
+        for patterns, candidate in TASK_RULES[business]:
+            if any(p in text for p in patterns):
+                task_type = candidate
+                break
+
+    if task_type is None:
+        return {"status": "clarify",
+                "reply": "I couldn't map that to a task. Try one of: "
+                         + "; ".join(f"'{e}'" for e in COMMAND_EXAMPLES)
+                         + "."}
+
+    # 3. Gated action — only on an explicit execution verb that
+    #    matches the mapped type's gate word.
+    gate_word = KNOWN_TYPES[business][task_type]
+    gated_action = None
+    if gate_word in ("send", "post it", "go"):
+        for verb, action in GATE_VERBS.items():
+            if action == gate_word and _word_present(verb, text):
+                gated_action = action
+                break
+
+    task = {
+        "type": task_type,
+        "title": raw.strip()[:120],
+        "payload": {"message": raw.strip(),
+                    "source": "command-center-chat"},
+        "requested_by": "Command Center chat",
+    }
+    if task_type == "find_skill":
+        # The CEO route reads a TOP-LEVEL "query" (main_ceo_bot.py
+        # route_task) — the payload alone is not enough.
+        task["query"] = raw.strip()
+    if gated_action:
+        task["gated_action"] = gated_action
+    reply = (f"Routed to {business} / {task_type}"
+             + (f" — gated action '{gated_action}' will be held for "
+                "your approval." if gated_action else
+                " — drafting (draft-only, nothing sent)."))
+    return {"status": "task", "business": business,
+            "task_type": task_type, "gated_action": gated_action,
+            "task": task, "reply": reply}
+
+
+def _excerpt(value, limit=280):
+    if value is None:
+        return ""
+    if isinstance(value, str):
+        text = value
+    else:
+        try:
+            text = json.dumps(value, ensure_ascii=False)
+        except (TypeError, ValueError):
+            text = str(value)
+    text = " ".join(text.split())
+    return text[:limit] + ("…" if len(text) > limit else "")
+
+
+def summarize_result(result):
+    """One short chat reply from a Chief result dict. Never invents
+    content — it quotes the result's own note/output, or says the
+    status plainly."""
+    status = result.get("status") if isinstance(result, dict) else None
+    if not isinstance(result, dict):
+        return "The task returned an unexpected result — see the task log."
+    note = result.get("note") or ""
+    if status == "draft-ready":
+        out = _excerpt(result.get("output"))
+        gate = result.get("gate")
+        reply = note or "Draft ready."
+        if out:
+            reply += f" Draft: {out}"
+        if gate:
+            reply += (f" Gate word to use it: '{gate}' — approve in "
+                      "module 11 (Approval Center).")
+        return reply
+    if status == "pending-approval":
+        approval = result.get("approval") or {}
+        reply = note or "Held for approval — nothing was sent."
+        if approval.get("id"):
+            reply += f" Approval {approval['id']}."
+        if result.get("gated_action"):
+            reply += (f" Gate word: '{result['gated_action']}' — decide "
+                      "in module 11 (Approval Center).")
+        return reply
+    if status == "approved-not-executed":
+        return (note or "Approved, but the Chief never executes — "
+                       "Boss executes it himself.")
+    if status == "route-only":
+        return note or "Routed — no worker output for this task."
+    if status == "unknown-task":
+        return note or "Unknown task kind — no output was made."
+    if status == "error":
+        err = (result.get("error") or result.get("message") or note
+               or "unknown error")
+        return f"Error: {_excerpt(err, 200)}"
+    return note or f"Task finished with status '{status}'."
+
+
+def _parse_result_stdout(stdout):
+    """run_office prints the result as JSON. Take the whole stdout
+    first; if other lines crept in, take the last JSON object line
+    that carries a status."""
+    text = (stdout or "").strip()
+    if not text:
+        return None
+    try:
+        parsed = json.loads(text)
+        if isinstance(parsed, dict):
+            return parsed
+    except json.JSONDecodeError:
+        pass
+    for line in reversed(text.splitlines()):
+        line = line.strip()
+        if not line.startswith("{"):
+            continue
+        try:
+            parsed = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(parsed, dict) and "status" in parsed:
+            return parsed
+    return None
+
+
+def run_chat(message, business=None, store_dir=None,
+             timeout=RUN_TIMEOUT_S):
+    """Parse + run one chat message. Returns a dict with "status"
+    ("draft-ready" / "pending-approval" / "clarify" / "error" / …),
+    "reply" (the chat text), and "result" (the raw Chief result
+    when a task ran). The store defaults to the real store; pass a
+    temp store_dir for tests / sandbox runs. run_office.py points
+    its event log at the temp store when --store-dir is given."""
+    parsed = parse_message(message, business=business)
+    if parsed["status"] != "task":
+        return {"status": "clarify", "reply": parsed["reply"],
+                "business": business, "task_type": None,
+                "gated_action": None, "result": None}
+
+    cmd = [sys.executable, RUN_OFFICE,
+           "--business", parsed["business"],
+           "--task", parsed["task_type"],
+           "--input", json.dumps(parsed["task"], ensure_ascii=False)]
+    if store_dir:
+        cmd += ["--store-dir", store_dir]
+    try:
+        proc = subprocess.run(cmd, capture_output=True, text=True,
+                              timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return {"status": "error",
+                "reply": (f"run_office timed out after {timeout}s — "
+                          "the mock brain should be fast; check the "
+                          "store path and try again."),
+                "business": parsed["business"],
+                "task_type": parsed["task_type"],
+                "gated_action": parsed["gated_action"], "result": None}
+    except OSError as exc:
+        return {"status": "error",
+                "reply": f"Could not start run_office.py: {exc}",
+                "business": parsed["business"],
+                "task_type": parsed["task_type"],
+                "gated_action": parsed["gated_action"], "result": None}
+
+    result = _parse_result_stdout(proc.stdout)
+    if result is None:
+        tail = (proc.stderr or proc.stdout or "")[-500:]
+        return {"status": "error",
+                "reply": (f"run_office exited {proc.returncode} without "
+                          f"a result: {tail.strip() or 'no output'}"),
+                "business": parsed["business"],
+                "task_type": parsed["task_type"],
+                "gated_action": parsed["gated_action"], "result": None}
+
+    # run_office wraps the Chief result: {"routed_to", "status",
+    # "chief_result": {...}}. The chat reply + the status come from
+    # the Chief result (note / output / gate / approval / draft_only
+    # live there, not at the top level).
+    routed_to = result.get("routed_to")
+    inner = result.get("chief_result")
+    if isinstance(inner, dict):
+        result = inner
+
+    return {"status": result.get("status"),
+            "reply": summarize_result(result),
+            "business": parsed["business"],
+            "task_type": parsed["task_type"],
+            "gated_action": parsed["gated_action"],
+            "routed_to": routed_to,
+            "result": result}
+
+
+def main(argv=None):
+    """CLI for a manual test: python3 chat_gateway.py --message "..."
+    [--business agency] [--store-dir DIR]. Prints the result JSON."""
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--message", required=True)
+    parser.add_argument("--business", default=None)
+    parser.add_argument("--store-dir", default=None)
+    parser.add_argument("--timeout", type=int, default=RUN_TIMEOUT_S)
+    args = parser.parse_args(argv)
+    out = run_chat(args.message, business=args.business,
+                   store_dir=args.store_dir, timeout=args.timeout)
+    print(json.dumps(out, indent=2, ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

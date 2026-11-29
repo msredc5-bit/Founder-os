@@ -79,6 +79,426 @@
     "surface": "Muse chat with Mira (outside this repo)",
     "transcript": "none"
   },
+  "chief_of_staff": {
+    "ceo_report_summary": {
+      "available": true,
+      "generated_at": "2026-11-24T20:57:25.435880+00:00",
+      "path": "reports/ceo/weekly-2026-11-24.json",
+      "period": "weekly"
+    },
+    "chief_exists": true,
+    "chief_file": "01-Agency-Department/chief_of_staff_agency.py",
+    "department_routing": [
+      {
+        "dept_id": "dept_sales",
+        "gate": "ok",
+        "module_file": "01-sales-growth/manager/chief_growth_agent.py",
+        "worker": "ChiefGrowthAgent"
+      },
+      {
+        "dept_id": "dept_marketing",
+        "gate": "ok",
+        "module_file": "02-marketing/manager/marketing_director_agent.py",
+        "worker": "MarketingDirectorAgent"
+      },
+      {
+        "dept_id": "dept_engineering",
+        "gate": "ok",
+        "module_file": "03-ai-engineering/manager/cto_ai_engineering_agent.py",
+        "worker": "CTOAIEngineeringAgent"
+      },
+      {
+        "dept_id": "dept_operations",
+        "gate": "ok",
+        "module_file": "04-client-operations/manager/coo_client_operations_agent.py",
+        "worker": "COOClientOperationsAgent"
+      },
+      {
+        "dept_id": "dept_strategy",
+        "gate": "ok",
+        "module_file": "05-research-strategy/manager/chief_strategy_agent.py",
+        "worker": "ChiefStrategyAgent"
+      },
+      {
+        "dept_id": "dept_finance",
+        "gate": "ok",
+        "module_file": "06-finance-admin/manager/cfo_finance_agent.py",
+        "worker": "CFOFinanceAgent"
+      },
+      {
+        "dept_id": "dept_quality",
+        "gate": "ok",
+        "module_file": "07-quality-security/manager/chief_quality_security_agent.py",
+        "worker": "ChiefQualitySecurityAgent"
+      },
+      {
+        "dept_id": "dept_innovation",
+        "gate": "ok",
+        "module_file": "08-product-innovation/manager/chief_innovation_agent.py",
+        "worker": "ChiefInnovationAgent"
+      }
+    ],
+    "managers": [
+      {
+        "department": "Sales & Growth",
+        "dept_id": "dept_sales",
+        "file_exists": true,
+        "gate": "ok",
+        "in_registry": false,
+        "last_execution": "unknown",
+        "manager_file": "01-Agency-Department/departments/01-sales-growth/manager/chief_growth_agent.py",
+        "report_compiles": true,
+        "worker": "ChiefGrowthAgent",
+        "workflow_present": true
+      },
+      {
+        "department": "Marketing",
+        "dept_id": "dept_marketing",
+        "file_exists": true,
+        "gate": "ok",
+        "in_registry": false,
+        "last_execution": "unknown",
+        "manager_file": "01-Agency-Department/departments/02-marketing/manager/marketing_director_agent.py",
+        "report_compiles": true,
+        "worker": "MarketingDirectorAgent",
+        "workflow_present": true
+      },
+      {
+        "department": "AI Engineering",
+        "dept_id": "dept_engineering",
+        "file_exists": true,
+        "gate": "ok",
+        "in_registry": false,
+        "last_execution": "unknown",
+        "manager_file": "01-Agency-Department/departments/03-ai-engineering/manager/cto_ai_engineering_agent.py",
+        "report_compiles": true,
+        "worker": "CTOAIEngineeringAgent",
+        "workflow_present": true
+      },
+      {
+        "department": "Client Operations",
+        "dept_id": "dept_operations",
+        "file_exists": true,
+        "gate": "ok",
+        "in_registry": false,
+        "last_execution": "unknown",
+        "manager_file": "01-Agency-Department/departments/04-client-operations/manager/coo_client_operations_agent.py",
+        "report_compiles": true,
+        "worker": "COOClientOperationsAgent",
+        "workflow_present": true
+      },
+      {
+        "department": "Research & Strategy",
+        "dept_id": "dept_strategy",
+        "file_exists": true,
+        "gate": "ok",
+        "in_registry": false,
+        "last_execution": "unknown",
+        "manager_file": "01-Agency-Department/departments/05-research-strategy/manager/chief_strategy_agent.py",
+        "report_compiles": true,
+        "worker": "ChiefStrategyAgent",
+        "workflow_present": true
+      },
+      {
+        "department": "Finance & Admin",
+        "dept_id": "dept_finance",
+        "file_exists": true,
+        "gate": "ok",
+        "in_registry": false,
+        "last_execution": "unknown",
+        "manager_file": "01-Agency-Department/departments/06-finance-admin/manager/cfo_finance_agent.py",
+        "report_compiles": true,
+        "worker": "CFOFinanceAgent",
+        "workflow_present": true
+      },
+      {
+        "department": "Quality & Security",
+        "dept_id": "dept_quality",
+        "file_exists": true,
+        "gate": "ok",
+        "in_registry": false,
+        "last_execution": "unknown",
+        "manager_file": "01-Agency-Department/departments/07-quality-security/manager/chief_quality_security_agent.py",
+        "report_compiles": true,
+        "worker": "ChiefQualitySecurityAgent",
+        "workflow_present": true
+      },
+      {
+        "department": "Product Innovation",
+        "dept_id": "dept_innovation",
+        "file_exists": true,
+        "gate": "ok",
+        "in_registry": false,
+        "last_execution": "unknown",
+        "manager_file": "01-Agency-Department/departments/08-product-innovation/manager/chief_innovation_agent.py",
+        "report_compiles": true,
+        "worker": "ChiefInnovationAgent",
+        "workflow_present": true
+      }
+    ],
+    "note": "The Chief routes every Agency task and never executes a gated action — a gated task becomes a PENDING approval, never a run.",
+    "pipeline_stages": [
+      "research",
+      "draft",
+      "approve",
+      "send",
+      "reply",
+      "book",
+      "build",
+      "launch"
+    ],
+    "routing": [
+      {
+        "division": "ACQ",
+        "gate": null,
+        "task_type": "prospect_research",
+        "worker": "ProspectResearcher"
+      },
+      {
+        "division": "ACQ",
+        "gate": "send",
+        "task_type": "outreach_draft",
+        "worker": "OutreachDrafter"
+      },
+      {
+        "division": "ACQ",
+        "gate": "send",
+        "task_type": "reply_triage",
+        "worker": "ReplyHandler"
+      },
+      {
+        "division": "ACQ",
+        "gate": "ok",
+        "task_type": "negotiation_prep",
+        "worker": "NegotiationCoach"
+      },
+      {
+        "division": "DEL",
+        "gate": "ok",
+        "task_type": "receptionist_build",
+        "worker": "RetellBuilder"
+      },
+      {
+        "division": "DEL",
+        "gate": null,
+        "task_type": "receptionist_qa",
+        "worker": "QAEngineer"
+      },
+      {
+        "division": "DEL",
+        "gate": "ok",
+        "task_type": "onboarding_draft",
+        "worker": "OnboardingAgent"
+      },
+      {
+        "division": "MKT",
+        "gate": "ok",
+        "task_type": "content_plan",
+        "worker": "ContentPlanner"
+      },
+      {
+        "division": "MKT",
+        "gate": "ok",
+        "task_type": "video_produce",
+        "worker": "VideoProducer"
+      },
+      {
+        "division": "MKT",
+        "gate": null,
+        "task_type": "caption_write",
+        "worker": "CaptionWriter"
+      },
+      {
+        "division": "MKT",
+        "gate": "post it",
+        "task_type": "publish_prep",
+        "worker": "PublishPrep"
+      },
+      {
+        "division": "MKT",
+        "gate": "ok",
+        "task_type": "objection_sim",
+        "worker": "ObjectionSimulator"
+      },
+      {
+        "division": "OPS",
+        "gate": null,
+        "task_type": "inbox_triage",
+        "worker": "InboxTriager"
+      },
+      {
+        "division": "OPS",
+        "gate": null,
+        "task_type": "report_compile",
+        "worker": "ReportCompiler"
+      },
+      {
+        "division": "OPS",
+        "gate": null,
+        "task_type": "schedule_help",
+        "worker": "SchedulerAssistant"
+      }
+    ],
+    "section_routing": [
+      {
+        "gate": "send",
+        "module_file": "receive/agents/client_intake_receiver.py",
+        "task_type": "client_intake",
+        "worker": "ClientIntakeReceiverAgent"
+      },
+      {
+        "gate": "ok",
+        "module_file": "sell/agents/sales_closer.py",
+        "task_type": "sales_close",
+        "worker": "SalesCloserAgent"
+      },
+      {
+        "gate": "send",
+        "module_file": "sell/agents/followup_agent.py",
+        "task_type": "followup_draft",
+        "worker": "FollowUpAgent"
+      },
+      {
+        "gate": "ok",
+        "module_file": "delivery/agents/service_delivery_manager.py",
+        "task_type": "delivery_manage",
+        "worker": "ServiceDeliveryManagerAgent"
+      },
+      {
+        "gate": "send",
+        "module_file": "delivery/agents/client_success_agent.py",
+        "task_type": "client_success",
+        "worker": "ClientSuccessAgent"
+      },
+      {
+        "gate": "ok",
+        "module_file": "ops/agents/billing_invoice_agent.py",
+        "task_type": "billing_invoice",
+        "worker": "BillingInvoiceAgent"
+      }
+    ]
+  },
+  "content_creation": {
+    "cadence": {
+      "plan_day": "Sunday",
+      "plan_time_dhaka": "18:00",
+      "posts_per_week": 5,
+      "source": "posts_log.md Sunday-run pattern"
+    },
+    "caption_pack": {
+      "booking_link": "https://calendar.app.google/WLoxBfnLGTdjK3LB8",
+      "facebook": {
+        "cta": "Message us or book a call. Link in comments.",
+        "hashtags_max": 2,
+        "hashtags_min": 0
+      },
+      "instagram": {
+        "cta": "Book a call with Talvenor. Link in bio.",
+        "hashtags_max": 8,
+        "hashtags_min": 5
+      },
+      "linkedin": {
+        "cta": "DM me if you want to see how this works for your shop.",
+        "hashtags_max": 3,
+        "hashtags_min": 3
+      },
+      "rule6": "Re-read the finished caption verbatim; a booking line ending with a colon must carry the live URL immediately after it — never deliver a caption that ends 'book a 15-minute demo call:' with no URL.",
+      "source": "custom-skills/local-caption-pack/SKILL.md"
+    },
+    "counts": {
+      "missed": 1,
+      "posted": 1,
+      "ready": 2,
+      "scheduled": 1,
+      "total": 5
+    },
+    "log_coverage": "2026-11-29",
+    "note": "Display only — this panel shows the plan, the caption rules, the reel-factory capability, and the publish status. It never posts, schedules, or sends anything.",
+    "plan_note": "Mon missed-call-pain Reel, Tue emergency-handling image reusing ready Nov 18 draft, Wed industry-tips carousel, Thu behind-the-build image — note Nov 26 is US Thanksgiving, light reach expected, Fri LinkedIn manual, fresh missed-call-pain founder post",
+    "plan_source": "posts_log.md (2026-11-22 Sunday run)",
+    "publish_rule": "Nothing in this module publishes on its own — publishing still needs Boss's exact \"post it\" per post.",
+    "reel_factory": {
+      "captions": "word-level karaoke captions (faster-whisper), TikTok-bold, burned in with FFmpeg libass",
+      "end_card": "exact-logo end card (never redrawn)",
+      "footage": "real footage only (Boss standard 2026-10-24)",
+      "format": "9:16 vertical",
+      "output": "1080x1920, 30fps, H.264 + AAC, faststart",
+      "source": "custom-skills/local-reel-factory/SKILL.md",
+      "verify": "frame-verify every build (spelling, exact logo, hook in first 2 seconds)",
+      "voiceover": "TTS voiceover, one call per scene line"
+    },
+    "slots": [
+      {
+        "date": "2026-11-23",
+        "day": "Mon",
+        "fb_id": null,
+        "fb_link": null,
+        "file": "monday-2026-11-23-reel-missed-call.md",
+        "file_status": "script + on-screen text + captions ready. Video NOT built yet — build + frame-verify only after Boss says \"ok\"; publish only on \"post it\".",
+        "ig_id": null,
+        "ig_link": null,
+        "label": "Missed-call-pain Reel (FB + IG)",
+        "note": "Script + captions ready; video NOT built.",
+        "status": "missed"
+      },
+      {
+        "comment_id": "1026100060555630",
+        "date": "2026-11-24",
+        "day": "Tue",
+        "fb_id": "122123558319500287",
+        "fb_link": "https://facebook.com/61595008624350/posts/pfbid02ULQTUsfSY61nCLDNBSkkNYRuzYcujSkiEUMQ1JXJJwwLAp6X4fyUZnyjPMAVbgGdl/",
+        "file": null,
+        "file_status": null,
+        "ig_id": "18074997419781894",
+        "ig_link": "https://www.instagram.com/p/DgHUbeZjxPE/",
+        "label": "Emergency-handling image (FB + IG)",
+        "note": "Best posting time 12:30 US Eastern.",
+        "status": "posted"
+      },
+      {
+        "date": "2026-11-25",
+        "day": "Wed",
+        "fb_id": null,
+        "fb_link": null,
+        "file": "wednesday-2026-11-25-carousel-missed-call-followup.md",
+        "file_status": "DRAFT prepared Tue 2026-11-24 evening (research run). Slides + captions ready; visuals NOT built yet.",
+        "ig_id": null,
+        "ig_link": null,
+        "label": "Industry-tips carousel (FB + IG)",
+        "note": "Slides + captions ready; visuals NOT built yet.",
+        "slides": 7,
+        "status": "ready"
+      },
+      {
+        "date": "2026-11-26",
+        "day": "Thu",
+        "fb_id": "122123600955500287",
+        "fb_link": null,
+        "file": null,
+        "file_status": null,
+        "ig_id": "18056498570812800",
+        "ig_link": "https://www.instagram.com/p/DgHqbckj0T0/",
+        "label": "Thanksgiving greeting (FB + IG) — swap",
+        "note": "Thursday slot swapped to the greeting (Boss approved the swap 2026-11-24). Log records scheduled for 23:30 Dhaka; whether it went live is not in the log.",
+        "status": "scheduled"
+      },
+      {
+        "booking_link_present": true,
+        "date": "2026-11-27",
+        "day": "Fri",
+        "fb_id": null,
+        "fb_link": null,
+        "file": "linkedin-fri-2026-11-27-missed-call-founder.md",
+        "file_status": null,
+        "ig_id": null,
+        "ig_link": null,
+        "label": "LinkedIn missed-call founder post (manual)",
+        "note": "Boss posts himself from his personal profile, 18:00 Dhaka; posting unconfirmed.",
+        "status": "ready"
+      }
+    ],
+    "week": "Nov 23–29, 2026"
+  },
   "control": {
     "emergency_stop": false,
     "paused": false,
@@ -142,6 +562,159 @@
       "workflow_present": true
     }
   },
+  "digital_business": {
+    "gate0": {
+      "source": "02-Digital-Product-Department/gate0-status.md",
+      "status": "NOT PASSED"
+    },
+    "kit": {
+      "format": "Google Sheets + Google Docs + scripts",
+      "launch_buyers": 30,
+      "launch_price_usd": 39,
+      "name": "Vet No-Show Recovery Kit",
+      "parts": [
+        "Reminder Cadence Pack",
+        "Same-Day Rebooking Scripts",
+        "Waitlist-Fill SOP",
+        "No-Show Log + $ Tracker",
+        "Deposit / No-Show Policy Template",
+        "Front-Desk Quick Card"
+      ],
+      "parts_built": 0,
+      "parts_total": 6,
+      "price_usd": 49,
+      "sales": 0,
+      "score": 84,
+      "score_out_of": 100,
+      "score_source": "research_notes/digital-product-final-20261112/report.md (2026-11-12)",
+      "source": "02-Digital-Product-Department/kit-outline.md"
+    },
+    "note": "Display only — this panel never buys, signs up, or pays out anything. Gate 0 is Boss's own step; the Polar pick is still his decision, not asked again here.",
+    "pa_list": {
+      "cities": [
+        {
+          "city": "Philadelphia",
+          "count": 8
+        },
+        {
+          "city": "York",
+          "count": 5
+        },
+        {
+          "city": "Lancaster",
+          "count": 4
+        },
+        {
+          "city": "Allentown / Bethlehem",
+          "count": 4
+        },
+        {
+          "city": "Pittsburgh / Monroeville",
+          "count": 3
+        },
+        {
+          "city": "Erie",
+          "count": 3
+        },
+        {
+          "city": "Scranton / Wilkes-Barre",
+          "count": 3
+        },
+        {
+          "city": "State College",
+          "count": 3
+        },
+        {
+          "city": "Harrisburg",
+          "count": 2
+        },
+        {
+          "city": "Norristown",
+          "count": 2
+        },
+        {
+          "city": "Reading",
+          "count": 1
+        },
+        {
+          "city": "Altoona",
+          "count": 1
+        }
+      ],
+      "file": "02-Digital-Product-Department/pa-vet-list/pa-vet-clinics.csv",
+      "goal": 100,
+      "note": "No clinic has been emailed or called — this is only a list of public information.",
+      "total": 39,
+      "verified": "2026-11-16",
+      "with_email": 8,
+      "without_email": 31
+    },
+    "pain": {
+      "at_risk_display": "$50k–$150k",
+      "at_risk_usd": [
+        50000,
+        150000
+      ],
+      "avg_visit_usd": 200,
+      "no_show_rate_percent": 11,
+      "source": "02-Digital-Product-Department/README.md"
+    },
+    "polar": {
+      "decision": "pending — Boss has not approved Polar yet",
+      "fee_fixed_usd": 0.5,
+      "fee_percent": 5,
+      "monthly_usd": 0,
+      "net_per_sale_usd": 46.05,
+      "non_us_card_surcharge_percent": 1.5,
+      "payout": "Boss's own Bangladesh bank account via Stripe Connect Express",
+      "plan": "Starter",
+      "review_days_max": 14,
+      "source": "research_notes/digital-product-final-20261112/notes/own-verifications-20261112.md §5 + MEMORY.md (Polar VERIFIED 2026-11-26)",
+      "state": "VERIFIED — not approved"
+    },
+    "rails": [
+      {
+        "detail": "New sign-ups closed 2026-11-16; payments stop 2027-03-31.",
+        "rail": "Lemon Squeezy",
+        "source": "unified-business-os/phase9-migration-plan-2026-11-25.md §0 (verified 2026-11-25 from docs.lemonsqueezy.com/migration)",
+        "state": "DEAD"
+      },
+      {
+        "detail": "Standing backup rail. Decision pending — Boss has not picked it yet.",
+        "rail": "Polar",
+        "source": "research_notes/digital-product-final-20261112/notes/own-verifications-20261112.md §5 + MEMORY.md (Polar VERIFIED 2026-11-26)",
+        "state": "VERIFIED — not approved"
+      },
+      {
+        "detail": "Pays a BD creator as an INDIVIDUAL, not the LLC.",
+        "rail": "Gumroad",
+        "source": "MEMORY.md (2026-11-12 digital-product winner)",
+        "state": "fallback"
+      },
+      {
+        "detail": "Closed to Bangladesh sellers.",
+        "rail": "Etsy",
+        "source": "MEMORY.md (2026-11-12 digital-product winner)",
+        "state": "CLOSED"
+      }
+    ],
+    "verdict": {
+      "credible_monthly_usd": [
+        300,
+        1000
+      ],
+      "horizon": "6–12 months",
+      "source": "02-Digital-Product-Department/README.md",
+      "ten_k_from_kit": "NO"
+    },
+    "wedge": {
+      "buyers_per": 20,
+      "label": "UNTESTED",
+      "projected_monthly_display": "~$11K/mo",
+      "receptionist_monthly_usd": 1109,
+      "source": "02-Digital-Product-Department/README.md"
+    }
+  },
   "email": "PAUSED",
   "execution": {
     "bridge": {
@@ -181,67 +754,67 @@
     "skill_executions": {
       "errors": 0,
       "first_at": "2026-11-24T18:17:26.232731+00:00",
-      "last_at": "2026-11-27T09:48:28.712336+00:00",
-      "parsed": 116465,
+      "last_at": "2026-11-29T15:42:54.832125+00:00",
+      "parsed": 574624,
       "recent": [
         {
           "error": null,
           "event": "load_skill_for_task",
-          "result_file": "report-compiler.md",
-          "skill": "report-compiler",
-          "timestamp": "2026-11-27T09:48:27.301113+00:00"
+          "result_file": "caption-writer.md",
+          "skill": "caption-writer",
+          "timestamp": "2026-11-29T15:42:54.587569+00:00"
         },
         {
           "error": null,
           "event": "load_skill",
-          "result_file": "billing-invoice-agent.md",
-          "skill": "billing-invoice-agent",
-          "timestamp": "2026-11-27T09:48:27.422704+00:00"
+          "result_file": "business-verification-agent.md",
+          "skill": "business-verification-agent",
+          "timestamp": "2026-11-29T15:42:54.732812+00:00"
         },
         {
           "error": null,
           "event": "load_skill_for_task",
-          "result_file": "billing-invoice-agent.md",
-          "skill": "billing-invoice-agent",
-          "timestamp": "2026-11-27T09:48:27.422904+00:00"
+          "result_file": "business-verification-agent.md",
+          "skill": "business-verification-agent",
+          "timestamp": "2026-11-29T15:42:54.732983+00:00"
+        },
+        {
+          "error": null,
+          "event": "load_skill",
+          "result_file": "growth-agent.md",
+          "skill": "growth-agent",
+          "timestamp": "2026-11-29T15:42:54.805725+00:00"
+        },
+        {
+          "error": null,
+          "event": "load_skill_for_task",
+          "result_file": "growth-agent.md",
+          "skill": "growth-agent",
+          "timestamp": "2026-11-29T15:42:54.805848+00:00"
         },
         {
           "error": null,
           "event": "ambiguous_bare_name",
           "result_file": "unknown",
-          "skill": "visual-producer",
-          "timestamp": "2026-11-27T09:48:27.541144+00:00"
+          "skill": "launch-manager",
+          "timestamp": "2026-11-29T15:42:54.831754+00:00"
         },
         {
           "error": null,
           "event": "load_skill",
-          "result_file": "visual-producer.md",
-          "skill": "visual-producer",
-          "timestamp": "2026-11-27T09:48:27.541440+00:00"
+          "result_file": "launch-manager.md",
+          "skill": "launch-manager",
+          "timestamp": "2026-11-29T15:42:54.832063+00:00"
         },
         {
           "error": null,
           "event": "load_skill_for_task",
-          "result_file": "visual-producer.md",
-          "skill": "visual-producer",
-          "timestamp": "2026-11-27T09:48:27.541526+00:00"
-        },
-        {
-          "error": null,
-          "event": "load_skill",
-          "result_file": "kit-qa.md",
-          "skill": "kit-qa",
-          "timestamp": "2026-11-27T09:48:28.712166+00:00"
-        },
-        {
-          "error": null,
-          "event": "load_skill_for_task",
-          "result_file": "kit-qa.md",
-          "skill": "kit-qa",
-          "timestamp": "2026-11-27T09:48:28.712336+00:00"
+          "result_file": "launch-manager.md",
+          "skill": "launch-manager",
+          "timestamp": "2026-11-29T15:42:54.832125+00:00"
         }
       ],
-      "total_lines": 116465
+      "total_lines": 574624
     },
     "stream": "none",
     "stream_note": "No live stream: there is no event bus until F4. This monitor shows records, not a live feed — nothing here proves a job is running right now.",
@@ -322,8 +895,8 @@
   },
   "first_mails": 163,
   "founder_os": {
-    "batch": 3,
-    "label": "Founder Command Center — batch 3",
+    "batch": 5,
+    "label": "Founder Command Center — Phase 3 batch 2",
     "phase": "F2",
     "source": "founder-os-audit-2026-11-26.md §14 (F2)"
   },
@@ -331,7 +904,7 @@
   "gates_enabled": true,
   "health": {
     "brain": "mock",
-    "check_scripts": 31,
+    "check_scripts": 42,
     "disk": {
       "free_gb": 134.0,
       "path": "/home/hatch/workspace/talvenor-master-os",
@@ -364,10 +937,10 @@
       }
     },
     "pytest": {
-      "collected": 261,
+      "collected": 271,
       "failed": 0,
-      "generated_at": "2026-11-27T05:24:43Z",
-      "passed": 258,
+      "generated_at": "2026-11-27T11:22:14Z",
+      "passed": 268,
       "skipped": 2,
       "xfailed": 1
     },
@@ -383,12 +956,12 @@
         "check_voice.py: gate test (TEMP) voice send -> PENDING",
         "check_voice.py: voice_test.py PASS (real synth + transcribe)"
       ],
-      "generated_at": "2026-11-27T05:24:43Z",
-      "note": "6 pre-existing voice-environment failures — the voice packages (piper-tts, vosk, sherpa-onnx, sounddevice) are not installed on this VM. Same 6 as the F2 batch 2 baseline. Not a regression. Total rose 874 -> 884: the 10 new checks for F2 batch 3 (check_command_center.py 51 -> 61). check_phase6.py passed 14/14 in this run (the library-mtime false positive from the first batch-3 suite run was fixed: library mtimes are now second-precision, and the fix comment in sync_status.py no longer names the guarded digit sequence). check_phase7.py passed 18/18 in this run.",
-      "passed": 878,
-      "total": 884
+      "generated_at": "2026-11-27T11:22:14Z",
+      "note": "6 pre-existing voice-environment failures — the voice packages (piper-tts, vosk, sherpa-onnx, sounddevice) are not installed on this VM. Same 6 as the F2 batch 3 and Phase 3 batch 1 baselines. Not a regression. Total rose 892 -> 901: the 9 new checks for Phase 3 batch 2 (check_command_center.py 69 -> 78). check_specialists.py failed 40/41 on the first suite run (one transient phase7 sub-check inside its aggregate, check_phase7.py itself 18/18) and passed 41/41 on re-run — a snapshot race, not a regression (same transient as Phase 3 batch 1). check_phase6.py passed 13/14 on the first suite run and 14/14 on re-run — the same known transient as F2 batch 3. The suite runner's check_voice parser was fixed during this run: it first matched the '0/1 voice checks passed' embedded in the voice_test.py failure line instead of the real '8/14' summary; the parser now takes the last match.",
+      "passed": 895,
+      "total": 901
     },
-    "test_files": 12,
+    "test_files": 20,
     "voice_models": {
       "piper": {
         "onnx_files": 2,
@@ -594,6 +1167,48 @@
     "decks_note": "Decks live outside the repo — not listed here.",
     "docs": [
       {
+        "modified_at": "2026-11-28T04:34:12+00:00",
+        "name": "FOUNDER-OS-ARCHITECTURE.md",
+        "path": "docs/FOUNDER-OS-ARCHITECTURE.md",
+        "size_bytes": 11112
+      },
+      {
+        "modified_at": "2026-11-29T15:31:57+00:00",
+        "name": "FOUNDER-OS-CHANGELOG.md",
+        "path": "docs/FOUNDER-OS-CHANGELOG.md",
+        "size_bytes": 37126
+      },
+      {
+        "modified_at": "2026-11-28T04:35:15+00:00",
+        "name": "FOUNDER-OS-DECISIONS.md",
+        "path": "docs/FOUNDER-OS-DECISIONS.md",
+        "size_bytes": 8079
+      },
+      {
+        "modified_at": "2026-11-29T15:31:41+00:00",
+        "name": "FOUNDER-OS-MASTER-PROGRESS.md",
+        "path": "docs/FOUNDER-OS-MASTER-PROGRESS.md",
+        "size_bytes": 70595
+      },
+      {
+        "modified_at": "2026-11-29T15:32:20+00:00",
+        "name": "FOUNDER-OS-MASTER-ROADMAP.md",
+        "path": "docs/FOUNDER-OS-MASTER-ROADMAP.md",
+        "size_bytes": 19679
+      },
+      {
+        "modified_at": "2026-11-29T15:32:14+00:00",
+        "name": "FOUNDER-OS-NEXT-SESSION.md",
+        "path": "docs/FOUNDER-OS-NEXT-SESSION.md",
+        "size_bytes": 30220
+      },
+      {
+        "modified_at": "2026-11-28T04:34:46+00:00",
+        "name": "FOUNDER-OS-RISK-REGISTER.md",
+        "path": "docs/FOUNDER-OS-RISK-REGISTER.md",
+        "size_bytes": 7390
+      },
+      {
         "modified_at": "2026-11-26T12:01:58+00:00",
         "name": "live-brain-proof-2026-11-26.md",
         "path": "docs/live-brain-proof-2026-11-26.md",
@@ -638,16 +1253,16 @@
         "size_bytes": 3806
       },
       {
-        "modified_at": "2026-11-26T12:00:28+00:00",
+        "modified_at": "2026-11-28T12:09:25+00:00",
         "name": "README.md",
         "path": "README.md",
-        "size_bytes": 32759
+        "size_bytes": 32804
       },
       {
-        "modified_at": "2026-11-27T05:27:25+00:00",
+        "modified_at": "2026-11-27T17:51:29+00:00",
         "name": "TALVENOR_CHANGELOG.md",
         "path": "TALVENOR_CHANGELOG.md",
-        "size_bytes": 104906
+        "size_bytes": 114174
       },
       {
         "modified_at": "2026-11-26T12:00:28+00:00",
@@ -656,10 +1271,10 @@
         "size_bytes": 29865
       },
       {
-        "modified_at": "2026-11-21T20:44:42+00:00",
+        "modified_at": "2026-11-28T05:26:28+00:00",
         "name": "TALVENOR_PERMISSION_MATRIX.md",
         "path": "TALVENOR_PERMISSION_MATRIX.md",
-        "size_bytes": 6030
+        "size_bytes": 10044
       }
     ],
     "unified_business_os": [
@@ -700,6 +1315,12 @@
         "size_bytes": 3902
       },
       {
+        "modified_at": "2026-11-27T17:18:14+00:00",
+        "name": "brief-2026-11-27-founder-os-master-migration.md",
+        "path": "unified-business-os/brief-2026-11-27-founder-os-master-migration.md",
+        "size_bytes": 10332
+      },
+      {
         "modified_at": "2026-11-27T09:39:59+00:00",
         "name": "brief-2026-11-27-founder-os-phase0-audit.md",
         "path": "unified-business-os/brief-2026-11-27-founder-os-phase0-audit.md",
@@ -724,10 +1345,46 @@
         "size_bytes": 1378
       },
       {
+        "modified_at": "2026-11-27T10:51:33+00:00",
+        "name": "brief-2026-11-27-unified-three-division-command-center.md",
+        "path": "unified-business-os/brief-2026-11-27-unified-three-division-command-center.md",
+        "size_bytes": 11993
+      },
+      {
+        "modified_at": "2026-11-28T04:11:57+00:00",
+        "name": "brief-2026-11-28-founder-os-master-audit-build-directive.md",
+        "path": "unified-business-os/brief-2026-11-28-founder-os-master-audit-build-directive.md",
+        "size_bytes": 13259
+      },
+      {
+        "modified_at": "2026-11-29T13:06:18+00:00",
+        "name": "brief-2026-11-29-founder-command-center-master-plan.md",
+        "path": "unified-business-os/brief-2026-11-29-founder-command-center-master-plan.md",
+        "size_bytes": 83536
+      },
+      {
+        "modified_at": "2026-11-29T15:33:17+00:00",
+        "name": "command-center-wiring-completion-report-2026-11-29.md",
+        "path": "unified-business-os/command-center-wiring-completion-report-2026-11-29.md",
+        "size_bytes": 14713
+      },
+      {
         "modified_at": "2026-11-26T12:21:07+00:00",
         "name": "f1-completion-report-2026-11-26.md",
         "path": "unified-business-os/f1-completion-report-2026-11-26.md",
         "size_bytes": 10194
+      },
+      {
+        "modified_at": "2026-11-28T03:59:51+00:00",
+        "name": "f10-completion-report-2026-11-27.md",
+        "path": "unified-business-os/f10-completion-report-2026-11-27.md",
+        "size_bytes": 28947
+      },
+      {
+        "modified_at": "2026-11-27T17:27:12+00:00",
+        "name": "f10-hardening-implementation-plan-2026-11-27.md",
+        "path": "unified-business-os/f10-hardening-implementation-plan-2026-11-27.md",
+        "size_bytes": 37046
       },
       {
         "modified_at": "2026-11-26T13:12:04+00:00",
@@ -748,6 +1405,54 @@
         "size_bytes": 29312
       },
       {
+        "modified_at": "2026-11-28T06:01:40+00:00",
+        "name": "f3-completion-report-2026-11-28.md",
+        "path": "unified-business-os/f3-completion-report-2026-11-28.md",
+        "size_bytes": 14674
+      },
+      {
+        "modified_at": "2026-11-28T06:53:36+00:00",
+        "name": "f4-completion-report-2026-11-28.md",
+        "path": "unified-business-os/f4-completion-report-2026-11-28.md",
+        "size_bytes": 18750
+      },
+      {
+        "modified_at": "2026-11-28T08:17:41+00:00",
+        "name": "f5-completion-report-2026-11-28.md",
+        "path": "unified-business-os/f5-completion-report-2026-11-28.md",
+        "size_bytes": 21284
+      },
+      {
+        "modified_at": "2026-11-28T10:13:43+00:00",
+        "name": "f6-completion-report-2026-11-28.md",
+        "path": "unified-business-os/f6-completion-report-2026-11-28.md",
+        "size_bytes": 17201
+      },
+      {
+        "modified_at": "2026-11-28T14:41:51+00:00",
+        "name": "f7-completion-report-2026-11-28.md",
+        "path": "unified-business-os/f7-completion-report-2026-11-28.md",
+        "size_bytes": 20504
+      },
+      {
+        "modified_at": "2026-11-28T16:35:53+00:00",
+        "name": "f8-completion-report-2026-11-28.md",
+        "path": "unified-business-os/f8-completion-report-2026-11-28.md",
+        "size_bytes": 16321
+      },
+      {
+        "modified_at": "2026-11-28T19:01:39+00:00",
+        "name": "f9-completion-report-2026-11-28.md",
+        "path": "unified-business-os/f9-completion-report-2026-11-28.md",
+        "size_bytes": 15967
+      },
+      {
+        "modified_at": "2026-11-29T13:08:47+00:00",
+        "name": "founder-command-center-build-plan-2026-11-29.md",
+        "path": "unified-business-os/founder-command-center-build-plan-2026-11-29.md",
+        "size_bytes": 23687
+      },
+      {
         "modified_at": "2026-11-26T11:52:35+00:00",
         "name": "founder-os-audit-2026-11-26.md",
         "path": "unified-business-os/founder-os-audit-2026-11-26.md",
@@ -758,6 +1463,12 @@
         "name": "founder-os-audit-delta-2026-11-27.md",
         "path": "unified-business-os/founder-os-audit-delta-2026-11-27.md",
         "size_bytes": 43943
+      },
+      {
+        "modified_at": "2026-11-28T04:32:13+00:00",
+        "name": "founder-os-master-audit-2026-11-28.md",
+        "path": "unified-business-os/founder-os-master-audit-2026-11-28.md",
+        "size_bytes": 56264
       },
       {
         "modified_at": "2026-11-24T17:23:22+00:00",
@@ -788,6 +1499,18 @@
         "name": "phase2-launch-report-2026-11-27.md",
         "path": "unified-business-os/phase2-launch-report-2026-11-27.md",
         "size_bytes": 11571
+      },
+      {
+        "modified_at": "2026-11-27T10:36:03+00:00",
+        "name": "phase3-batch1-completion-report-2026-11-27.md",
+        "path": "unified-business-os/phase3-batch1-completion-report-2026-11-27.md",
+        "size_bytes": 21121
+      },
+      {
+        "modified_at": "2026-11-27T11:26:20+00:00",
+        "name": "phase3-batch2-completion-report-2026-11-27.md",
+        "path": "unified-business-os/phase3-batch2-completion-report-2026-11-27.md",
+        "size_bytes": 21934
       },
       {
         "modified_at": "2026-11-24T18:55:21+00:00",
@@ -838,6 +1561,12 @@
         "size_bytes": 146516
       },
       {
+        "modified_at": "2026-11-29T11:55:58+00:00",
+        "name": "production-readiness-plan-2026-11-29.md",
+        "path": "unified-business-os/production-readiness-plan-2026-11-29.md",
+        "size_bytes": 23240
+      },
+      {
         "modified_at": "2026-11-24T21:01:43+00:00",
         "name": "production-readiness-report-2026-11-25.md",
         "path": "unified-business-os/production-readiness-report-2026-11-25.md",
@@ -848,6 +1577,12 @@
         "name": "push-2026-11-25-report.md",
         "path": "unified-business-os/push-2026-11-25-report.md",
         "size_bytes": 10125
+      },
+      {
+        "modified_at": "2026-11-27T11:47:03+00:00",
+        "name": "three-division-audit-2026-11-27.md",
+        "path": "unified-business-os/three-division-audit-2026-11-27.md",
+        "size_bytes": 116427
       }
     ]
   },
@@ -1008,9 +1743,9 @@
       "upload"
     ],
     "permission_matrix": {
-      "agent_rows": 33,
+      "agent_rows": 78,
       "source": "TALVENOR_PERMISSION_MATRIX.md — generated from 00-CEO-Core/permissions.py by scripts/generate_permission_matrix.py",
-      "text": "# Talvenor Permission Matrix — agent to allowed tools\n\n**Generated** from the enforced table in `00-CEO-Core/permissions.py` by `scripts/generate_permission_matrix.py` — do not edit by hand; edit the table and re-run the generator.\n\nEnforced in `tool_calling.call_tool()`: a call that names an agent is denied with status `denied-permission` when the agent may not use the tool. A call with NO identified agent follows the legacy dispatcher path (the MCP server, engine wrappers, and older check scripts call without an agent).\n\nLegend: `✓` = allowed. `✓*` = gate-request only — the agent may only REQUEST the gated tool via the ApprovalGateway (trust_check + gateway); it never executes. `—` = not allowed. An agent not listed here has **NO tools**.\n\nSource of the assignments: `00-CEO-Core/agent-tool-assignments-DRAFT.md` (2026-11-21). The table governs only the 9 core tools in `tools.json`; engine wrappers' own tools (`send_email` / `publish_post` / `spend`) are governed by their own registries and gates.\n\n## Main CEO Bot\n\n| Agent | `booking_reply` | `draft_caption` | `draft_email` | `draft_script` | `gmail_send` | `kit_outline_read` | `n8n_trigger` | `research_notes` | `status_read` |\n|---|---|---|---|---|---|---|---|---|---|---|\n| `main_ceo_bot` | — | — | — | — | — | — | — | — | ✓ |\n\n## Chiefs of Staff\n\n| Agent | `booking_reply` | `draft_caption` | `draft_email` | `draft_script` | `gmail_send` | `kit_outline_read` | `n8n_trigger` | `research_notes` | `status_read` |\n|---|---|---|---|---|---|---|---|---|---|---|\n| `chief_of_staff_agency` | — | — | — | — | ✓* | — | ✓* | — | ✓ |\n\n## Department managers\n\n| Agent | `booking_reply` | `draft_caption` | `draft_email` | `draft_script` | `gmail_send` | `kit_outline_read` | `n8n_trigger` | `research_notes` | `status_read` |\n|---|---|---|---|---|---|---|---|---|---|---|\n| `dept_sales` | — | — | — | — | — | — | — | — | ✓ |\n| `dept_marketing` | — | — | — | — | — | — | — | — | ✓ |\n| `dept_engineering` | — | — | — | — | — | — | — | — | ✓ |\n| `dept_operations` | — | — | — | — | — | — | — | — | ✓ |\n| `dept_strategy` | — | — | — | — | — | — | — | — | ✓ |\n| `dept_finance` | — | — | — | — | — | — | — | — | ✓ |\n| `dept_quality` | — | — | — | — | — | — | — | — | ✓ |\n| `dept_innovation` | — | — | — | — | — | ✓ | — | — | ✓ |\n\n## Workers — draft_email\n\n| Agent | `booking_reply` | `draft_caption` | `draft_email` | `draft_script` | `gmail_send` | `kit_outline_read` | `n8n_trigger` | `research_notes` | `status_read` |\n|---|---|---|---|---|---|---|---|---|---|---|\n| `OutreachDrafter` | — | — | ✓ | — | — | — | — | — | — |\n| `FollowUpAgent` | — | — | ✓ | — | — | — | — | — | — |\n\n## Workers — research_notes\n\n| Agent | `booking_reply` | `draft_caption` | `draft_email` | `draft_script` | `gmail_send` | `kit_outline_read` | `n8n_trigger` | `research_notes` | `status_read` |\n|---|---|---|---|---|---|---|---|---|---|---|\n| `ProspectResearcher` | — | — | — | — | — | — | — | ✓ | — |\n| `BusinessVerificationAgent` | — | — | — | — | — | — | — | ✓ | — |\n| `LeadScoringAgent` | — | — | — | — | — | — | — | ✓ | — |\n| `SalesIntelligenceAgent` | — | — | — | — | — | — | — | ✓ | — |\n| `GoogleMapsProspectFinder` | — | — | — | — | — | — | — | ✓ | — |\n| `CompetitorResearchAgent` | — | — | — | — | — | — | — | ✓ | — |\n| `IndustryResearchAgent` | — | — | — | — | — | — | — | ✓ | — |\n| `PricingResearchAgent` | — | — | — | — | — | — | — | ✓ | — |\n| `NicheSelectionAgent` | — | — | — | — | — | — | — | ✓ | — |\n| `OfferDevelopmentAgent` | — | — | — | — | — | — | — | ✓ | — |\n| `MarketOpportunityAgent` | — | — | — | — | — | — | — | ✓ | — |\n| `BusinessIntelligenceAgent` | — | — | — | — | — | — | — | ✓ | — |\n\n## Workers — draft_caption\n\n| Agent | `booking_reply` | `draft_caption` | `draft_email` | `draft_script` | `gmail_send` | `kit_outline_read` | `n8n_trigger` | `research_notes` | `status_read` |\n|---|---|---|---|---|---|---|---|---|---|---|\n| `CaptionWriter` | — | ✓ | — | — | — | — | — | — | — |\n| `SocialMediaAgent` | — | ✓ | — | — | — | — | — | — | — |\n\n## Workers — draft_script\n\n| Agent | `booking_reply` | `draft_caption` | `draft_email` | `draft_script` | `gmail_send` | `kit_outline_read` | `n8n_trigger` | `research_notes` | `status_read` |\n|---|---|---|---|---|---|---|---|---|---|---|\n| `VideoProducer` | — | — | — | ✓ | — | — | — | — | — |\n\n## Workers — status_read\n\n| Agent | `booking_reply` | `draft_caption` | `draft_email` | `draft_script` | `gmail_send` | `kit_outline_read` | `n8n_trigger` | `research_notes` | `status_read` |\n|---|---|---|---|---|---|---|---|---|---|---|\n| `ReportCompiler` | — | — | — | — | — | — | — | — | ✓ |\n| `SchedulerAssistant` | — | — | — | — | — | — | — | — | ✓ |\n| `ClientReportingAgent` | — | — | — | — | — | — | — | — | ✓ |\n| `AnalyticsAgent` | — | — | — | — | — | — | — | — | ✓ |\n| `RevenueTrackingAgent` | — | — | — | — | — | — | — | — | ✓ |\n\n## Workers — booking_reply\n\n| Agent | `booking_reply` | `draft_caption` | `draft_email` | `draft_script` | `gmail_send` | `kit_outline_read` | `n8n_trigger` | `research_notes` | `status_read` |\n|---|---|---|---|---|---|---|---|---|---|---|\n| `ReplyHandler` | ✓ | — | — | — | — | — | — | — | — |\n\n## Unlisted agents\n\nAny agent not in the table above — including any new worker, manager, or chief added later — has **NO tools**: every core-tool call from it is denied. To grant a tool, add the agent to `AGENT_TOOLS` in `permissions.py` and regenerate this matrix.\n",
+      "text": "# Talvenor Permission Matrix — agent to allowed tools\n\n**Generated** from the enforced table in `00-CEO-Core/permissions.py` by `scripts/generate_permission_matrix.py` — do not edit by hand; edit the table and re-run the generator.\n\nEnforced in `tool_calling.call_tool()`: a call that names an agent is denied with status `denied-permission` when the agent may not use the tool. A call with NO identified agent is also denied (default-deny, FOUNDER OS F10) — every core-tool call must identify its agent.\n\nLegend: `✓` = allowed. `✓*` = gate-request only — the agent may only REQUEST the gated tool via the ApprovalGateway (trust_check + gateway); it never executes. `—` = not allowed. An agent not listed here has **NO tools**.\n\nSource of the assignments: `00-CEO-Core/agent-tool-assignments-DRAFT.md` (2026-11-21). The table governs only the 9 core tools in `tools.json`; engine wrappers' own tools (`send_email` / `publish_post` / `spend`) are governed by their own registries and gates.\n\n## Main CEO Bot\n\n| Agent | `booking_reply` | `draft_caption` | `draft_email` | `draft_script` | `gmail_send` | `kit_outline_read` | `n8n_trigger` | `research_notes` | `status_read` |\n|---|---|---|---|---|---|---|---|---|---|---|\n| `main_ceo_bot` | — | — | — | — | — | — | — | — | ✓ |\n\n## Chiefs of Staff\n\n| Agent | `booking_reply` | `draft_caption` | `draft_email` | `draft_script` | `gmail_send` | `kit_outline_read` | `n8n_trigger` | `research_notes` | `status_read` |\n|---|---|---|---|---|---|---|---|---|---|---|\n| `chief_of_staff_agency` | — | — | — | — | ✓* | — | ✓* | — | ✓ |\n\n## Department managers\n\n| Agent | `booking_reply` | `draft_caption` | `draft_email` | `draft_script` | `gmail_send` | `kit_outline_read` | `n8n_trigger` | `research_notes` | `status_read` |\n|---|---|---|---|---|---|---|---|---|---|---|\n| `dept_sales` | — | — | — | — | — | — | — | — | ✓ |\n| `dept_marketing` | — | — | — | — | — | — | — | — | ✓ |\n| `dept_engineering` | — | — | — | — | — | — | — | — | ✓ |\n| `dept_operations` | — | — | — | — | — | — | — | — | ✓ |\n| `dept_strategy` | — | — | — | — | — | — | — | — | ✓ |\n| `dept_finance` | — | — | — | — | — | — | — | — | ✓ |\n| `dept_quality` | — | — | — | — | — | — | — | — | ✓ |\n| `dept_innovation` | — | — | — | — | — | ✓ | — | — | ✓ |\n\n## Workers — draft_email\n\n| Agent | `booking_reply` | `draft_caption` | `draft_email` | `draft_script` | `gmail_send` | `kit_outline_read` | `n8n_trigger` | `research_notes` | `status_read` |\n|---|---|---|---|---|---|---|---|---|---|---|\n| `OutreachDrafter` | — | — | ✓ | — | — | — | — | — | — |\n| `FollowUpAgent` | — | — | ✓ | — | — | — | — | — | — |\n\n## Workers — research_notes\n\n| Agent | `booking_reply` | `draft_caption` | `draft_email` | `draft_script` | `gmail_send` | `kit_outline_read` | `n8n_trigger` | `research_notes` | `status_read` |\n|---|---|---|---|---|---|---|---|---|---|---|\n| `ProspectResearcher` | — | — | — | — | — | — | — | ✓ | — |\n| `BusinessVerificationAgent` | — | — | — | — | — | — | — | ✓ | — |\n| `LeadScoringAgent` | — | — | — | — | — | — | — | ✓ | — |\n| `SalesIntelligenceAgent` | — | — | — | — | — | — | — | ✓ | — |\n| `GoogleMapsProspectFinder` | — | — | — | — | — | — | — | ✓ | — |\n| `CompetitorResearchAgent` | — | — | — | — | — | — | — | ✓ | — |\n| `IndustryResearchAgent` | — | — | — | — | — | — | — | ✓ | — |\n| `PricingResearchAgent` | — | — | — | — | — | — | — | ✓ | — |\n| `NicheSelectionAgent` | — | — | — | — | — | — | — | ✓ | — |\n| `OfferDevelopmentAgent` | — | — | — | — | — | — | — | ✓ | — |\n| `MarketOpportunityAgent` | — | — | — | — | — | — | — | ✓ | — |\n| `BusinessIntelligenceAgent` | — | — | — | — | — | — | — | ✓ | — |\n\n## Workers — draft_caption\n\n| Agent | `booking_reply` | `draft_caption` | `draft_email` | `draft_script` | `gmail_send` | `kit_outline_read` | `n8n_trigger` | `research_notes` | `status_read` |\n|---|---|---|---|---|---|---|---|---|---|---|\n| `CaptionWriter` | — | ✓ | — | — | — | — | — | — | — |\n| `SocialMediaAgent` | — | ✓ | — | — | — | — | — | — | — |\n\n## Workers — draft_script\n\n| Agent | `booking_reply` | `draft_caption` | `draft_email` | `draft_script` | `gmail_send` | `kit_outline_read` | `n8n_trigger` | `research_notes` | `status_read` |\n|---|---|---|---|---|---|---|---|---|---|---|\n| `VideoProducer` | — | — | — | ✓ | — | — | — | — | — |\n\n## Workers — status_read\n\n| Agent | `booking_reply` | `draft_caption` | `draft_email` | `draft_script` | `gmail_send` | `kit_outline_read` | `n8n_trigger` | `research_notes` | `status_read` |\n|---|---|---|---|---|---|---|---|---|---|---|\n| `ReportCompiler` | — | — | — | — | — | — | — | — | ✓ |\n| `SchedulerAssistant` | — | — | — | — | — | — | — | — | ✓ |\n| `ClientReportingAgent` | — | — | — | — | — | — | — | — | ✓ |\n| `AnalyticsAgent` | — | — | — | — | — | — | — | — | ✓ |\n| `RevenueTrackingAgent` | — | — | — | — | — | — | — | — | ✓ |\n\n## Workers — booking_reply\n\n| Agent | `booking_reply` | `draft_caption` | `draft_email` | `draft_script` | `gmail_send` | `kit_outline_read` | `n8n_trigger` | `research_notes` | `status_read` |\n|---|---|---|---|---|---|---|---|---|---|---|\n| `ReplyHandler` | ✓ | — | — | — | — | — | — | — | — |\n\n## Workers — no tools (explicit, F3)\n\n| Agent | `booking_reply` | `draft_caption` | `draft_email` | `draft_script` | `gmail_send` | `kit_outline_read` | `n8n_trigger` | `research_notes` | `status_read` |\n|---|---|---|---|---|---|---|---|---|---|---|\n| `AISolutionArchitect` | — | — | — | — | — | — | — | — | — |\n| `AccessControlAgent` | — | — | — | — | — | — | — | — | — |\n| `AdCampaignAgent` | — | — | — | — | — | — | — | — | — |\n| `AutomationRDAgent` | — | — | — | — | — | — | — | — | — |\n| `BackupRecoveryAgent` | — | — | — | — | — | — | — | — | — |\n| `BillingInvoiceAgent` | — | — | — | — | — | — | — | — | — |\n| `CRMIntegrationAgent` | — | — | — | — | — | — | — | — | — |\n| `CRMManagerAgent` | — | — | — | — | — | — | — | — | — |\n| `CalendarIntegrationAgent` | — | — | — | — | — | — | — | — | — |\n| `CallMonitoringAgent` | — | — | — | — | — | — | — | — | — |\n| `CallScenarioTestingAgent` | — | — | — | — | — | — | — | — | — |\n| `ClientIntakeReceiverAgent` | — | — | — | — | — | — | — | — | — |\n| `ClientSuccessAgent` | — | — | — | — | — | — | — | — | — |\n| `ComplianceCalendarAgent` | — | — | — | — | — | — | — | — | — |\n| `ComplianceReviewAgent` | — | — | — | — | — | — | — | — | — |\n| `ContentPlanner` | — | — | — | — | — | — | — | — | — |\n| `ConversationDesigner` | — | — | — | — | — | — | — | — | — |\n| `DataValidationAgent` | — | — | — | — | — | — | — | — | — |\n| `DeploymentAgent` | — | — | — | — | — | — | — | — | — |\n| `DocumentManagementAgent` | — | — | — | — | — | — | — | — | — |\n| `ExpenseTrackingAgent` | — | — | — | — | — | — | — | — | — |\n| `InboxTriager` | — | — | — | — | — | — | — | — | — |\n| `MarketPositioningAgent` | — | — | — | — | — | — | — | — | — |\n| `N8nAutomationEngineer` | — | — | — | — | — | — | — | — | — |\n| `NegotiationCoach` | — | — | — | — | — | — | — | — | — |\n| `NewAIProductResearchAgent` | — | — | — | — | — | — | — | — | — |\n| `NewFeatureResearchAgent` | — | — | — | — | — | — | — | — | — |\n| `ObjectionSimulator` | — | — | — | — | — | — | — | — | — |\n| `OnboardingAgent` | — | — | — | — | — | — | — | — | — |\n| `ProductImprovementAgent` | — | — | — | — | — | — | — | — | — |\n| `PromptEngineeringAgent` | — | — | — | — | — | — | — | — | — |\n| `PrototypeBuilderAgent` | — | — | — | — | — | — | — | — | — |\n| `PublishPrep` | — | — | — | — | — | — | — | — | — |\n| `QAEngineer` | — | — | — | — | — | — | — | — | — |\n| `RenewalUpsellAgent` | — | — | — | — | — | — | — | — | — |\n| `RetellBuilder` | — | — | — | — | — | — | — | — | — |\n| `RetentionAgent` | — | — | — | — | — | — | — | — | — |\n| `SEOAgent` | — | — | — | — | — | — | — | — | — |\n| `SalesCloserAgent` | — | — | — | — | — | — | — | — | — |\n| `SecurityMonitoringAgent` | — | — | — | — | — | — | — | — | — |\n| `ServiceDeliveryManagerAgent` | — | — | — | — | — | — | — | — | — |\n| `SubscriptionTrackingAgent` | — | — | — | — | — | — | — | — | — |\n| `TechnologyEvaluationAgent` | — | — | — | — | — | — | — | — | — |\n| `VapiIntegrationAgent` | — | — | — | — | — | — | — | — | — |\n| `WorkflowTestingAgent` | — | — | — | — | — | — | — | — | — |\n\n## Unlisted agents\n\nEvery registry agent (69 entries) is listed above — since F3 the table is complete, including the 45 workers with an explicit empty set (\"no tools\" is a decision, not an omission). Any agent not in the table above — including any new worker, manager, or chief added later — has **NO tools**: every core-tool call from it is denied. To grant a tool, add the agent to `AGENT_TOOLS` in `permissions.py` and regenerate this matrix.\n",
       "tools": [
         "booking_reply",
         "draft_caption",
@@ -1032,7 +1767,7 @@
   "reports": {
     "files": [
       {
-        "age_days": 2,
+        "age_days": 4,
         "format": "json",
         "generated_at": "2026-11-24T20:31:02.075891+00:00",
         "kind": "daily",
@@ -1041,7 +1776,7 @@
         "size_bytes": 5870
       },
       {
-        "age_days": 2,
+        "age_days": 4,
         "format": "md",
         "generated_at": "2026-11-24T20:31:02.075891+00:00",
         "kind": "daily",
@@ -1050,7 +1785,7 @@
         "size_bytes": 3787
       },
       {
-        "age_days": 2,
+        "age_days": 4,
         "format": "json",
         "generated_at": "2026-11-24T20:31:02.235535+00:00",
         "kind": "monthly",
@@ -1059,7 +1794,7 @@
         "size_bytes": 5912
       },
       {
-        "age_days": 2,
+        "age_days": 4,
         "format": "md",
         "generated_at": "2026-11-24T20:31:02.235535+00:00",
         "kind": "monthly",
@@ -1068,7 +1803,7 @@
         "size_bytes": 3828
       },
       {
-        "age_days": 2,
+        "age_days": 4,
         "format": "json",
         "generated_at": "2026-11-24T20:57:25.435880+00:00",
         "kind": "weekly",
@@ -1077,7 +1812,7 @@
         "size_bytes": 5871
       },
       {
-        "age_days": 2,
+        "age_days": 4,
         "format": "md",
         "generated_at": "2026-11-24T20:57:25.435880+00:00",
         "kind": "weekly",
@@ -1087,7 +1822,7 @@
       }
     ],
     "latest": {
-      "age_days": 2,
+      "age_days": 4,
       "format": "json",
       "generated_at": "2026-11-24T20:57:25.435880+00:00",
       "kind": "weekly",
@@ -1105,7 +1840,7 @@
     "entries": [
       {
         "department": "01 Sales & Growth",
-        "last_skill_load": "2026-11-27T09:48:26.676820+00:00",
+        "last_skill_load": "2026-11-29T15:42:53.885843+00:00",
         "role": "Lead Research Agent",
         "skill_file": "01-Agency-Department/engine/skills/prospect-researcher.md",
         "status": "EXISTING",
@@ -1123,7 +1858,7 @@
       },
       {
         "department": "01 Sales & Growth",
-        "last_skill_load": "2026-11-27T09:48:24.490632+00:00",
+        "last_skill_load": "2026-11-29T15:42:54.732983+00:00",
         "role": "Business Verification Agent",
         "skill_file": "01-Agency-Department/departments/01-sales-growth/skills/business-verification-agent.md",
         "status": "EXISTING",
@@ -1141,7 +1876,7 @@
       },
       {
         "department": "01 Sales & Growth",
-        "last_skill_load": "unknown",
+        "last_skill_load": "2026-11-28T04:16:00.040525+00:00",
         "role": "Email Outreach Agent",
         "skill_file": "01-Agency-Department/engine/skills/outreach-drafter.md",
         "status": "EXISTING",
@@ -1177,7 +1912,7 @@
       },
       {
         "department": "01 Sales & Growth",
-        "last_skill_load": "2026-11-27T09:48:27.178190+00:00",
+        "last_skill_load": "2026-11-29T15:42:53.938027+00:00",
         "role": "ReplyHandler",
         "skill_file": "01-Agency-Department/engine/skills/reply-triager.md",
         "status": "EXISTING",
@@ -1195,7 +1930,7 @@
       },
       {
         "department": "01 Sales & Growth",
-        "last_skill_load": "2026-11-27T09:48:26.313892+00:00",
+        "last_skill_load": "2026-11-29T15:30:44.223238+00:00",
         "role": "ObjectionSimulator",
         "skill_file": "01-Agency-Department/engine/skills/objection-simulator.md",
         "status": "EXISTING",
@@ -1204,7 +1939,7 @@
       },
       {
         "department": "01 Sales & Growth",
-        "last_skill_load": "2026-11-27T09:46:52.225342+00:00",
+        "last_skill_load": "2026-11-29T15:38:49.718513+00:00",
         "role": "SalesCloser",
         "skill_file": "01-Agency-Department/sections/sell/skills/sales-closer.md",
         "status": "EXISTING",
@@ -1231,7 +1966,7 @@
       },
       {
         "department": "02 Marketing",
-        "last_skill_load": "2026-11-27T09:48:25.931600+00:00",
+        "last_skill_load": "2026-11-29T15:38:50.019237+00:00",
         "role": "Content Strategy Agent",
         "skill_file": "01-Agency-Department/engine/skills/content-planner.md",
         "status": "EXISTING",
@@ -1249,7 +1984,7 @@
       },
       {
         "department": "02 Marketing",
-        "last_skill_load": "2026-11-27T09:45:18.008810+00:00",
+        "last_skill_load": "2026-11-29T15:34:36.559066+00:00",
         "role": "Ad Campaign Agent",
         "skill_file": "01-Agency-Department/departments/02-marketing/skills/ad-campaign-agent.md",
         "status": "EXISTING",
@@ -1258,7 +1993,7 @@
       },
       {
         "department": "02 Marketing",
-        "last_skill_load": "2026-11-27T09:48:25.782735+00:00",
+        "last_skill_load": "2026-11-29T15:42:54.587569+00:00",
         "role": "Copywriting Agent",
         "skill_file": "01-Agency-Department/engine/skills/caption-writer.md",
         "status": "EXISTING",
@@ -1294,7 +2029,7 @@
       },
       {
         "department": "02 Marketing",
-        "last_skill_load": "2026-11-27T09:48:26.821336+00:00",
+        "last_skill_load": "2026-11-29T15:30:44.743595+00:00",
         "role": "PublishPrep",
         "skill_file": "01-Agency-Department/engine/skills/publish-prep.md",
         "status": "EXISTING",
@@ -1312,7 +2047,7 @@
       },
       {
         "department": "03 AI Engineering",
-        "last_skill_load": "2026-11-27T09:48:26.939316+00:00",
+        "last_skill_load": "2026-11-29T15:30:44.875205+00:00",
         "role": "Voice Agent Builder",
         "skill_file": "01-Agency-Department/engine/skills/receptionist-builder.md",
         "status": "EXISTING",
@@ -1321,7 +2056,7 @@
       },
       {
         "department": "03 AI Engineering",
-        "last_skill_load": "2026-11-27T09:46:51.480739+00:00",
+        "last_skill_load": "2026-11-29T15:38:48.979629+00:00",
         "role": "Conversation Designer",
         "skill_file": "01-Agency-Department/departments/03-ai-engineering/skills/conversation-designer.md",
         "status": "EXISTING",
@@ -1357,7 +2092,7 @@
       },
       {
         "department": "03 AI Engineering",
-        "last_skill_load": "2026-11-27T09:45:18.225385+00:00",
+        "last_skill_load": "2026-11-29T15:34:36.785910+00:00",
         "role": "Calendar Integration Agent",
         "skill_file": "01-Agency-Department/departments/03-ai-engineering/skills/calendar-integration-agent.md",
         "status": "EXISTING",
@@ -1402,7 +2137,7 @@
       },
       {
         "department": "04 Client Operations",
-        "last_skill_load": "2026-11-27T09:47:38.670620+00:00",
+        "last_skill_load": "2026-11-29T15:40:52.376102+00:00",
         "role": "Business Requirement Analyst",
         "skill_file": "01-Agency-Department/sections/receive/skills/client-intake-receiver.md",
         "status": "EXISTING",
@@ -1420,7 +2155,7 @@
       },
       {
         "department": "04 Client Operations",
-        "last_skill_load": "2026-11-27T09:45:18.452132+00:00",
+        "last_skill_load": "2026-11-29T15:34:37.006972+00:00",
         "role": "Call Monitoring Agent",
         "skill_file": "01-Agency-Department/departments/04-client-operations/skills/call_monitoring.md",
         "status": "EXISTING",
@@ -1465,7 +2200,7 @@
       },
       {
         "department": "04 Client Operations",
-        "last_skill_load": "2026-11-27T09:48:26.053529+00:00",
+        "last_skill_load": "2026-11-29T15:30:43.977866+00:00",
         "role": "InboxTriager",
         "skill_file": "01-Agency-Department/engine/skills/inbox-triager.md",
         "status": "EXISTING",
@@ -1474,7 +2209,7 @@
       },
       {
         "department": "05 Research & Strategy",
-        "last_skill_load": "2026-11-27T09:46:51.719956+00:00",
+        "last_skill_load": "2026-11-29T15:38:49.225429+00:00",
         "role": "Competitor Research Agent",
         "skill_file": "01-Agency-Department/departments/05-research-strategy/skills/competitor-research-agent.md",
         "status": "EXISTING",
@@ -1528,7 +2263,7 @@
       },
       {
         "department": "05 Research & Strategy",
-        "last_skill_load": "2026-11-27T09:45:18.670789+00:00",
+        "last_skill_load": "2026-11-29T15:34:37.259261+00:00",
         "role": "Business Intelligence Agent",
         "skill_file": "01-Agency-Department/departments/05-research-strategy/skills/business-intelligence-agent.md",
         "status": "EXISTING",
@@ -1555,7 +2290,7 @@
       },
       {
         "department": "06 Finance & Admin",
-        "last_skill_load": "2026-11-27T09:48:27.422904+00:00",
+        "last_skill_load": "2026-11-29T15:38:49.355165+00:00",
         "role": "Invoice Management Agent",
         "skill_file": "01-Agency-Department/sections/ops/skills/billing-invoice-agent.md",
         "status": "EXISTING",
@@ -1573,7 +2308,7 @@
       },
       {
         "department": "06 Finance & Admin",
-        "last_skill_load": "2026-11-27T09:48:27.301113+00:00",
+        "last_skill_load": "2026-11-29T15:30:45.260831+00:00",
         "role": "Financial Reporting Agent",
         "skill_file": "01-Agency-Department/engine/skills/report-compiler.md",
         "status": "EXISTING",
@@ -1591,7 +2326,7 @@
       },
       {
         "department": "06 Finance & Admin",
-        "last_skill_load": "2026-11-27T09:45:18.878858+00:00",
+        "last_skill_load": "2026-11-29T15:34:37.478259+00:00",
         "role": "Compliance Calendar Agent",
         "skill_file": "01-Agency-Department/departments/06-finance-admin/skills/compliance-calendar-agent.md",
         "status": "EXISTING",
@@ -1645,7 +2380,7 @@
       },
       {
         "department": "07 Quality & Security",
-        "last_skill_load": "2026-11-27T09:45:19.088683+00:00",
+        "last_skill_load": "2026-11-29T15:34:37.715014+00:00",
         "role": "Access Control Agent",
         "skill_file": "01-Agency-Department/departments/07-quality-security/skills/access-control-agent.md",
         "status": "EXISTING",
@@ -1654,7 +2389,7 @@
       },
       {
         "department": "07 Quality & Security",
-        "last_skill_load": "2026-11-27T09:46:51.967255+00:00",
+        "last_skill_load": "2026-11-29T15:38:49.479581+00:00",
         "role": "Backup & Recovery Agent",
         "skill_file": "01-Agency-Department/departments/07-quality-security/skills/backup-recovery-agent.md",
         "status": "EXISTING",
@@ -1672,7 +2407,7 @@
       },
       {
         "department": "08 Product & Innovation",
-        "last_skill_load": "2026-11-27T09:46:52.094480+00:00",
+        "last_skill_load": "2026-11-29T15:38:49.597540+00:00",
         "role": "New AI Product Research Agent",
         "skill_file": "01-Agency-Department/departments/08-product-innovation/skills/new-ai-product-research-agent.md",
         "status": "EXISTING",
@@ -1690,7 +2425,7 @@
       },
       {
         "department": "08 Product & Innovation",
-        "last_skill_load": "2026-11-27T09:45:19.297368+00:00",
+        "last_skill_load": "2026-11-29T15:34:37.976653+00:00",
         "role": "Automation R&D Agent",
         "skill_file": "01-Agency-Department/departments/08-product-innovation/skills/automation-rd-agent.md",
         "status": "EXISTING",
@@ -1726,7 +2461,46 @@
       }
     ],
     "total": 69,
-    "with_activity": 24
+    "with_activity": 25
+  },
+  "schedules": {
+    "bridge": {
+      "name": "master-os-3d-bridge",
+      "note": "No run record in this repo — the bridge regenerates dashboards/status.* every 10 minutes; its last run is not recorded as a file.",
+      "state": "unknown"
+    },
+    "next_run": "unknown",
+    "next_run_note": "No next run can be computed: the only schedule is paused, no runner is attached, and last_run_at is null.",
+    "note": "Display only — this panel never creates, edits, or runs a schedule. Schedules live in store/schedules.json; changes stay Founder-approved in the repo, not here.",
+    "quiet_schedules": {
+      "check_script": "scripts/check_quiet_schedules.py",
+      "checks": 16,
+      "passed": 16,
+      "source": "audit-phase0-2026-11-24.md per-file tally (quiet_schedules 16/16); re-run by the Phase 3 batch 1 builder 2026-11-27: 16/16 PASS",
+      "verified": "2026-11-27"
+    },
+    "runner": {
+      "attached": false,
+      "note": "No runner is attached yet — bridge adoption needs Boss/parent word, not automatic (store/schedules.json note)."
+    },
+    "schedules": [
+      {
+        "created_at": "2026-11-21T02:59:08+00:00",
+        "id": "616bb89e0d50",
+        "interval_minutes": 10,
+        "kind": "watch",
+        "last_result": null,
+        "last_run_at": null,
+        "last_skip_reason": null,
+        "name": "taskboard-queue-watch",
+        "note": "Phase 3 built 2026-11-21; no runner attached yet — bridge adoption needs Boss/parent word, not automatic.",
+        "running": false,
+        "runs": 0,
+        "skips": 0,
+        "source": "store/tasks.json",
+        "status": "paused"
+      }
+    ]
   },
   "spend_cap_usd": 0,
   "task_counts": {

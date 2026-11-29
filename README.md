@@ -163,7 +163,7 @@ word — without it, no send/publish/spend/delete. Spend cap **$0**.
 - Jarvis voice: **REAL (2026-11-17)** — Piper+Vosk/sherpa, offline, $0; first live mic test still remaining on Boss's PC
 - Email: **PAUSED** (since 2026-11-14) — the SPF/DMARC DNS fix is still in Boss's hands
 - First mail: 162
-- Vet Kit Gate 0: **NOT PASSED** — the Lemon Squeezy test is Boss's step
+- Vet Kit Gate 0: **NOT PASSED** — no rail approved (Polar candidate awaiting Boss's approval; Lemon Squeezy is DEAD)
 - n8n workflows: **READY · NOT LIVE** — auto-send (8 node) + callback (3 node)
 - Host: **Muse runtime + 10-min bridge cron `master-os-3d-bridge` ($0)** — no 24/7 server. The old ceo-office-dashboard + ceo-office-bridge were deleted on 2026-11-20 — there is now one dashboard, the Talvenor Master OS 3D Dashboard.
 

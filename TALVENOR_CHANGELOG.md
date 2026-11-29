@@ -1525,9 +1525,7 @@ BLOCKED — untouched.
   Notepad. C1 Git, C2 Node.js, C3 Antigravity, C4 n8n, C5 voice
   models. ZIP delivered to Boss separately (see the F1 completion
   report, `~/workspace/unified-business-os/f1-completion-report-2026-11-26.md`).
-- **PENDING (not done in F1):** M2 — push the 3 Ollama-timeout files
-  to GitHub; needs Boss's separate "push" word. The gemma4-removal
-  change also stays local until that push. Bengali voice-prompt
+- **DONE (F1 M2 push completed 2026-11-26 18:41–18:47, heads 894c7065 + bf9d2eab):** the 3 Ollama-timeout files were pushed to GitHub on Boss's "push" word; the gemma4-removal change went with that push. Bengali voice-prompt
   decision (restore Bengali prompts/triggers in `voice/loop.py` or
   keep English) — prepared as a question for Boss, `voice/loop.py`
   untouched.
@@ -1735,3 +1733,155 @@ BLOCKED — untouched.
   UNDECIDED (STOP after batch 3). Taskboard auto-start in
   run_local.bat and CEO report regeneration stay UNDECIDED from
   batch 1. The Bengali voice decision stays pending from F1.
+
+## FOUNDER OS Phase 3 batch 1 — Founder Command Center, Chief of Staff + Routines & Scheduler (2026-11-27)
+
+- Founder approved Phase 3 ("Batch 3 ok first, then build",
+  2026-11-27 16:03 Dhaka; batch 3 pushed 16:06, head e0e7c382).
+  Phase 3 batch 1 builds Command Center modules 20 and 21 only —
+  19 live modules total; only 8 and 9 stay greyed for F7/F8.
+  Nothing pushed to GitHub, no ZIP (STOP after this batch).
+  Numbering: this is still F2 Command Center work, batch 4 —
+  `FOUNDER_OS_PHASE` = {phase "F2", batch 4, label "Founder
+  Command Center — Phase 3 batch 1"}. The Boss's "Phase 3" brief
+  series is NOT audit phase F3 (the agent runtime, which this
+  batch does not build).
+  20. Chief of Staff Dashboard — DISPLAY ONLY: the Agency Chief's
+      routing table (15 task types with worker, division, gate
+      word), section routing (6 Phase 7 staff routes), the 8
+      department managers (files exist, NONE in the agent
+      registry — managers live outside it), the 8 pipeline
+      stages, task totals from the task queue (1 done / 1 total),
+      and the CEO report summary (weekly). It shows routing; it
+      never routes anything itself and never executes a gated
+      action.
+  21. Routines & Scheduler — DISPLAY ONLY: the one schedule
+      (taskboard-queue-watch, watch, every 10 min, paused, 0 runs,
+      0 skips, created 2026-11-21T02:59:08+00:00); next run
+      "unknown" (a paused schedule with no runner has no next run
+      to compute); bridge cron state "unknown" (no run record);
+      quiet schedules 16/16 (verified 2026-11-27, per-file tally
+      in the Phase 0 audit); taskboard queue-watch runner not
+      attached. No schedule creation, editing, or running — the
+      panel never changes a schedule.
+- **Data contract (additive only):** two new status.json keys
+  published by `scripts/sync_status.py` — `chief_of_staff`
+  (re-parsed from `01-Agency-Department/chief_of_staff_agency.py`,
+  managers joined to the `departments` key, CEO summary from
+  `ceo_report`) and `schedules` (read from
+  `store/schedules.json`, read-only, timestamps at second
+  precision). status.json is now 42 keys. The page still reads
+  only status.json + ceo-report.json (plus the taskboard API when
+  it runs); no card reads a store file directly. The literal
+  "[object Object]" appears in no data file.
+- **Fixes found during verification (all in this batch):** two
+  pytest assertions guessed wrong values and were fixed against
+  the real data (the schedule interval is 10 minutes, not 15;
+  the "paused, no runner" text lives in `next_run_note`, not
+  `note`); one check-script regex for the Chief's tables did not
+  match dotted/hyphenated dict keys and was widened. The first
+  full-suite run failed `check_specialists.py` 40/41 on one
+  transient phase7 sub-check inside its aggregate (its own
+  `check_phase7.py` was 18/18); re-run passed 41/41 — a snapshot
+  race, not a regression.
+- **Checks:** `scripts/check_command_center.py` 69/69 PASS;
+  `scripts/render_check_command_center.js` 36/36 PASS (live page
+  and preview); `tests/test_command_center.py` 33/33 passed. Full
+  suite 886/892 (6 failures, the same pre-existing
+  voice-environment gaps as the batch 3 baseline — see the Phase
+  3 batch 1 completion report); full pytest 263 passed / 2
+  skipped / 1 xfailed, 0 failed. Live render verified by serving
+  (HTTP 200s on 8765 + 8766, CORS, node --check clean). Preview
+  deterministic (173,295 bytes, SHA-256
+  66053956d7ec6a41aa8e6388c3eda28b18344831c56865e61a296e25674a139c,
+  two builds byte-identical). `store/leads.json`,
+  `store/memory.json`, `voice/loop.py`, `dashboard-3d.html`, and
+  `run_local.bat` untouched. Nothing sends, publishes, spends, or
+  deploys.
+- **PENDING (not done in Phase 3 batch 1):** Phase 3 batch 2 —
+  modules 8 (Digital Business, F7) + 9 (Content Creation, F8).
+  Push to GitHub and a new ZIP stay UNDECIDED (STOP after this
+  batch). Taskboard auto-start in run_local.bat and CEO report
+  regeneration stay UNDECIDED from batch 1. The Bengali voice
+  decision stays pending from F1.
+
+## FOUNDER OS Phase 3 batch 2 — Founder Command Center, Digital Business + Content Creation (2026-11-27)
+
+- Founder approved the start ("ok next" on the Phase 3 batch 1
+  preview, 2026-11-27 ~16:47 Dhaka). Phase 3 batch 2 builds Command
+  Center modules 8 and 9 only — **21 live modules total; the Command
+  Center is now complete, no greyed entries remain**. Nothing pushed
+  to GitHub, no ZIP (STOP after this batch). Numbering: still F2
+  Command Center work, batch 5 — `FOUNDER_OS_PHASE` = {phase "F2",
+  batch 5, label "Founder Command Center — Phase 3 batch 2"}.
+  8. Digital Business (F7) — DISPLAY ONLY: the Vet No-Show Recovery
+     Kit ($49 one-time, launch $39 for the first 30 buyers, score
+     84/100, 6 parts, 0 built, 0 sales); Gate 0 NOT PASSED — Lemon
+     Squeezy DEAD (sign-ups closed 2026-11-16, payments stop
+     2027-03-31), Polar VERIFIED — not approved (Starter $0/mo, 5% +
+     $0.50/sale, $49 sale nets $46.05, payout to Boss's own Bangladesh
+     bank via Stripe Connect Express, review up to 14 days; the Polar
+     decision is NOT re-asked here, the existing ask stands), Gumroad
+     fallback, Etsy CLOSED; the wedge (1 in 20 kit buyers → $1,109/mo
+     receptionist, UNTESTED); verdict NO $10K/mo from the kit alone,
+     credible $300–$1,000/mo in 6–12 months; PA vet list 39/100, email
+     found for 8. No purchase, signup, or payout action anywhere.
+  9. Content Creation (F8) — DISPLAY ONLY: week Nov 23–29, 2026
+     (Mon missed, Tue posted FB+IG with real IDs, Wed ready 7 slides,
+     Thu scheduled FB+IG, Fri ready with booking link in the file);
+     caption-pack rules (IG 5–8, FB 0–2, LI 3 hashtags; platform CTAs;
+     booking link; Operating Rule 6); reel factory summary (9:16, real
+     footage only, TTS + karaoke captions + exact-logo end card,
+     1080x1920). Nothing in F8 publishes on its own — publishing still
+     needs Boss's exact "post it" per post.
+- **Data contract (additive only):** two new status.json keys
+  published by `scripts/sync_status.py` — `digital_business` (kit +
+  Gate 0 + rails + PA list + wedge + verdict + pain, each re-read from
+  its real source file) and `content_creation` (week slots + cadence +
+  caption pack + reel factory, from the posts log, the weekly social
+  files, and the caption-pack / reel-factory skills). status.json is
+  now 44 keys. The page still reads only status.json + ceo-report.json
+  (plus the taskboard API when it runs); no card reads a store file
+  directly; zero `store/` references in the page. The literal
+  "[object Object]" appears in no data file. The kit $49 renders from
+  status.json data via the existing `money()` helper, never as a
+  hardcoded page literal — the no-fake-data guard already flags "$49"
+  and the page passes it.
+- **Fixes found during verification (all in this batch):** three reader
+  bugs (Polar payout bold markers; pain regex across a line wrap;
+  Wednesday draft marker in the file header, not the Status line) +
+  `log_coverage` now uses `^## YYYY-MM-DD` headings only (2026-11-24,
+  not 2026-11-26); the check-script sections/nav edit redone with the
+  exact file text (escaping); check 30's "`**Status:**`" clause fixed
+  (the file has "`**Status: NOT PASSED…`"); the render harness
+  "DISPLAY ONLY" check now matches the rendered "Display only" text;
+  the pytest no-fake-data test updated (m8/m9 are live links now);
+  the suite runner's `check_voice.py` parser now takes the last match
+  (it first matched the "0/1 voice checks passed" embedded in the
+  voice_test.py failure line instead of the real "8/14" summary).
+  The first suite run's `check_specialists.py` 40/41 and
+  `check_phase6.py` 13/14 both passed on re-run (41/41, 14/14) — the
+  known transient snapshot races, not regressions.
+- **Checks:** `scripts/check_command_center.py` 78/78 PASS;
+  `scripts/render_check_command_center.js` 46/46 PASS (live page
+  and preview); `tests/test_command_center.py` 38/38 passed. Full
+  suite 895/901 (6 failures, the same pre-existing
+  voice-environment gaps as the batch 1 baseline — see the Phase
+  3 batch 2 completion report); full pytest 268 passed / 2
+  skipped / 1 xfailed, 0 failed. Live render verified by serving
+  (HTTP 200s on 8765 + 8766, correct 404, node --check clean).
+  Preview deterministic (195,594 bytes, SHA-256
+  58d41d08f03677784e3fdcd1935101062a0de3a1e86cd679ee8a029b835c294c,
+  two builds byte-identical). `store/leads.json`,
+  `store/memory.json`, `voice/loop.py`, `dashboard-3d.html`, and
+  `run_local.bat` untouched. Nothing sends, publishes, spends, or
+  deploys.
+- **PENDING (not done in Phase 3 batch 2):** push to GitHub (needs
+  Boss's separate word); the unified three-division Command Center
+  READ-ONLY audit (unblocked now that batch 2 is finished — full
+  14-section vs delta audit decision still owed); the F10 fix batch
+  (`--bind 127.0.0.1`, taskboard host guard, library-check
+  snapshot-consistency, the two doc drifts); the Polar Gate 0
+  decision (carried, not re-asked). Taskboard auto-start in
+  run_local.bat and CEO report regeneration stay UNDECIDED. The
+  Bengali voice decision stays pending from F1.

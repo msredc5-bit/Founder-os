@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FOUNDER OS — Command Center (F2 batch 3)</title>
+<title>FOUNDER OS — Command Center (Phase 3 batch 2)</title>
 <style>
   * { box-sizing: border-box; }
   :root {
@@ -97,7 +97,7 @@
 <body>
 <nav id="sidebar">
   <div id="logo">✦ FOUNDER <span>OS</span></div>
-  <div id="logo-sub">Command Center · F2 batch 3 · localhost only</div>
+  <div id="logo-sub">Command Center · Phase 3 batch 2 · localhost only</div>
   <div class="nav-sec">Live — batch 1</div>
   <a class="nav-item active" href="#m1"><span class="ic">◉</span> Founder Overview <span class="nav-badge live">live</span></a>
   <a class="nav-item" href="#m5"><span class="ic">∴</span> Agent Team Roster <span class="nav-badge live">live</span></a>
@@ -118,9 +118,12 @@
   <a class="nav-item" href="#m13"><span class="ic">🧠</span> Knowledge &amp; Memory <span class="nav-badge live">live</span></a>
   <a class="nav-item" href="#m14"><span class="ic">📚</span> Library <span class="nav-badge live">live</span></a>
   <a class="nav-item" href="#m16"><span class="ic">🔌</span> Integration Center <span class="nav-badge live">live</span></a>
-  <div class="nav-sec">Planned — later batches</div>
-  <span class="nav-item planned"><span class="ic">📦</span> Digital Business <span class="nav-badge">F7</span></span>
-  <span class="nav-item planned"><span class="ic">🎬</span> Content Factory <span class="nav-badge">F8</span></span>
+  <div class="nav-sec">Live — Phase 3 batch 1</div>
+  <a class="nav-item" href="#m20"><span class="ic">🎖️</span> Chief of Staff Dashboard <span class="nav-badge live">live</span></a>
+  <a class="nav-item" href="#m21"><span class="ic">⏱</span> Routines &amp; Scheduler <span class="nav-badge live">live</span></a>
+  <div class="nav-sec">Live — Phase 3 batch 2</div>
+  <a class="nav-item" href="#m8"><span class="ic">📦</span> Digital Business <span class="nav-badge live">live</span></a>
+  <a class="nav-item" href="#m9"><span class="ic">🎬</span> Content Creation <span class="nav-badge live">live</span></a>
   <div id="side-foot">
     <a href="dashboard-3d.html">← 3D Dashboard (static)</a><br><br>
     Localhost only. No fake data — a missing source shows "unknown".
@@ -181,9 +184,57 @@
       <p class="src">Source: dashboards/status.json (departments, business_os.agency).</p>
     </section>
 
+    <section class="mod" id="m8">
+      <h2><span class="mnum">8.</span> Digital Business</h2>
+      <p class="mod-sub">The Digital Product division: the Vet No-Show Recovery Kit, its payment rail (Gate 0), and the PA vet list. <b>DISPLAY ONLY:</b> this panel never buys, signs up, or pays out anything. Gate 0 is Boss's own step; the Polar pick is still his decision, not asked again here.</p>
+      <div class="cards" id="digital-cards"></div>
+      <h3>The kit</h3>
+      <div id="digital-kit"></div>
+      <h3>Payment rails (Gate 0)</h3>
+      <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>Rail</th><th>State</th><th>Detail</th><th>Source</th></tr></thead>
+        <tbody id="digital-rails-body"></tbody>
+      </table>
+      </div>
+      <h3>PA vet list</h3>
+      <div id="digital-pa"></div>
+      <h3>The wedge + the honest verdict</h3>
+      <div id="digital-wedge"></div>
+      <p class="mod-sub" id="digital-note"></p>
+      <p class="src">Source: dashboards/status.json (digital_business) — 02-Digital-Product-Department/kit-outline.md + gate0-status.md + pa-vet-list/ + README.md + the kit final report + the Polar verification note, via scripts/sync_status.py.</p>
+    </section>
+
+    <section class="mod" id="m9">
+      <h2><span class="mnum">9.</span> Content Creation</h2>
+      <p class="mod-sub">The Content division: the weekly 5-post plan, the caption rules, the reel factory, and the publish status. <b>DISPLAY ONLY:</b> this panel never posts, schedules, or sends anything — publishing still needs Boss's exact "post it" per post.</p>
+      <div class="cards" id="content-cards"></div>
+      <h3>This week</h3>
+      <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>Date</th><th>Slot</th><th>Status</th><th>Platform IDs</th><th>Note</th></tr></thead>
+        <tbody id="content-week-body"></tbody>
+      </table>
+      </div>
+      <p class="mod-sub" id="content-plan-line"></p>
+      <h3>Caption pack rules</h3>
+      <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>Platform</th><th>Hashtags</th><th>CTA</th></tr></thead>
+        <tbody id="content-caption-body"></tbody>
+      </table>
+      </div>
+      <p class="mod-sub" id="content-booking-line"></p>
+      <h3>Reel factory</h3>
+      <div id="content-reel"></div>
+      <p class="mod-sub" id="content-note"></p>
+      <p class="src">Source: dashboards/status.json (content_creation) — the posts log + the social goal's draft files + the caption-pack skill + the reel-factory skill, via scripts/sync_status.py.</p>
+    </section>
+
     <section class="mod" id="m11">
       <h2><span class="mnum">11.</span> Approval Center</h2>
-      <p class="mod-sub">Pending approvals, with the 20-minute TTL countdown. <b>Allow</b> needs the exact gate word, typed by Boss — there is no auto-approve and no "always allow". A decision goes through the existing approval gateway only (ApprovalCentre / gateway methods); the gateway is the only writer of approvals.json. Reject needs no gate word.</p>
+      <p class="mod-sub">Pending approvals, with the 20-minute TTL countdown. <b>Allow</b> needs the exact gate word, typed by Boss — there is no auto-approve and no "always allow". A decision goes through the existing approval gateway only (ApprovalCentre / gateway methods); the gateway is the only writer of approvals.json. Reject needs no gate word. <b>Approval token required (FOUNDER OS F10):</b> copy the per-run token from the taskboard server console into the box below — it changes every time the server starts, and without it the decision is refused (401).</p>
+      <p class="mod-sub"><label for="appr-token">Approval token:</label> <input type="password" id="appr-token" autocomplete="off" placeholder="paste the token from the taskboard console" style="width:22rem;max-width:100%"></p>
       <div class="banner" id="appr-banner" hidden></div>
       <div id="appr-list"></div>
       <p class="src">Source: dashboards/status.json (approvals); live refresh from the approval server at http://localhost:8766/api/approvals when it is running.</p>
@@ -280,15 +331,15 @@
 
     <section class="mod" id="m2">
       <h2><span class="mnum">2.</span> Unified AI Chat</h2>
-      <p class="mod-sub">One in-app chat surface for Boss ↔ Mira. <b>SHELL — not a live chat:</b> this snapshot's brain is mock, the live dev brain runs on Boss's PC only, and no chat transcript or send path exists in this repo. Nothing below is a conversation — no fake replies are shown.</p>
+      <p class="mod-sub">One in-app chat surface for Boss ↔ Mira. <b>LIVE when the taskboard server runs:</b> type an instruction, Main CEO routes it through run_office.py, the Chief drafts, and a gated action waits for your approval in module 11 — nothing is sent, published, spent or deleted from here. The transcript below is this browser session only; tasks and approvals land in the store. Nothing is faked — no fake replies are shown; every reply comes from the real runtime, or the panel says the server is down.</p>
       <div class="cards" id="chat-cards"></div>
       <p class="mod-sub" id="chat-persona-line"></p>
       <div id="chat-transcript"></div>
       <div class="chat-row">
-        <input id="chat-input" type="text" placeholder="Type a message — send is disabled in this snapshot" disabled>
-        <button class="btn" id="chat-send" disabled>Send</button>
+        <input id="chat-input" type="text" placeholder="Type an instruction — e.g. write a caption for the Monday reel">
+        <button class="btn" id="chat-send">Send</button>
       </div>
-      <p class="src">Source: dashboards/status.json (chat) — config.json (brain + chain) + the memory store's assistant-name entry, via scripts/sync_status.py.</p>
+      <p class="src">Source: dashboards/status.json (chat) — config.json (brain + chain) + the memory store's assistant-name entry, via scripts/sync_status.py. Chat path: command_center/chat_gateway.py → scripts/run_office.py → taskboard /api/chat.</p>
     </section>
 
     <section class="mod" id="m3">
@@ -317,7 +368,7 @@
 
     <section class="mod" id="m12">
       <h2><span class="mnum">12.</span> Live Execution Monitor</h2>
-      <p class="mod-sub">The most recent execution records. <b>NOT a live stream:</b> there is no event bus until F4, so this shows records, not a live feed — nothing here proves a job is running right now.</p>
+      <p class="mod-sub">The most recent execution records (from the snapshot). <b>Live feed below:</b> when the taskboard server runs, the table polls the real event bus (/api/events) every 10 seconds — events, tasks and approvals as they happen, never faked. The event bus itself was built in F4; the snapshot's "Live stream" card still says none because status.json is a static snapshot.</p>
       <div class="cards" id="exec-cards"></div>
       <p class="mod-sub" id="exec-server-line"></p>
       <h3>Recent skill executions</h3>
@@ -332,6 +383,14 @@
       <table>
         <thead><tr><th>Time</th><th>Provider</th><th>Model</th><th>Status</th><th>Tokens</th></tr></thead>
         <tbody id="exec-calls-body"></tbody>
+      </table>
+      </div>
+      <h3>Live event feed</h3>
+      <p class="mod-sub" id="exec-live-line">Live feed starts when the taskboard server runs — it polls /api/events every 10 seconds.</p>
+      <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>Time</th><th>Event</th><th>Title</th></tr></thead>
+        <tbody id="exec-live-body"></tbody>
       </table>
       </div>
       <p class="src">Source: dashboards/status.json (execution) — logs/skill_executions.jsonl + logs/dev_brain_calls.jsonl + the task store (see module 10), via scripts/sync_status.py.</p>
@@ -387,8 +446,57 @@
       <p class="src">Source: dashboards/status.json (integrations) — config.json + the n8n MCP verified record + the n8n wiring doc, via scripts/sync_status.py.</p>
     </section>
 
+    <section class="mod" id="m20">
+      <h2><span class="mnum">20.</span> Chief of Staff Dashboard</h2>
+      <p class="mod-sub">The Agency Chief of Staff: what it routes, who it delegates to, and what is waiting. <b>DISPLAY ONLY:</b> the Chief routes tasks through run_office.py and the taskboard — this panel shows its routing tables; it does not route anything itself, and it never executes a gated action.</p>
+      <div class="cards" id="chief-cards"></div>
+      <h3>Routing — task type → worker, division, gate word</h3>
+      <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>Task type</th><th>Worker</th><th>Division</th><th>Gate word</th></tr></thead>
+        <tbody id="chief-routing-body"></tbody>
+      </table>
+      </div>
+      <h3>Section routing (Phase 7 staff)</h3>
+      <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>Task type</th><th>Module file</th><th>Worker</th><th>Gate word</th></tr></thead>
+        <tbody id="chief-section-body"></tbody>
+      </table>
+      </div>
+      <h3>Department managers</h3>
+      <p class="mod-sub">Department managers are not in the agent registry — they live outside it as managers, not registry workers (see module 5 for the registry). A manager's state comes from its file on disk plus the department it manages.</p>
+      <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>Department</th><th>Manager</th><th>File</th><th>In registry</th><th>Gate</th><th>Workflow</th><th>Report compiles</th><th>Last execution</th></tr></thead>
+        <tbody id="chief-manager-body"></tbody>
+      </table>
+      </div>
+      <h3>Pipeline stages</h3>
+      <div id="chief-pipeline"></div>
+      <p class="mod-sub" id="chief-ceo-line"></p>
+      <p class="src">Source: dashboards/status.json (chief_of_staff) — 01-Agency-Department/chief_of_staff_agency.py + the registry + the departments key; task totals from task_queue (module 10), CEO summary from ceo_report (module 6).</p>
+    </section>
+
+    <section class="mod" id="m21">
+      <h2><span class="mnum">21.</span> Routines &amp; Scheduler</h2>
+      <p class="mod-sub">Schedules and watches. <b>DISPLAY ONLY:</b> this panel never creates, edits, or runs a schedule — schedules change only in the repo, on Boss's word. A paused schedule with no runner has no next run to show — "unknown" is the honest answer, not a computed time.</p>
+      <div class="cards" id="sched-cards"></div>
+      <h3>Schedules</h3>
+      <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>Name</th><th>Kind</th><th>Source</th><th>Interval</th><th>Status</th><th>Runs</th><th>Skips</th><th>Last run</th><th>Running</th><th>Created</th></tr></thead>
+        <tbody id="sched-body"></tbody>
+      </table>
+      </div>
+      <h3>Quiet schedules</h3>
+      <div id="sched-quiet"></div>
+      <p class="mod-sub" id="sched-note"></p>
+      <p class="src">Source: dashboards/status.json (schedules) — the schedules file (read-only) + scripts/check_quiet_schedules.py + the bridge cron state, via scripts/sync_status.py.</p>
+    </section>
+
     <footer class="src" style="margin-top: 8px">
-      FOUNDER OS · Command Center F2 batch 3 · localhost only (never exposed publicly) ·
+      FOUNDER OS · Command Center Phase 3 batch 2 · localhost only (never exposed publicly) ·
       data: dashboards/status.json + dashboards/ceo-report.json, both published by scripts/sync_status.py ·
       approvals: 00-CEO-Core/approval_centre.py + the approval gateway — no new approval path.
     </footer>
@@ -907,9 +1015,7 @@
       d.appendChild(el("div", "s", c2.s));
       wrap.appendChild(d);
     });
-    var tr = $("chat-transcript");
-    tr.innerHTML = "";
-    tr.appendChild(el("p", "mod-sub", "No transcript — no chat has happened in this repo. Chat with Mira happens in the Muse chat, outside this page."));
+    renderChatTranscript();
     renderChatPersona();
   }
   function renderChatPersona() {
@@ -922,6 +1028,104 @@
       line.textContent = "Speaking as: " + fmt((state.status.chat || {}).assistant) + " (default persona; change it in module 4 — display only.)";
     }
   }
+
+  /* ---------- Chat (module 2) — LIVE via taskboard /api/chat ---------- */
+  var chatMessages = []; // this browser session only; the durable
+  // record is the task store + the event log, not this array.
+  function renderChatTranscript() {
+    var tr = $("chat-transcript");
+    if (!tr) return;
+    tr.innerHTML = "";
+    if (!chatMessages.length) {
+      tr.appendChild(el("p", "mod-sub", "No messages yet — type an instruction below. Drafts only until you approve in module 11."));
+      return;
+    }
+    chatMessages.forEach(function (m) {
+      var cls = m.role === "you" ? "chat-you"
+        : m.role === "thinking" ? "chat-thinking" : "chat-mira";
+      var d = el("div", cls);
+      d.appendChild(el("p", null, (m.role === "you" ? "You: "
+        : m.role === "thinking" ? "" : "Mira: ") + m.text));
+      tr.appendChild(d);
+    });
+  }
+  function sendChat() {
+    var input = $("chat-input");
+    var btn = $("chat-send");
+    var text = input.value.trim();
+    if (!text || input.disabled) return;
+    input.value = "";
+    chatMessages.push({ role: "you", text: text });
+    chatMessages.push({ role: "thinking",
+      text: "Thinking — routing through Main CEO…" });
+    renderChatTranscript();
+    input.disabled = true;
+    btn.disabled = true;
+    fetchWithTimeout(TASKBOARD + "/api/chat", 300000, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: text })
+    })
+      .then(function (r) {
+        return r.json().then(function (j) { return { ok: r.ok, j: j }; });
+      })
+      .then(function (res) {
+        chatMessages = chatMessages.filter(function (m) {
+          return m.role !== "thinking";
+        });
+        if (!res.ok) {
+          chatMessages.push({ role: "note",
+            text: "Chat failed: " + fmt((res.j || {}).error
+              || "HTTP error") + "." });
+        } else {
+          var j = res.j || {};
+          chatMessages.push({ role: "mira",
+            text: fmt(j.status) + " — " + fmt(j.reply || "No reply.") });
+        }
+        renderChatTranscript();
+      })
+      .catch(function () {
+        chatMessages = chatMessages.filter(function (m) {
+          return m.role !== "thinking";
+        });
+        chatMessages.push({ role: "note",
+          text: "Chat server not reachable — start "
+            + "scripts/taskboard_server.py (port 8766) and try again." });
+        renderChatTranscript();
+      })
+      .finally(function () {
+        if (state.serverLive) {
+          input.disabled = false;
+          btn.disabled = false;
+        }
+        input.focus();
+      });
+  }
+  function enableChat() {
+    var input = $("chat-input");
+    var btn = $("chat-send");
+    if (input) input.disabled = false;
+    if (btn) btn.disabled = false;
+    renderChatTranscript();
+  }
+  function disableChat() {
+    var input = $("chat-input");
+    var btn = $("chat-send");
+    if (input) input.disabled = true;
+    if (btn) btn.disabled = true;
+    chatMessages.push({ role: "note",
+      text: "Chat server not running — display only. Start "
+        + "scripts/taskboard_server.py (port 8766) and refresh." });
+    renderChatTranscript();
+  }
+  (function wireChatInput() {
+    var input = $("chat-input");
+    var btn = $("chat-send");
+    if (btn) btn.addEventListener("click", sendChat);
+    if (input) input.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") sendChat();
+    });
+  })();
 
   /* ---------- Voice (module 3) — SHELL, the mic is off ---------- */
   function renderVoiceCmd(s) {
@@ -1045,6 +1249,43 @@
       tr.appendChild(el("td", null, fmt(r.total_tokens)));
       cb.appendChild(tr);
     });
+  }
+
+  /* ---------- Live event feed (module 12) — polls /api/events ---------- */
+  var liveEventsTimer = null;
+  function renderLiveEvents(events) {
+    var lb = $("exec-live-body");
+    if (!lb) return;
+    lb.innerHTML = "";
+    (events || []).slice(0, 15).forEach(function (e) {
+      var tr = document.createElement("tr");
+      tr.appendChild(el("td", null, taskDate(e.ts)));
+      tr.appendChild(el("td", null, fmt(e.type)));
+      tr.appendChild(el("td", null, fmt(e.title)));
+      lb.appendChild(tr);
+    });
+    var line = $("exec-live-line");
+    if (line) {
+      line.textContent = events && events.length
+        ? "Live from the taskboard API (/api/events) — refreshed just now; " + events.length + " most recent events."
+        : "Live from the taskboard API (/api/events) — no events yet in this store.";
+    }
+  }
+  function pollLiveEvents() {
+    if (liveEventsTimer) return;
+    var poll = function () {
+      fetchWithTimeout(TASKBOARD + "/api/events" + "?limit=50", 5000)
+        .then(function (r) { return r.json(); })
+        .then(function (j) { renderLiveEvents(j.events || []); })
+        .catch(function () {
+          var line = $("exec-live-line");
+          if (line) {
+            line.textContent = "Live feed failed — the taskboard server may not be running.";
+          }
+        });
+    };
+    poll();
+    liveEventsTimer = setInterval(poll, 10000);
   }
 
   /* ---------- Memory (module 13) — structure only, no quote text ---------- */
@@ -1205,6 +1446,323 @@
     });
   }
 
+  /* ---------- Chief of Staff (module 20) — DISPLAY ONLY ---------- */
+  function gateWord(g) {
+    return (g === null || g === undefined) ? "no gate" : fmt(g);
+  }
+  function renderChiefOfStaff(s) {
+    var c = s.chief_of_staff || {};
+    var tq = s.task_queue || {};
+    var wrap = $("chief-cards");
+    wrap.innerHTML = "";
+    var routing = Array.isArray(c.routing) ? c.routing : [];
+    var section = Array.isArray(c.section_routing) ? c.section_routing : [];
+    var managers = Array.isArray(c.managers) ? c.managers : [];
+    var stages = Array.isArray(c.pipeline_stages) ? c.pipeline_stages : [];
+    var ceoSum = c.ceo_report_summary || {};
+    [
+      { k: "Chief file", v: c.chief_exists === true ? "present" : c.chief_exists === false ? "missing" : "unknown", s: fmt(c.chief_file) },
+      { k: "Routing task types", v: fmt(routing.length), s: "status.json · chief_of_staff.routing" },
+      { k: "Section routing", v: fmt(section.length), s: "status.json · chief_of_staff.section_routing" },
+      { k: "Department managers", v: fmt(managers.length), s: "status.json · chief_of_staff.managers" },
+      { k: "Pipeline stages", v: fmt(stages.length), s: "status.json · chief_of_staff.pipeline_stages" },
+      { k: "Tasks done", v: fmt((tq.by_status || {}).done) + " / " + fmt(tq.total), s: "status.json · task_queue (see module 10)" },
+      { k: "CEO report", v: fmt(ceoSum.period), s: "generated " + fmt(ceoSum.generated_at) }
+    ].forEach(function (c2) {
+      var d = el("div", "card");
+      d.appendChild(el("div", "k", c2.k));
+      d.appendChild(el("div", "v" + (String(c2.v).length > 14 ? " small" : ""), c2.v));
+      d.appendChild(el("div", "s", c2.s));
+      wrap.appendChild(d);
+    });
+    var rb = $("chief-routing-body");
+    rb.innerHTML = "";
+    routing.forEach(function (r) {
+      var tr = document.createElement("tr");
+      tr.appendChild(el("td", null, fmt(r.task_type)));
+      tr.appendChild(el("td", null, fmt(r.worker)));
+      tr.appendChild(el("td", null, fmt(r.division)));
+      tr.appendChild(el("td", null, gateWord(r.gate)));
+      rb.appendChild(tr);
+    });
+    if (!routing.length) {
+      var tr0 = el("tr");
+      tr0.appendChild(el("td", null, "unknown"));
+      rb.appendChild(tr0);
+    }
+    var sb = $("chief-section-body");
+    sb.innerHTML = "";
+    section.forEach(function (r) {
+      var tr = document.createElement("tr");
+      tr.appendChild(el("td", null, fmt(r.task_type)));
+      var mf = el("td", "mono", null);
+      mf.textContent = fmt(r.module_file);
+      tr.appendChild(mf);
+      tr.appendChild(el("td", null, fmt(r.worker)));
+      tr.appendChild(el("td", null, gateWord(r.gate)));
+      sb.appendChild(tr);
+    });
+    if (!section.length) {
+      var tr1 = el("tr");
+      tr1.appendChild(el("td", null, "unknown"));
+      sb.appendChild(tr1);
+    }
+    var mb = $("chief-manager-body");
+    mb.innerHTML = "";
+    managers.forEach(function (m) {
+      var tr = document.createElement("tr");
+      tr.appendChild(el("td", null, fmt(m.department)));
+      tr.appendChild(el("td", null, fmt(m.worker)));
+      var mf = el("td", "mono", null);
+      mf.textContent = isKnown(m.manager_file) ? m.manager_file.split("/").pop() : "unknown";
+      mf.title = fmt(m.manager_file);
+      tr.appendChild(mf);
+      tr.appendChild(el("td", null, m.in_registry === true ? "yes" : m.in_registry === false ? "no" : "unknown"));
+      tr.appendChild(el("td", null, gateWord(m.gate)));
+      tr.appendChild(el("td", null, m.workflow_present === true ? "yes" : m.workflow_present === false ? "no" : "unknown"));
+      tr.appendChild(el("td", null, m.report_compiles === true ? "yes" : m.report_compiles === false ? "no" : "unknown"));
+      tr.appendChild(el("td", null, fmt(m.last_execution)));
+      mb.appendChild(tr);
+    });
+    if (!managers.length) {
+      var tr2 = el("tr");
+      tr2.appendChild(el("td", null, "unknown"));
+      mb.appendChild(tr2);
+    }
+    var pl = $("chief-pipeline");
+    pl.innerHTML = "";
+    if (stages.length) {
+      var ul = el("ul", "tight");
+      stages.forEach(function (st, i) {
+        ul.appendChild(el("li", null, (i + 1) + ". " + fmt(st)));
+      });
+      pl.appendChild(ul);
+    } else {
+      pl.appendChild(el("p", "mod-sub", "unknown — no pipeline stages published."));
+    }
+    $("chief-ceo-line").textContent = "CEO report: " + fmt(ceoSum.period) +
+      " · generated " + fmt(ceoSum.generated_at) + " · " + fmt(ceoSum.path) +
+      " (see module 6 for the full report). " + fmt(c.note);
+  }
+
+  /* ---------- Routines & Scheduler (module 21) — DISPLAY ONLY ---------- */
+  function renderSchedules(s) {
+    var sc = s.schedules || {};
+    var q = sc.quiet_schedules || {};
+    var br = sc.bridge || {};
+    var rn = sc.runner || {};
+    var list = Array.isArray(sc.schedules) ? sc.schedules : [];
+    var running = 0, paused = 0;
+    list.forEach(function (r) {
+      if (r.running === true) running += 1;
+      if (r.status === "paused") paused += 1;
+    });
+    var wrap = $("sched-cards");
+    wrap.innerHTML = "";
+    [
+      { k: "Schedules", v: fmt(list.length), s: "status.json · schedules.schedules" },
+      { k: "Running now", v: fmt(running), s: "schedules with running true" },
+      { k: "Paused", v: fmt(paused), s: "schedules with status paused" },
+      { k: "Next run", v: fmt(sc.next_run), s: fmt(sc.next_run_note) },
+      { k: "Bridge cron", v: fmt(br.state), s: fmt(br.note) },
+      { k: "Quiet check", v: fmt(q.passed) + " / " + fmt(q.checks), s: "verified " + fmt(q.verified) }
+    ].forEach(function (c2) {
+      var d = el("div", "card");
+      d.appendChild(el("div", "k", c2.k));
+      d.appendChild(el("div", "v" + (String(c2.v).length > 14 ? " small" : ""), c2.v));
+      d.appendChild(el("div", "s", c2.s));
+      wrap.appendChild(d);
+    });
+    var body = $("sched-body");
+    body.innerHTML = "";
+    list.forEach(function (r) {
+      var tr = document.createElement("tr");
+      tr.appendChild(el("td", null, fmt(r.name)));
+      tr.appendChild(el("td", null, fmt(r.kind)));
+      tr.appendChild(el("td", null, fmt(r.source)));
+      tr.appendChild(el("td", null, fmt(r.interval_minutes)));
+      tr.appendChild(el("td", null, fmt(r.status)));
+      tr.appendChild(el("td", null, fmt(r.runs)));
+      tr.appendChild(el("td", null, fmt(r.skips)));
+      tr.appendChild(el("td", null, taskDate(r.last_run_at)));
+      tr.appendChild(el("td", null, r.running === true ? "yes" : r.running === false ? "no" : "unknown"));
+      tr.appendChild(el("td", null, taskDate(r.created_at)));
+      body.appendChild(tr);
+      if (isKnown(r.note)) {
+        var trn = document.createElement("tr");
+        var tdn = el("td", "mod-sub", null);
+        tdn.colSpan = 10;
+        tdn.textContent = "Note: " + fmt(r.note);
+        trn.appendChild(tdn);
+        body.appendChild(trn);
+      }
+    });
+    if (!list.length) {
+      var tr0 = el("tr");
+      tr0.appendChild(el("td", null, "No schedules."));
+      body.appendChild(tr0);
+    }
+    var qb = $("sched-quiet");
+    qb.innerHTML = "";
+    var ul = el("ul", "tight");
+    ul.appendChild(el("li", null, "Check: " + fmt(q.check_script) + " — " + fmt(q.passed) + " / " + fmt(q.checks) + " passed"));
+    ul.appendChild(el("li", null, "Verified: " + fmt(q.verified)));
+    ul.appendChild(el("li", null, "Source: " + fmt(q.source)));
+    ul.appendChild(el("li", null, "Runner attached: " + (rn.attached === true ? "yes" : rn.attached === false ? "no" : "unknown") + " — " + fmt(rn.note)));
+    qb.appendChild(ul);
+    $("sched-note").textContent = fmt(sc.note);
+  }
+
+  /* ---------- Digital Business (module 8, F7) — DISPLAY ONLY ---------- */
+  function renderDigitalBusiness(s) {
+    var db = s.digital_business || {};
+    var kit = db.kit || {};
+    var g0 = db.gate0 || {};
+    var polar = db.polar || {};
+    var pa = db.pa_list || {};
+    var wedge = db.wedge || {};
+    var verdict = db.verdict || {};
+    var pain = db.pain || {};
+    var wrap = $("digital-cards");
+    wrap.innerHTML = "";
+    [
+      { k: "Kit price", v: money(kit.price_usd), s: "one-time · " + fmt(kit.format) },
+      { k: "Kit score", v: fmt(kit.score) + " / " + fmt(kit.score_out_of), s: fmt(kit.score_source) },
+      { k: "Kit parts built", v: fmt(kit.parts_built) + " / " + fmt(kit.parts_total), s: "blueprint only — see below" },
+      { k: "Kit sales", v: fmt(kit.sales), s: "Gate 0: " + fmt(g0.status) },
+      { k: "Gate 0", v: fmt(g0.status), s: fmt(g0.source) },
+      { k: "PA vet list", v: fmt(pa.total) + " / " + fmt(pa.goal), s: "verified " + fmt(pa.verified) },
+      { k: "PA list emails", v: fmt(pa.with_email), s: "of " + fmt(pa.total) + " clinics" }
+    ].forEach(function (c2) {
+      var d = el("div", "card");
+      d.appendChild(el("div", "k", c2.k));
+      d.appendChild(el("div", "v" + (String(c2.v).length > 14 ? " small" : ""), c2.v));
+      d.appendChild(el("div", "s", c2.s));
+      wrap.appendChild(d);
+    });
+    var kb = $("digital-kit");
+    kb.innerHTML = "";
+    var kul = el("ul", "tight");
+    kul.appendChild(el("li", null, "Kit: " + fmt(kit.name) + " — " + money(kit.price_usd) + " one-time (launch " + money(kit.launch_price_usd) + " for the first " + fmt(kit.launch_buyers) + " buyers)."));
+    kul.appendChild(el("li", null, "Score: " + fmt(kit.score) + " / " + fmt(kit.score_out_of) + " — " + fmt(kit.score_source) + "."));
+    (Array.isArray(kit.parts) ? kit.parts : []).forEach(function (p, i) {
+      kul.appendChild(el("li", null, "Part " + (i + 1) + ": " + fmt(p) + " — not built."));
+    });
+    if (!kit.parts || !kit.parts.length) kul.appendChild(el("li", null, "Parts: unknown."));
+    kul.appendChild(el("li", null, "Sales: " + fmt(kit.sales) + " — no sale has happened; the kit itself has not been built yet, only the blueprint exists."));
+    kb.appendChild(kul);
+    var rb = $("digital-rails-body");
+    rb.innerHTML = "";
+    (Array.isArray(db.rails) ? db.rails : []).forEach(function (r) {
+      var tr = document.createElement("tr");
+      tr.appendChild(el("td", null, fmt(r.rail)));
+      tr.appendChild(el("td", null, fmt(r.state)));
+      tr.appendChild(el("td", null, fmt(r.detail)));
+      tr.appendChild(el("td", null, fmt(r.source)));
+      rb.appendChild(tr);
+    });
+    if (!db.rails || !db.rails.length) {
+      var tr0 = el("tr");
+      tr0.appendChild(el("td", null, "unknown"));
+      rb.appendChild(tr0);
+    }
+    var pb = $("digital-pa");
+    pb.innerHTML = "";
+    var pul = el("ul", "tight");
+    pul.appendChild(el("li", null, "Clinics: " + fmt(pa.total) + " / " + fmt(pa.goal) + " goal, verified " + fmt(pa.verified) + "."));
+    pul.appendChild(el("li", null, "With a public email: " + fmt(pa.with_email) + "; without: " + fmt(pa.without_email) + "."));
+    var cities = Array.isArray(pa.cities) ? pa.cities : [];
+    pul.appendChild(el("li", null, "Cities: " + (cities.length ? cities.map(function (c) { return fmt(c.city) + " " + fmt(c.count); }).join(", ") : "unknown") + "."));
+    pul.appendChild(el("li", null, fmt(pa.note)));
+    pb.appendChild(pul);
+    var wb = $("digital-wedge");
+    wb.innerHTML = "";
+    var wul = el("ul", "tight");
+    wul.appendChild(el("li", null, "Pain: no-show rate ~" + fmt(pain.no_show_rate_percent) + "% (AAHA), average visit " + money(pain.avg_visit_usd) + " (AVMA) — one clinic has " + fmt(pain.at_risk_display) + " per year at risk (labeled estimate)."));
+    wul.appendChild(el("li", null, "Polar: " + fmt(polar.state) + " — " + fmt(polar.plan) + " " + money(polar.monthly_usd) + "/mo, " + fmt(polar.fee_percent) + "% + " + money(polar.fee_fixed_usd) + " per sale (+" + fmt(polar.non_us_card_surcharge_percent) + "% non-US card); a sale nets " + money(polar.net_per_sale_usd) + "; payout: " + fmt(polar.payout) + "; account review up to " + fmt(polar.review_days_max) + " days."));
+    wul.appendChild(el("li", null, "Polar decision: " + fmt(polar.decision) + "."));
+    wul.appendChild(el("li", null, "Wedge: 1 in " + fmt(wedge.buyers_per) + " kit buyers takes the " + money(wedge.receptionist_monthly_usd) + "/mo receptionist (" + fmt(wedge.label) + ") — projected " + fmt(wedge.projected_monthly_display) + "."));
+    var cred = Array.isArray(verdict.credible_monthly_usd) ? verdict.credible_monthly_usd : [];
+    wul.appendChild(el("li", null, "Verdict: $10K/mo from the kit alone: " + fmt(verdict.ten_k_from_kit) + ". Credible: " + money(cred[0]) + "–" + money(cred[1]) + "/mo in " + fmt(verdict.horizon) + "."));
+    wb.appendChild(wul);
+    $("digital-note").textContent = fmt(db.note);
+  }
+
+  /* ---------- Content Creation (module 9, F8) — DISPLAY ONLY ---------- */
+  function renderContentCreation(s) {
+    var cc = s.content_creation || {};
+    var counts = cc.counts || {};
+    var cap = cc.caption_pack || {};
+    var rf = cc.reel_factory || {};
+    var cad = cc.cadence || {};
+    var wrap = $("content-cards");
+    wrap.innerHTML = "";
+    [
+      { k: "Week", v: fmt(cc.week), s: "plan: " + fmt(cad.plan_day) + " " + fmt(cad.plan_time_dhaka) + " Dhaka" },
+      { k: "Posts posted", v: fmt(counts.posted) + " / " + fmt(counts.total), s: "status.json · content_creation.counts" },
+      { k: "Scheduled", v: fmt(counts.scheduled), s: "status.json · content_creation.counts" },
+      { k: "Ready", v: fmt(counts.ready), s: "status.json · content_creation.counts" },
+      { k: "Missed", v: fmt(counts.missed), s: "status.json · content_creation.counts" },
+      { k: "Log coverage", v: fmt(cc.log_coverage), s: "last entry in the posts log" }
+    ].forEach(function (c2) {
+      var d = el("div", "card");
+      d.appendChild(el("div", "k", c2.k));
+      d.appendChild(el("div", "v" + (String(c2.v).length > 14 ? " small" : ""), c2.v));
+      d.appendChild(el("div", "s", c2.s));
+      wrap.appendChild(d);
+    });
+    var body = $("content-week-body");
+    body.innerHTML = "";
+    (Array.isArray(cc.slots) ? cc.slots : []).forEach(function (sl) {
+      var tr = document.createElement("tr");
+      tr.appendChild(el("td", null, fmt(sl.date) + " (" + fmt(sl.day) + ")"));
+      tr.appendChild(el("td", null, fmt(sl.label)));
+      tr.appendChild(el("td", null, fmt(sl.status)));
+      var ids = el("td", null, null);
+      var parts = [];
+      if (isKnown(sl.fb_id)) parts.push("FB " + fmt(sl.fb_id));
+      if (isKnown(sl.ig_id)) parts.push("IG " + fmt(sl.ig_id));
+      if (isKnown(sl.fb_link)) parts.push("FB link: " + fmt(sl.fb_link));
+      if (isKnown(sl.ig_link)) parts.push("IG link: " + fmt(sl.ig_link));
+      if (isKnown(sl.slides)) parts.push(fmt(sl.slides) + " slides");
+      if (sl.booking_link_present === true) parts.push("booking link in copy");
+      ids.textContent = parts.length ? parts.join(" · ") : "—";
+      tr.appendChild(ids);
+      tr.appendChild(el("td", null, fmt(sl.note)));
+      body.appendChild(tr);
+    });
+    if (!cc.slots || !cc.slots.length) {
+      var tr0 = el("tr");
+      tr0.appendChild(el("td", null, "unknown"));
+      body.appendChild(tr0);
+    }
+    $("content-plan-line").textContent = "Plan: " + fmt(cc.plan_note) + ". Source: " + fmt(cc.plan_source) + ".";
+    var cb = $("content-caption-body");
+    cb.innerHTML = "";
+    [["Instagram", cap.instagram], ["Facebook", cap.facebook], ["LinkedIn", cap.linkedin]].forEach(function (row) {
+      var p = row[1] || {};
+      var tr = document.createElement("tr");
+      tr.appendChild(el("td", null, row[0]));
+      var tags = (p.hashtags_min === p.hashtags_max) ? fmt(p.hashtags_min) : fmt(p.hashtags_min) + "–" + fmt(p.hashtags_max);
+      tr.appendChild(el("td", null, tags));
+      tr.appendChild(el("td", null, fmt(p.cta)));
+      cb.appendChild(tr);
+    });
+    $("content-booking-line").textContent = "Booking link (live, verified 2026-10-16): " + fmt(cap.booking_link) + ". " + fmt(cap.rule6);
+    var rb2 = $("content-reel");
+    rb2.innerHTML = "";
+    var rul = el("ul", "tight");
+    rul.appendChild(el("li", null, "Format: " + fmt(rf.format) + "."));
+    rul.appendChild(el("li", null, "Footage: " + fmt(rf.footage) + "."));
+    rul.appendChild(el("li", null, "Voiceover: " + fmt(rf.voiceover) + "."));
+    rul.appendChild(el("li", null, "Captions: " + fmt(rf.captions) + "."));
+    rul.appendChild(el("li", null, "End card: " + fmt(rf.end_card) + "."));
+    rul.appendChild(el("li", null, "Output: " + fmt(rf.output) + "."));
+    rul.appendChild(el("li", null, "Verify: " + fmt(rf.verify) + "."));
+    rb2.appendChild(rul);
+    $("content-note").textContent = fmt(cc.note) + " " + fmt(cc.publish_rule);
+  }
+
   /* ---------- Approvals (module 11) ---------- */
   function fetchWithTimeout(url, ms, opts) {
     var ctrl = new AbortController();
@@ -1282,9 +1840,11 @@
   function decide(rec, decision, gateWord, box, msg, allow, reject, input) {
     allow.disabled = true; reject.disabled = true; input.disabled = true;
     msg.textContent = "";
+    var tokenEl = $("appr-token");
+    var token = tokenEl ? tokenEl.value : "";
     fetchWithTimeout(TASKBOARD + "/api/approvals/decide", 10000, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", "X-Taskboard-Token": token },
       body: JSON.stringify({ id: rec.id, decision: decision, gate_word: gateWord })
     }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
     .then(function (res) {
@@ -1326,6 +1886,8 @@
         banner.hidden = true;
         renderApprovals(state.liveApprovals, Date.now());
         fetchTasksLive();
+        enableChat();
+        pollLiveEvents();
       })
       .catch(function () {
         state.serverLive = false;
@@ -1337,6 +1899,7 @@
         banner.textContent = "Display only: the approval server (taskboard, port 8766) is not running, so Allow / Reject buttons are off. Start it with run_local.bat, or decide from the terminal with approval_centre.py. Nothing is auto-approved.";
         var ap = state.status && state.status.approvals;
         renderApprovals(ap && ap.pending ? ap.pending : [], loadTime.getTime());
+        disableChat();
       });
   }
   setInterval(function () {
@@ -1368,6 +1931,10 @@
       renderMemory(s);
       renderLibrary(s);
       renderIntegrations(s);
+      renderChiefOfStaff(s);
+      renderSchedules(s);
+      renderDigitalBusiness(s);
+      renderContentCreation(s);
       return fetch("ceo-report.json", { cache: "no-store" })
         .then(function (r) {
           if (!r.ok) throw new Error("ceo-report.json HTTP " + r.status);
