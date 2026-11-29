@@ -1,4 +1,4 @@
-"""Kit Sales — Vet Kit outreach DRAFT (section agent, NEW).
+"""Kit Sales — Vet Kit outreach DRAFT (REAL worker, F9).
 
 Role: write DRAFTs of outreach emails for verified PA clinics —
 only for the verified clinics in pa-vet-clinics.csv, DRAFTs only.
@@ -79,19 +79,6 @@ def _load_gateway(gateway, approvals_path):
     return ApprovalGateway()
 
 
-def _draft_with_brain(brain, prompt, static_text):
-    """If a brain exists, uses brain.complete(prompt) to write a [MOCK DRAFT];
-    otherwise static DRAFT text. Never a live call / network — the brain is mock."""
-    if brain is not None:
-        try:
-            mock_text = brain.complete(prompt)
-        except Exception:  # noqa: BLE001
-            mock_text = ""
-        if mock_text:
-            return "[MOCK DRAFT]\n" + str(mock_text) + "\n\n---\n" + static_text
-    return "DRAFT ONLY\n" + static_text
-
-
 def _gated_check(agent, task, gateway, approvals_path):
     """If a gated_action is present, returns PENDING; if approved, None (only the
     DRAFT can proceed — the agent never executes a gated action)."""
@@ -101,7 +88,7 @@ def _gated_check(agent, task, gateway, approvals_path):
     if gated_action not in GATED_ACTIONS:
         return {"status": "error",
                 "error": "Unknown gated action %r." % (gated_action,),
-                "draft_only": True, "mock_brain": True, "gate": agent.gate}
+                "draft_only": True, "mock_brain": False, "gate": agent.gate}
     gw = _load_gateway(gateway, approvals_path)
     approval_id = task.get("approval_id")
     if approval_id:
@@ -113,7 +100,7 @@ def _gated_check(agent, task, gateway, approvals_path):
     approval = gw.request(gated_action, task.get("title") or agent.task_kind,
                           "Digital-Product-Section-Agent")
     return {"status": "pending-approval", "approval": approval,
-            "draft_only": True, "mock_brain": True, "gate": agent.gate}
+            "draft_only": True, "mock_brain": False, "gate": agent.gate}
 
 
 def _email_draft(clinic_name, city):
@@ -160,7 +147,7 @@ class KitSalesAgent:
                     "section": self.section,
                     "output": WARNING + "\nA sale/launch claim is blocked at Gate 0 — nothing was recorded as sold, sales are still 0.",
                     "notes": "Gate 0 NOT PASSED — nothing can be marked as sold.",
-                    "draft_only": True, "mock_brain": True, "gate": self.gate}
+                    "draft_only": True, "mock_brain": False, "gate": self.gate}
         rows = _read_pa_list()
         clinic_name = payload.get("clinic_name")
         note = "No clinic can be emailed twice (at launch time). This draft was not sent."
@@ -174,12 +161,11 @@ class KitSalesAgent:
                     "",
                     _email_draft("[CLINIC NAME]", "[CITY]"),
                 ])
-                output = _draft_with_brain(
-                    brain, "Vet Kit outreach email draft (generic template)", static_text)
+                output = static_text
                 return {"status": "draft-ready", "task_kind": self.task_kind,
                         "section": self.section, "clinic_verified": False,
                         "output": output, "notes": note,
-                        "draft_only": True, "mock_brain": True, "gate": self.gate}
+                        "draft_only": True, "mock_brain": False, "gate": self.gate}
             email = (clinic.get("public_email") or "").strip()
             if not email or email == "Not publicly listed" or "@" not in email:
                 static_text = "\n".join([
@@ -190,13 +176,12 @@ class KitSalesAgent:
                     "",
                     _email_draft("[CLINIC NAME]", "[CITY]"),
                 ])
-                output = _draft_with_brain(
-                    brain, "Vet Kit outreach email draft (generic template)", static_text)
+                output = static_text
                 return {"status": "draft-ready", "task_kind": self.task_kind,
                         "section": self.section, "clinic_verified": True,
                         "clinic": clinic.get("clinic_name"),
                         "output": output, "notes": note,
-                        "draft_only": True, "mock_brain": True, "gate": self.gate}
+                        "draft_only": True, "mock_brain": False, "gate": self.gate}
             static_text = "\n".join([
                 WARNING,
                 "To (verified, pa-vet-clinics.csv): %s, %s — %s (source: %s)." % (
@@ -205,13 +190,12 @@ class KitSalesAgent:
                 "",
                 _email_draft(clinic.get("clinic_name"), clinic.get("city")),
             ])
-            output = _draft_with_brain(
-                brain, "Vet Kit outreach email draft for %s" % clinic.get("clinic_name"), static_text)
+            output = static_text
             return {"status": "draft-ready", "task_kind": self.task_kind,
                     "section": self.section, "clinic_verified": True,
                     "clinic": clinic.get("clinic_name"),
                     "output": output, "notes": note,
-                    "draft_only": True, "mock_brain": True, "gate": self.gate}
+                    "draft_only": True, "mock_brain": False, "gate": self.gate}
         clinic = _first_emailable(rows)
         if clinic is None:
             static_text = "\n".join([
@@ -220,12 +204,11 @@ class KitSalesAgent:
                 "",
                 _email_draft("[CLINIC NAME]", "[CITY]"),
             ])
-            output = _draft_with_brain(
-                brain, "Vet Kit outreach email draft (generic template)", static_text)
+            output = static_text
             return {"status": "draft-ready", "task_kind": self.task_kind,
                     "section": self.section, "clinic_verified": False,
                     "output": output, "notes": note,
-                    "draft_only": True, "mock_brain": True, "gate": self.gate}
+                    "draft_only": True, "mock_brain": False, "gate": self.gate}
         static_text = "\n".join([
             WARNING,
             "To (verified, pa-vet-clinics.csv — first emailable row): %s, %s — %s (source: %s)." % (
@@ -234,10 +217,9 @@ class KitSalesAgent:
             "",
             _email_draft(clinic.get("clinic_name"), clinic.get("city")),
         ])
-        output = _draft_with_brain(
-            brain, "Vet Kit outreach email draft for %s" % clinic.get("clinic_name"), static_text)
+        output = static_text
         return {"status": "draft-ready", "task_kind": self.task_kind,
                 "section": self.section, "clinic_verified": True,
                 "clinic": clinic.get("clinic_name"),
                 "output": output, "notes": note,
-                "draft_only": True, "mock_brain": True, "gate": self.gate}
+                "draft_only": True, "mock_brain": False, "gate": self.gate}

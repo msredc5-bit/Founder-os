@@ -23,7 +23,7 @@
 
 ## Honest limits
 
-- **Gate 0 NOT PASSED** — the Lemon Squeezy signup test is Boss's step, still pending.
+- **Gate 0 NOT PASSED** — no rail approved (Polar candidate awaiting Boss's approval; Lemon Squeezy is DEAD).
 - **Kit 0/6 built** — only the blueprint (`kit-outline.md`) exists; there is nothing to QA.
 - **PA list 39/100, sale 0**, email **PAUSED** (since 2026-11-14).
 - No agent writes a file, touches the network, or marks anything as sold/launched.

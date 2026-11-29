@@ -63,7 +63,7 @@ description: "Build the Vet No-Show Recovery Kit's 6 parts — from blueprint to
 ## Tools used
 
 - Read-only file read: `kit-outline.md`, `gate0-status.md` (Status line).
-- Mock brain draft (BrainFactory, config `brain: mock`, $0) — writes DRAFTs, not a live call.
+- REAL worker (F9) — deterministic output computed from repo files, no brain call, $0 — writes DRAFTs, not a live call.
 - ApprovalGateway for gated work (PENDING record) — the build itself is not gated in this skill, `ok` is needed to use the output.
 - No live tool, network, or file write.
 
@@ -78,7 +78,7 @@ description: "Build the Vet No-Show Recovery Kit's 6 parts — from blueprint to
 - The cadence's vet accuracy (Gate 1) has not been verified yet — reading the AAHA/PetDesk source is still pending.
 - $49 price unproven — no verified sale. $10K/mo verdict: the kit alone will not deliver it in 6–12 months; credible $300–$1,000/mo (6–20 sales/mo), if Gate 2 passes. Wedge (1/20 buyers → $1,109/mo receptionist) UNTESTED.
 - Dental/medical (patient-health) is never a target — this is animal care.
-- **BOSS INPUT REQUIRED:** the Gate 0 result (Lemon Squeezy test) — nobody but Boss can provide it.
+- **BOSS INPUT REQUIRED:** the Gate 0 result (Boss approves a rail — Polar is the verified candidate, NOT approved; Lemon Squeezy is DEAD) — nobody but Boss can provide it.
 
 ## Never does this
 

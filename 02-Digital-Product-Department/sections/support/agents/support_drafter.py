@@ -1,4 +1,4 @@
-"""Support Drafter — reply DRAFT for kit buyers (section agent).
+"""Support Drafter — reply DRAFT for kit buyers (REAL worker, F9).
 
 Role: write DRAFT replies to kit buyers' questions — delivery,
 opening files, tracker formulas, using scripts, refunds, policy template —
@@ -23,12 +23,13 @@ PHONE = "+1 (947) 223-0244"
 GATED_ACTIONS = ("send", "publish", "spend", "delete")
 
 HONEST_NOTE = ("Sale 0 — no live buyers yet. This is a TEMPLATE until the first sale. "
-               "DRAFT ONLY — not sent.")
+               "DRAFT ONLY — not sent. BLOCKED — Gate 0 NOT PASSED, so there is no delivery link yet.")
 
 TEMPLATES = {
     "delivery": (
         "Hi, thanks for getting the Vet No-Show Recovery Kit!\n\n"
-        "Your files were delivered by download link (Lemon Squeezy; Gumroad backup). "
+        "Your files were delivered by download link from the approved payment rail (Polar, once approved; Gumroad backup). "
+        "BLOCKED — Gate 0 NOT PASSED, so there is no delivery link yet. "
         "The kit is Google Sheets + Google Docs + copy-paste scripts — no code, no app, nothing to install. "
         "Open the Sheets tracker and the Docs files with a Google account. The 6 parts are: "
         "Reminder Cadence Pack, Same-Day Rebooking Scripts, Waitlist-Fill SOP, "
@@ -91,19 +92,6 @@ def _load_gateway(gateway, approvals_path):
     return ApprovalGateway()
 
 
-def _draft_with_brain(brain, prompt, static_text):
-    """If a brain exists, uses brain.complete(prompt) to write a [MOCK DRAFT];
-    otherwise static DRAFT text. Never a live call / network — the brain is mock."""
-    if brain is not None:
-        try:
-            mock_text = brain.complete(prompt)
-        except Exception:  # noqa: BLE001
-            mock_text = ""
-        if mock_text:
-            return "[MOCK DRAFT]\n" + str(mock_text) + "\n\n---\n" + static_text
-    return "DRAFT ONLY\n" + static_text
-
-
 def _gated_check(agent, task, gateway, approvals_path):
     """If a gated_action is present, returns PENDING; if approved, None (only the
     DRAFT can proceed — the agent never executes a gated action)."""
@@ -113,7 +101,7 @@ def _gated_check(agent, task, gateway, approvals_path):
     if gated_action not in GATED_ACTIONS:
         return {"status": "error",
                 "error": "Unknown gated action %r." % (gated_action,),
-                "draft_only": True, "mock_brain": True, "gate": agent.gate}
+                "draft_only": True, "mock_brain": False, "gate": agent.gate}
     gw = _load_gateway(gateway, approvals_path)
     approval_id = task.get("approval_id")
     if approval_id:
@@ -125,7 +113,7 @@ def _gated_check(agent, task, gateway, approvals_path):
     approval = gw.request(gated_action, task.get("title") or agent.task_kind,
                           "Digital-Product-Section-Agent")
     return {"status": "pending-approval", "approval": approval,
-            "draft_only": True, "mock_brain": True, "gate": agent.gate}
+            "draft_only": True, "mock_brain": False, "gate": agent.gate}
 
 
 class SupportDrafterAgent:
@@ -156,10 +144,9 @@ class SupportDrafterAgent:
         if topic == "policy":
             header += "The policy template is not legal advice — the draft says 'have your own attorney review before using'.\n"
         static_text = header + "\n" + TEMPLATES[topic]
-        output = _draft_with_brain(
-            brain, "Vet Kit support reply draft (%s)" % topic, static_text)
+        output = static_text
         return {"status": "draft-ready", "task_kind": self.task_kind,
                 "section": self.section, "topic": topic,
                 "output": output,
                 "notes": HONEST_NOTE + " Topic: %s. Sending needs Boss's 'send'." % topic,
-                "draft_only": True, "mock_brain": True, "gate": self.gate}
+                "draft_only": True, "mock_brain": False, "gate": self.gate}

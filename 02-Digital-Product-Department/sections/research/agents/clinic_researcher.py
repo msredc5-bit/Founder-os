@@ -1,4 +1,4 @@
-"""Clinic Researcher — verify + grow the PA vet list (section agent).
+"""Clinic Researcher — verify + grow the PA vet list (REAL worker, F9).
 
 Role: report the status of the verified list in pa-vet-clinics.csv and
 write the rules for verifying new clinics — goal: 100 independent PA vet clinics.
@@ -65,19 +65,6 @@ def _load_gateway(gateway, approvals_path):
     return ApprovalGateway()
 
 
-def _draft_with_brain(brain, prompt, static_text):
-    """If a brain exists, uses brain.complete(prompt) to write a [MOCK DRAFT];
-    otherwise static DRAFT text. Never a live call / network — the brain is mock."""
-    if brain is not None:
-        try:
-            mock_text = brain.complete(prompt)
-        except Exception:  # noqa: BLE001
-            mock_text = ""
-        if mock_text:
-            return "[MOCK DRAFT]\n" + str(mock_text) + "\n\n---\n" + static_text
-    return "DRAFT ONLY\n" + static_text
-
-
 def _gated_check(agent, task, gateway, approvals_path):
     """If a gated_action is present, returns PENDING; if approved, None (only the
     DRAFT can proceed — the agent never executes a gated action)."""
@@ -87,7 +74,7 @@ def _gated_check(agent, task, gateway, approvals_path):
     if gated_action not in GATED_ACTIONS:
         return {"status": "error",
                 "error": "Unknown gated action %r." % (gated_action,),
-                "draft_only": True, "mock_brain": True, "gate": agent.gate}
+                "draft_only": True, "mock_brain": False, "gate": agent.gate}
     gw = _load_gateway(gateway, approvals_path)
     approval_id = task.get("approval_id")
     if approval_id:
@@ -99,7 +86,7 @@ def _gated_check(agent, task, gateway, approvals_path):
     approval = gw.request(gated_action, task.get("title") or agent.task_kind,
                           "Digital-Product-Section-Agent")
     return {"status": "pending-approval", "approval": approval,
-            "draft_only": True, "mock_brain": True, "gate": agent.gate}
+            "draft_only": True, "mock_brain": False, "gate": agent.gate}
 
 
 class ClinicResearcherAgent:
@@ -146,12 +133,11 @@ class ClinicResearcherAgent:
             "Next cities (README plan): %s." % "; ".join(NEXT_CITIES_PLAN),
             "No outreach — this agent emails/calls nobody. Emailing from the list needs Boss's 'send', and the email channel is now PAUSED (since 2026-11-14).",
         ])
-        output = _draft_with_brain(
-            brain, "PA vet clinic list status draft", static_text)
+        output = static_text
         return {"status": "draft-ready", "task_kind": self.task_kind,
                 "section": self.section,
                 "pa_rows": len(rows), "pa_target": PA_LIST_TARGET,
                 "with_email": with_email,
                 "output": output,
                 "notes": "Verified public information only — nothing invented. No clinic has been emailed.",
-                "draft_only": True, "mock_brain": True, "gate": self.gate}
+                "draft_only": True, "mock_brain": False, "gate": self.gate}

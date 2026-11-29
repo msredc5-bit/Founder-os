@@ -1,17 +1,20 @@
-"""Kit QA — QA checklist for the Vet No-Show Recovery Kit's 6 parts (section agent, NEW).
+"""Kit QA — QA report for the Vet No-Show Recovery Kit's 6 parts (REAL worker, F9).
 
-Role: write a QA checklist DRAFT against the 6 parts in kit-outline.md —
-whether any part has been built, and if so, what must be checked.
+Role: run the mechanical QA items against the 6 DRAFT parts in kit/ —
+whether each part's required items are present — and report per-part
+PASS/FAIL. A part passes only when its mechanical items check out.
 Gate: Boss's `ok` is needed to use the QA result.
-Gate 0 status: **NOT PASSED** — none of the kit's 6 parts
-has been built (0/6), so there is nothing to QA. This agent returns:
-"NOT BUILT — nothing to QA yet" + a QA checklist DRAFT for each part.
-Never does this: claims any part passed (nothing has been built at all);
-builds the kit; writes any file; invents a client/testimonial/statistic;
-touches the network.
+Gate 0 status: **NOT PASSED** — the kit is DRAFT only, not for sale.
+Gate 1 (AAHA/PetDesk vet-accuracy review) is OPEN — a human/Boss step,
+not this agent's; the kit must not be listed until Gate 1 passes.
+Never does this: calls any part passed without checking it; builds the
+kit; writes any file; invents a client/testimonial/statistic; touches
+the network.
 """
 
+import csv
 import os
+import re
 import sys
 
 KIT_PRICE_USD_ONE_TIME = 49
@@ -64,6 +67,90 @@ def _read_dept_file(name):
         return None
 
 
+KIT_PART_FILES = {
+    "reminder-cadence-pack": "01-reminder-cadence-pack.md",
+    "same-day-rebooking": "02-same-day-rebooking.md",
+    "waitlist-fill-sop": "03-waitlist-fill-sop.md",
+    "no-show-log-tracker": "04-no-show-log-tracker.md",
+    "deposit-policy-template": "05-deposit-policy-template.md",
+    "front-desk-quick-card": "06-front-desk-quick-card.md",
+}
+
+KIT_PART_SLUGS = [slug for slug, _checks in KIT_QA_ITEMS]
+
+
+def _read_kit_file(slug):
+    fname = KIT_PART_FILES.get(slug, "")
+    try:
+        with open(os.path.join(_dept_dir(), "kit", fname), "r",
+                  encoding="utf-8") as f:
+            return f.read()
+    except (FileNotFoundError, OSError):
+        return None
+
+
+def _qa_part(slug, kit_text, kit_dir):
+    """Runs the part's mechanical QA items against its DRAFT file.
+    Returns "PASS" or "FAIL: <reason>". Gate 1 (AAHA/PetDesk
+    vet-accuracy review) is NOT checked here — it is OPEN, a
+    human/Boss step."""
+    if kit_text is None:
+        return "FAIL: file missing"
+    if len(kit_text) < 500:
+        return "FAIL: only %d chars (< 500)" % len(kit_text)
+    if "Gate 0 NOT PASSED" not in kit_text:
+        return "FAIL: no 'Gate 0 NOT PASSED' header"
+    if "DRAFT" not in kit_text:
+        return "FAIL: no DRAFT marker"
+    if slug == "reminder-cadence-pack":
+        for token in ("T-72h", "T-24h", "T-2h", "[NAME]", "[PET]", "[TIME]"):
+            if token not in kit_text:
+                return "FAIL: missing %s" % token
+    elif slug == "same-day-rebooking":
+        if "phone" not in kit_text.lower():
+            return "FAIL: no phone script"
+        if "in person" not in kit_text.lower() \
+                and "in-person" not in kit_text.lower():
+            return "FAIL: no in-person script"
+    elif slug == "waitlist-fill-sop":
+        if "waitlist" not in kit_text.lower():
+            return "FAIL: no waitlist"
+        if "call" not in kit_text.lower():
+            return "FAIL: no call script"
+    elif slug == "no-show-log-tracker":
+        if "COUNTIFS" not in kit_text:
+            return "FAIL: missing COUNTIFS"
+        if "recovery rate" not in kit_text.lower():
+            return "FAIL: missing recovery rate"
+        try:
+            with open(os.path.join(kit_dir, "04-no-show-log-tracker.csv"),
+                      encoding="utf-8", newline="") as f:
+                rows = list(csv.DictReader(f))
+            missed = [r for r in rows if r["status"] == "No-show"]
+            rebooked = [r for r in missed
+                        if (r.get("rebooked_date") or "").strip()]
+            lost = sum(int(r["visit_value_usd"]) for r in missed)
+            rate = round(len(rebooked) / len(missed) * 100) if missed else -1
+            if not (len(missed) == 10 and lost == 2000 and rate == 40):
+                return ("FAIL: sample math missed=%d lost=$%d recovery=%d%% "
+                        "(want 10 / $2000 / 40%%)"
+                        % (len(missed), lost, rate))
+        except Exception as exc:  # noqa: BLE001
+            return "FAIL: tracker CSV unreadable: %s" % exc
+    elif slug == "deposit-policy-template":
+        if kit_text.lower().count(
+                "have your own attorney review before using") < 2:
+            return "FAIL: attorney-review note < 2 times"
+        if "not legal advice" not in kit_text.lower():
+            return "FAIL: no 'not legal advice'"
+    elif slug == "front-desk-quick-card":
+        numbered = [ln for ln in kit_text.splitlines()
+                    if re.match(r"^\d+\. ", ln.strip())]
+        if len(numbered) != 5:
+            return "FAIL: %d numbered lines (want 5)" % len(numbered)
+    return "PASS"
+
+
 def _load_gateway(gateway, approvals_path):
     """ApprovalGateway lazy import — only when gated work needs it."""
     if gateway is not None:
@@ -77,19 +164,6 @@ def _load_gateway(gateway, approvals_path):
     return ApprovalGateway()
 
 
-def _draft_with_brain(brain, prompt, static_text):
-    """If a brain exists, uses brain.complete(prompt) to write a [MOCK DRAFT];
-    otherwise static DRAFT text. Never a live call / network — the brain is mock."""
-    if brain is not None:
-        try:
-            mock_text = brain.complete(prompt)
-        except Exception:  # noqa: BLE001
-            mock_text = ""
-        if mock_text:
-            return "[MOCK DRAFT]\n" + str(mock_text) + "\n\n---\n" + static_text
-    return "DRAFT ONLY\n" + static_text
-
-
 def _gated_check(agent, task, gateway, approvals_path):
     """If a gated_action is present, returns PENDING; if approved, None (only the
     DRAFT can proceed — the agent never executes a gated action)."""
@@ -99,7 +173,7 @@ def _gated_check(agent, task, gateway, approvals_path):
     if gated_action not in GATED_ACTIONS:
         return {"status": "error",
                 "error": "Unknown gated action %r." % (gated_action,),
-                "draft_only": True, "mock_brain": True, "gate": agent.gate}
+                "draft_only": True, "mock_brain": False, "gate": agent.gate}
     gw = _load_gateway(gateway, approvals_path)
     approval_id = task.get("approval_id")
     if approval_id:
@@ -111,11 +185,11 @@ def _gated_check(agent, task, gateway, approvals_path):
     approval = gw.request(gated_action, task.get("title") or agent.task_kind,
                           "Digital-Product-Section-Agent")
     return {"status": "pending-approval", "approval": approval,
-            "draft_only": True, "mock_brain": True, "gate": agent.gate}
+            "draft_only": True, "mock_brain": False, "gate": agent.gate}
 
 
 class KitQAAgent:
-    """Gives a QA checklist DRAFT for the kit's 6 parts — never calls any part passed."""
+    """Runs the mechanical QA items for the kit's 6 DRAFT parts and reports per-part PASS/FAIL — never calls a part passed without checking it."""
 
     task_kind = "kit_qa"
     gate = "ok"
@@ -128,30 +202,50 @@ class KitQAAgent:
         if blocked is not None:
             return blocked
         blueprint = _read_dept_file("kit-outline.md")
+        kit_dir = os.path.join(_dept_dir(), "kit")
+        per_part = {}
+        for slug, _checks in KIT_QA_ITEMS:
+            per_part[slug] = _qa_part(slug, _read_kit_file(slug), kit_dir)
+        parts_built = sum(1 for v in per_part.values() if v == "PASS")
+        all_kit = ""
+        for slug in KIT_PART_SLUGS:
+            all_kit += (_read_kit_file(slug) or "") + "\n"
+        all_kit += (_read_dept_file("kit/README.md") or "") + "\n"
+        global_verdict = "PASS"
+        variants = sorted(set(re.findall(r"(?i)talven\w*", all_kit)))
+        if variants != ["Talvenor"]:
+            global_verdict = "FAIL: Talvenor spellings %s" % variants
+        for phrase in ("replace your pims", "replaces your pims",
+                       "replace a pims", "diagnos", "prescrib",
+                       "treatment plan", "we sold"):
+            if phrase in all_kit.lower():
+                global_verdict = "FAIL: forbidden phrase %r" % phrase
+                break
         lines = [
-            "NOT BUILT — nothing to QA yet",
-            "Vet No-Show Recovery Kit ($49 one-time) — none of the 6 parts has been built (0/6).",
-            "There is nothing to QA. The checklist DRAFT below must be checked against each part after Gate 0 passes + build.",
+            "DRAFT kit QA — Vet No-Show Recovery Kit ($49 one-time).",
+            "Mechanical items only (Gate 1 vet-accuracy review is OPEN — not checked by this agent).",
+            "Per-part verdicts: %d/6 PASS." % parts_built,
             "Blueprint source: kit-outline.md (present: %s, chars: %d)." % (
                 blueprint is not None, len(blueprint) if blueprint else 0),
             "",
-            "Per-part QA checklist (DRAFT):",
+            "Per-part QA (mechanical):",
         ]
         for i, (slug, checks) in enumerate(KIT_QA_ITEMS, 1):
-            lines.append("  %d. %s — status: NOT BUILT" % (i, slug))
+            lines.append("  %d. %s — %s" % (i, slug, per_part[slug]))
             lines.append("     Checks: %s" % checks)
         lines.append("")
-        lines.append("Global checks (all parts):")
+        lines.append("Global checks (all parts): %s" % global_verdict)
         for item in GLOBAL_QA_CHECKS:
             lines.append("  - %s" % item)
         lines.append("")
-        lines.append("Verdict: no part has passed QA — nothing has been built at all. Checklist DRAFT only.")
+        lines.append("Gate 1 (AAHA/PetDesk vet-accuracy review): OPEN — a human/Boss step, not this agent's. The kit must not be listed until Gate 1 passes.")
+        lines.append("Verdict: %d/6 parts PASS (mechanical). Checklist DRAFT only." % parts_built)
         static_text = "\n".join(lines)
-        output = _draft_with_brain(
-            brain, "Vet No-Show Recovery Kit QA checklist draft", static_text)
+        output = static_text
         return {"status": "draft-ready", "task_kind": self.task_kind,
                 "section": self.section,
-                "parts_built": 0, "parts_total": len(KIT_QA_ITEMS),
+                "parts_built": parts_built, "parts_total": len(KIT_QA_ITEMS),
+                "per_part": per_part, "global": global_verdict,
                 "output": output,
-                "notes": "No part has passed QA — nothing has been built at all. Checklist DRAFT; QA again after build.",
-                "draft_only": True, "mock_brain": True, "gate": self.gate}
+                "notes": "Mechanical QA only — Gate 1 vet-accuracy review is OPEN (Boss/human step). %d/6 parts PASS." % parts_built,
+                "draft_only": True, "mock_brain": False, "gate": self.gate}

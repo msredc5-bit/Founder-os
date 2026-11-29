@@ -40,7 +40,7 @@ description: "Grow the PA vet list toward 100 verified independent clinics."
 ## Tools used
 
 - Read-only file read: `pa-vet-list/pa-vet-clinics.csv`, `pa-vet-list/README.md`.
-- Mock brain draft (BrainFactory, config `brain: mock`, $0) — writes the status DRAFT, not a live call.
+- REAL worker (F9) — deterministic output computed from repo files, no brain call, $0 — writes the status DRAFT, not a live call.
 - ApprovalGateway for gated work (PENDING record) — building the list has no gate.
 - No live tool, network, or file write. Outreach (mail/phone) is not this skill's job.
 

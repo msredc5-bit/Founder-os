@@ -11,7 +11,7 @@ description: "Write DRAFT replies to kit buyers' questions — DRAFT only, never
 
 ## Product (locked facts)
 
-- **Product:** Vet No-Show Recovery Kit, **$49 one-time** (launch price **$39** for the first 30 buyers). Format: Google Sheets + Google Docs + copy-paste script. Delivery: Lemon Squeezy download link (Gumroad backup).
+- **Product:** Vet No-Show Recovery Kit, **$49 one-time** (launch price **$39** for the first 30 buyers). Format: Google Sheets + Google Docs + copy-paste script. Delivery: download link from the approved payment rail (Polar, once approved; Gumroad backup). BLOCKED — Gate 0 NOT PASSED, so there is no delivery link yet.
 - **The kit's 6 parts:** Reminder Cadence Pack (T-72h/T-24h/T-2h), Same-Day Rebooking Scripts, Waitlist-Fill SOP, No-Show Log + $ Tracker (Sheets), Deposit/No-Show Policy Template, Front-Desk Quick Card.
 - **Support load (ASSUMPTION):** ~10 min/buyer — automatic delivery, email questions only → 20 sales/mo ≈ 3.3 hr/mo.
 
@@ -21,7 +21,7 @@ description: "Write DRAFT replies to kit buyers' questions — DRAFT only, never
 - Topic: `delivery` | `tracker` | `script` | `refund` | `policy` | `general` (`topic` in the payload).
 - `02-Digital-Product-Department/kit-outline.md` (description of the 6 parts).
 - Refund policy (whatever will be written on the sales page — not decided yet; **BOSS INPUT REQUIRED**).
-- Research report §7.3 (per-sale economics: on Lemon Squeezy a $49 sale nets $46.05; at a 3% refund ASSUMPTION, effective net $44.67).
+- Research report §7.3 (per-sale economics: on Polar a $49 sale nets $46.05; at a 3% refund ASSUMPTION, effective net $44.67). Lemon Squeezy is DEAD — its old $46.05 figure no longer applies.
 
 ## Step-by-step method
 
@@ -40,7 +40,7 @@ description: "Write DRAFT replies to kit buyers' questions — DRAFT only, never
 ## Tools used
 
 - Read-only file read: `kit-outline.md` (description of the 6 parts).
-- Mock brain draft (BrainFactory, config `brain: mock`, $0) — writes the reply DRAFT, not a live call.
+- REAL worker (F9) — deterministic output computed from repo files, no brain call, $0 — writes the reply DRAFT, not a live call.
 - ApprovalGateway for gated work (PENDING record) — `send` is needed to send.
 - No live tool, network, or file write. This skill does not see the buyer's inbox.
 

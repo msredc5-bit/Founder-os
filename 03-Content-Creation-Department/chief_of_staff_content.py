@@ -67,12 +67,49 @@ from src.creator_workers import (  # noqa: E402
 )
 from src.workers.base import Task as CreatorTask  # noqa: E402
 
+# F8: publish gate (decision-gated) — content.py is the Content side's
+# mirror of the Digital side's gate0.py. Fail-closed: if it does not
+# load, the Chief still runs but reports the gate as unknown-manual.
+DEPT_DIR = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, DEPT_DIR)
+
+try:
+    import content as CONTENT  # noqa: E402
+    CONTENT_MODULE = True
+except Exception:  # noqa: BLE001
+    CONTENT_MODULE = False
+    CONTENT = None
+
 DEPARTMENT = "content"
 BUSINESS = "Content Creation Engine (Creator OS)"
 CHANNEL = "ToolPilot @ToolPilotai69"
 VOICE_MD = os.path.join(os.path.dirname(os.path.abspath(__file__)), "VOICE.md")
 VOICE_STATUS = "DRAFT — Boss must correct before any real script ships"
 UPLOAD_STAGE = "OFF by default — needs --auto-upload + YOUTUBE_UPLOAD_ENABLED=1 + owner's own credentials"
+
+# F8: the DRAFT content pack (pack/ — 6 standing templates + README),
+# the Content side's mirror of the Digital side's kit/. Standing
+# templates + rules, NOT live weekly posts (live posts live outside
+# the repo in goals/ and are Boss's live workflow).
+PACK_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "pack")
+TOOLPILOT_STATUS_PATH = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "toolpilot-status.md")
+PACK_PARTS = [
+    "weekly-plan-template",
+    "script-template",
+    "caption-pack-template",
+    "publish-prep-checklist",
+    "performance-report-template",
+    "visual-plan-template",
+]
+PACK_PART_FILES = {
+    "weekly-plan-template": "01-weekly-plan-template.md",
+    "script-template": "02-script-template.md",
+    "caption-pack-template": "03-caption-pack-template.md",
+    "publish-prep-checklist": "04-publish-prep-checklist.md",
+    "performance-report-template": "05-performance-report-template.md",
+    "visual-plan-template": "06-visual-plan-template.md",
+}
 
 # 13-stage pipeline (from the Creator OS README — 0a..10)
 PIPELINE_STAGES = [
@@ -157,6 +194,92 @@ def _log_task(record, tasks_path=None):
                                    "audit.log"))
         write_json_atomic(path, {"schema": "tasks-v1", "records": [record]})
     return record
+
+
+def read_content_status():
+    """The only source for the channel state: toolpilot-status.md.
+
+    Reads the file's "Videos:" line — 0 videos means NOTHING PUBLISHED
+    (fail-closed). Any other value means CHECK (verify against the real
+    channel). If the file is missing/unreadable, also 0 videos.
+    Delegates to content.py (F8) when it loaded; falls back to the
+    direct file parse below if the module did not load.
+    """
+    if CONTENT_MODULE:
+        try:
+            return CONTENT.read_toolpilot_status(TOOLPILOT_STATUS_PATH)
+        except Exception:  # noqa: BLE001
+            pass
+    try:
+        with open(TOOLPILOT_STATUS_PATH, "r", encoding="utf-8") as f:
+            text = f.read()
+    except (FileNotFoundError, OSError):
+        return {"videos": 0, "status": "UNKNOWN",
+                "source": TOOLPILOT_STATUS_PATH,
+                "note": "toolpilot-status.md could not be read — "
+                        "fail-closed: treated as 0 videos."}
+    for line in text.splitlines():
+        stripped = line.strip().lstrip("-* ").strip()
+        if stripped.startswith("Videos:"):
+            value = stripped[len("Videos:"):].strip().lstrip("*").strip()
+            if value.startswith("0"):
+                return {"videos": 0, "status": "NOTHING PUBLISHED",
+                        "source": TOOLPILOT_STATUS_PATH,
+                        "note": "toolpilot-status.md says Videos: 0 — "
+                                "no video published yet."}
+            return {"videos": value, "status": "CHECK",
+                    "source": TOOLPILOT_STATUS_PATH,
+                    "note": "toolpilot-status.md no longer says Videos: 0 "
+                            "— verify against the real channel."}
+    return {"videos": 0, "status": "UNKNOWN",
+            "source": TOOLPILOT_STATUS_PATH,
+            "note": "No Videos line found — fail-closed: treated as "
+                    "0 videos."}
+
+
+def _read_pack_parts():
+    """Reads the DRAFT pack files in pack/ — per part: present + char count.
+    Read-only; a missing file is reported, never invented."""
+    parts = {}
+    for slug in PACK_PARTS:
+        fname = PACK_PART_FILES.get(slug, "")
+        path = os.path.join(PACK_DIR, fname)
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                text = f.read()
+            parts[slug] = {"present": True, "chars": len(text),
+                           "file": fname}
+        except (FileNotFoundError, OSError):
+            parts[slug] = {"present": False, "chars": 0, "file": fname}
+    return parts
+
+
+def _content_gate():
+    """The publish-gate table attached to draft results."""
+    if CONTENT_MODULE:
+        return {
+            "publish": CONTENT.publish_state(),
+            "upload": CONTENT.upload_state(),
+            "pipeline": CONTENT.pipeline_status()["counts"],
+            "channel": {"handle": CONTENT.CHANNEL["handle"],
+                        "videos": CONTENT.CHANNEL["videos"]},
+        }
+    return {"publish": {"mode": "manual"}, "upload": {"stage": "OFF"}}
+
+
+def _pack_inventory():
+    """The pack inventory attached to draft results."""
+    if CONTENT_MODULE:
+        try:
+            return CONTENT.pack_inventory(PACK_DIR)
+        except Exception:  # noqa: BLE001
+            pass
+    parts = _read_pack_parts()
+    present = sum(1 for p in parts.values() if p["present"])
+    return {"parts": [{"part": s, "file": parts[s]["file"],
+                      "present": parts[s]["present"]} for s in PACK_PARTS],
+            "present": present, "total": len(PACK_PARTS),
+            "status": "DRAFT"}
 
 
 def missing_video_inputs(payload):
@@ -297,6 +420,51 @@ def handle_task(task, tasks_path=None, approvals_path=None):
         }, tasks_path=tasks_path)
         return result
 
+    # 3a. Content state — read-only status query (F8; the Content side's
+    #     mirror of the Digital side's gate0_check). No worker runs.
+    if task_type == "content_state":
+        gate = _content_gate()
+        pack = _pack_inventory()
+        try:
+            import content_qa as _qa  # noqa: PLC0415
+            qa = _qa.qa_pack(PACK_DIR)
+        except Exception:  # noqa: BLE001
+            qa = {"parts_built": 0, "parts_total": 6, "per_part": {},
+                  "global": "FAIL: content_qa could not run"}
+        result = {
+            "status": "draft-ready",
+            "department": DEPARTMENT,
+            "business": BUSINESS,
+            "channel": CHANNEL,
+            "task": title,
+            "type": task_type,
+            "output": {
+                "publish": gate["publish"],
+                "upload": gate["upload"],
+                "pipeline": gate.get("pipeline"),
+                "channel": gate.get("channel"),
+                "pack": pack,
+                "pack_qa": qa,
+                "toolpilot": read_content_status(),
+            },
+            "content": gate,
+            "pack": pack,
+            "draft_only": True,
+            "gate": "ok",
+            "note": "Content state — read-only. Publishing is MANUAL; "
+                    "upload stage 9 is OFF; the pack is DRAFT only.",
+        }
+        _log_task({
+            "id": uuid.uuid4().hex[:12],
+            "department": DEPARTMENT,
+            "title": title,
+            "type": task_type,
+            "worker": None,
+            "status": "draft-ready",
+            "logged_at": _now_iso(),
+        }, tasks_path=tasks_path)
+        return result
+
     # 3b. Phase 7 section agents — plan_weekly / performance_analyze /
     #     growth_research / repurpose_plan — run by loading the agent file from
     #     sections/<section>/agents/ (importlib, by file path). If a gated
@@ -349,6 +517,11 @@ def handle_task(task, tasks_path=None, approvals_path=None):
                     "ready_to_publish", False)
                 result["upload_stage"] = agent_result.get(
                     "upload_stage", UPLOAD_STAGE)
+        # F8: every draft-ready result carries the gate table + pack
+        # inventory (the Content side's mirror of the Digital side's
+        # gate0/kit fields on kit_build / gate0_check).
+        result["content"] = _content_gate()
+        result["pack"] = _pack_inventory()
         _log_task({
             "id": uuid.uuid4().hex[:12],
             "department": DEPARTMENT,
@@ -426,6 +599,8 @@ def handle_task(task, tasks_path=None, approvals_path=None):
         "mock_brain": True,
         "draft_only": True,
         "gate": gate_word,
+        "content": _content_gate(),
+        "pack": _pack_inventory(),
         "note": note,
     }
     if task_type == "script_write":
@@ -454,4 +629,5 @@ if __name__ == "__main__":
     print("Routed task types:", ", ".join(sorted(ROUTING)))
     print("Creator OS (vendored):", ENGINE_WORKERS_DIR, "| Channel:", CHANNEL)
     print("Upload stage 9:", UPLOAD_STAGE)
+    print("Publish mode: MANUAL — Boss posts himself on 'post it'")
     print("VOICE.md:", VOICE_STATUS)
