@@ -47,14 +47,14 @@ being built/sold/launched is stuck at Gate 0.
 
 ## Tools (REUSED / rail)
 
-- Lemon Squeezy (once Gate 0 passes) — backup: Polar, then Gumroad
-  (individual). Etsy closed — not in the plan.
+- Polar (verified candidate — activation BLOCKED until Boss approves it) — backup: Gumroad
+  (individual). Lemon Squeezy is DEAD. Etsy closed — not in the plan.
 - Google Sheets / Docs (kit — to be built after Gate 0).
 - PA list — 39/100 (2026-11-16, verified).
 
 ## True State (Phase 2, 2026-11-16)
 
-- Gate 0 **NOT PASSED** — the Lemon Squeezy test is Boss's step.
+- Gate 0 **NOT PASSED** — no rail approved (Polar candidate awaiting Boss's approval; Lemon Squeezy is DEAD).
 - The kit's 6 parts have not been built — only the blueprint exists.
 - PA list 39/100 — the remaining 61 after Gate 0.
 - Sale 0. $10K/mo verdict: the kit alone will not deliver it (in 6–12 months, $300–$1,000/mo

@@ -6,7 +6,8 @@ and a small JSON API. It does NOT run tasks — it only queues them.
 The bridge cron (every 10 minutes) picks queued tasks up, does real
 work (drafts/results only), and marks them done.
 
-Endpoints (localhost only — no auth, never expose publicly):
+Endpoints (localhost only — the decide endpoint needs the per-run
+approval token, never expose publicly):
   GET  /                -> dashboards/taskboard.html
   GET  /taskboard.html  -> the board page
   GET  /api/status      -> dashboards/status.json (fresh read)
@@ -42,7 +43,11 @@ Endpoints (localhost only — no auth, never expose publicly):
       ApprovalCentre.decide -> the gateway (approve/reject). Wrong
       gate word, expired record, already-decided or unknown id ->
       400 with the gateway's own message. -> 200 with the decided
-      record + the fresh pending list. CORS is allowed ONLY for the
+      record + the fresh pending list. FOUNDER OS F10: this endpoint
+      also REQUIRES the per-run token (printed to the server console
+      at start) as the X-Taskboard-Token header — missing or wrong
+      token -> 401, decision NOT applied. The id must be a 12-char
+      hex approval id, else 400. CORS is allowed ONLY for the
       Command Center origin (http://localhost:8765); no other origin.
 
 Environment (optional — defaults are the real repo paths, like the
@@ -66,9 +71,12 @@ Stdlib only. No send, no publish, no spend, no delete.
 """
 
 import argparse
+import hmac
 import json
 import os
 import re
+from urllib.parse import parse_qs, urlsplit
+import secrets
 import sys
 import threading
 import uuid
@@ -95,6 +103,17 @@ APPROVALS_PATH = os.environ.get(
 # F2 batch 1 — the ONLY cross-origin caller allowed: the Command
 # Center served by run_local.bat on localhost:8765. Never broaden.
 COMMAND_CENTER_ORIGIN = "http://localhost:8765"
+# FOUNDER OS F10 (H3b) — per-run approval token. main() generates one
+# random token per server start and prints it to the console ONLY;
+# it is never written to a file. POST /api/approvals/decide requires
+# it as the X-Taskboard-Token header (401 without it). GET endpoints
+# stay open (read-only). Fail closed: while this is None (server not
+# started via main()), no decide request is accepted. Tests set it
+# directly (see tests/test_command_center.py).
+TASKBOARD_TOKEN = None
+# FOUNDER OS F10 (H3c) — approval ids are uuid.uuid4().hex[:12]
+# (12 hex chars, see human_approval_gateway.request).
+APPROVAL_ID_RE = re.compile(r"^[0-9a-f]{12}$")
 
 BUSINESSES = ("agency", "digital-product", "content")
 TYPE_RE = re.compile(r"^[a-z][a-z0-9_]{0,63}$")
@@ -133,6 +152,35 @@ def _approval_centre():
     server never touches approvals.json itself."""
     from approval_centre import ApprovalCentre  # noqa: PLC0415
     return ApprovalCentre(approvals_path=APPROVALS_PATH)
+
+
+def _command_center_dir():
+    """command_center/ on sys.path (once) — the chat gateway and
+    the event stream live there, not in scripts/."""
+    path = os.path.join(
+        os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+        "command_center")
+    if path not in sys.path:
+        sys.path.insert(0, path)
+    return path
+
+
+def _chat_gateway():
+    """The Command Center chat gateway (Phase 6 item 3) — imported
+    lazily so a broken gateway only fails /api/chat, never the
+    task board. It runs tasks through run_office.py; this server
+    never executes a gated action itself."""
+    _command_center_dir()
+    import chat_gateway  # noqa: PLC0415
+    return chat_gateway
+
+
+def _event_stream():
+    """The live event feed (Phase 6 item 3) — pure reads from the
+    event-bus log + the store files."""
+    _command_center_dir()
+    import event_stream  # noqa: PLC0415
+    return event_stream
 
 
 def validate_task_body(body):
@@ -211,7 +259,8 @@ class TaskboardHandler(BaseHTTPRequestHandler):
         self.send_header("Access-Control-Allow-Origin",
                          COMMAND_CENTER_ORIGIN)
         self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.send_header("Access-Control-Allow-Headers",
+                         "Content-Type, X-Taskboard-Token")
 
     def _send_json(self, status, obj, cors=False):
         body = json.dumps(obj, ensure_ascii=False).encode("utf-8")
@@ -248,6 +297,28 @@ class TaskboardHandler(BaseHTTPRequestHandler):
             with _store_lock:
                 records = _read_tasks()
             self._send_json(200, {"records": records}, cors=True)
+        elif self.path.split("?", 1)[0] == "/api/events":
+            # Phase 6 item 3 — live event feed for the Command
+            # Center's module 12: real events from the bus log +
+            # task + approval state. Pure reads, no execution.
+            try:
+                query = parse_qs(urlsplit(self.path).query)
+                limit = int((query.get("limit") or ["50"])[0])
+                limit = max(1, min(limit, 200))
+                event_type = (query.get("type") or [None])[0]
+            except (ValueError, TypeError):
+                self._send_json(400, {"error": "Bad ?limit= value."},
+                                cors=True)
+                return
+            try:
+                data = _event_stream().feed(limit=limit)
+                if event_type:
+                    data["events"] = [e for e in data["events"]
+                                      if e["type"] == event_type]
+            except Exception as exc:  # feed error — 500, not a crash
+                self._send_json(500, {"error": str(exc)}, cors=True)
+                return
+            self._send_json(200, data, cors=True)
         elif self.path == "/api/approvals":
             # F2 batch 1 — pending approvals via the REAL gateway.
             try:
@@ -262,7 +333,8 @@ class TaskboardHandler(BaseHTTPRequestHandler):
 
     def do_OPTIONS(self):
         # F2 batch 1 — preflight for the Command Center's JSON POSTs.
-        if self.path.startswith("/api/approvals"):
+        # Phase 6 item 3 — /api/chat is a JSON POST too.
+        if self.path.startswith(("/api/approvals", "/api/chat")):
             self.send_response(204)
             self._cors_headers()
             self.send_header("Content-Length", "0")
@@ -287,6 +359,19 @@ class TaskboardHandler(BaseHTTPRequestHandler):
         return body, None
 
     def _handle_approve_decide(self):
+        # F10 (H3b) — per-run token, checked FIRST. The token is
+        # printed to the server console at start; Boss types it into
+        # the Approval Center. Missing or wrong token -> 401 and the
+        # decision is NOT applied. Fail closed: while no token was
+        # issued (TASKBOARD_TOKEN is None), nothing is accepted.
+        token = self.headers.get("X-Taskboard-Token")
+        if TASKBOARD_TOKEN is None or token is None \
+                or not hmac.compare_digest(token, TASKBOARD_TOKEN):
+            self._send_json(401, {
+                "error": "Missing or wrong approval token. Copy the "
+                         "token from the taskboard server console into "
+                         "the Approval Center and try again."}, cors=True)
+            return
         # F2 batch 1 — POST /api/approvals/decide, straight through
         # ApprovalCentre.decide -> the gateway. No new approval path.
         body, error = self._read_json_body()
@@ -297,6 +382,13 @@ class TaskboardHandler(BaseHTTPRequestHandler):
         if not isinstance(approval_id, str) or not approval_id.strip():
             self._send_json(400, {"error": "Field 'id' is required."},
                             cors=True)
+            return
+        # F10 (H3c) — approval ids are 12 hex chars. Anything else
+        # cannot be a real id; reject it before it reaches the gateway.
+        if not APPROVAL_ID_RE.match(approval_id.strip()):
+            self._send_json(400, {
+                "error": "Field 'id' must be a 12-character hex "
+                         "approval id."}, cors=True)
             return
         decision = body.get("decision")
         if decision not in ("approve", "reject"):
@@ -338,9 +430,50 @@ class TaskboardHandler(BaseHTTPRequestHandler):
         self._send_json(200, {"record": record, "pending": pending},
                         cors=True)
 
+    def _handle_chat(self):
+        # Phase 6 item 3 — POST /api/chat: one typed instruction
+        # -> chat_gateway.run_chat -> run_office.py (the existing
+        # CLI routing). Draft-only until the gate okays; a gated
+        # action comes back PENDING and is decided in module 11.
+        # NOT token-gated — same as POST /api/tasks (M-19): the
+        # chat is a local-only draft path; the token gates only
+        # the decide action.
+        body, error = self._read_json_body()
+        if error is not None:
+            self._send_json(400, {"error": error}, cors=True)
+            return
+        message = body.get("message")
+        if not isinstance(message, str) or not message.strip():
+            self._send_json(400, {
+                "error": "Field 'message' is required (non-empty "
+                         "string)."}, cors=True)
+            return
+        if len(message) > 2000:
+            self._send_json(400, {
+                "error": "Field 'message' is too long (max 2000 "
+                         "characters)."}, cors=True)
+            return
+        business = body.get("business")
+        if business is not None and business not in (
+                "agency", "products", "content"):
+            self._send_json(400, {
+                "error": "Field 'business' must be agency, products "
+                         "or content."}, cors=True)
+            return
+        try:
+            result = _chat_gateway().run_chat(
+                message, business=business)
+        except Exception as exc:  # gateway error — 500, not a crash
+            self._send_json(500, {"error": str(exc)}, cors=True)
+            return
+        self._send_json(200, result, cors=True)
+
     def do_POST(self):
         if self.path == "/api/approvals/decide":
             self._handle_approve_decide()
+            return
+        if self.path == "/api/chat":
+            self._handle_chat()
             return
         if self.path != "/api/tasks":
             self._send_json(404, {"error": f"Unknown path: {self.path}"})
@@ -408,12 +541,31 @@ def main(argv=None):
     parser = argparse.ArgumentParser(
         description="Talvenor Master OS task board server (localhost only).")
     parser.add_argument("--host", default="127.0.0.1",
-                        help="bind host (default 127.0.0.1 — localhost only)")
+                        help="bind host (default 127.0.0.1; only "
+                             "127.0.0.1/localhost are accepted)")
     parser.add_argument("--port", type=int, default=8766,
                         help="bind port (default 8766)")
     args = parser.parse_args(argv)
+    # F10 (H3a) — host guard: localhost only. Refuse any other bind
+    # host outright; there is no reason for this server to listen on
+    # a network interface.
+    if args.host not in ("127.0.0.1", "localhost"):
+        print(f"[X] Refusing to bind {args.host!r} — the taskboard "
+              "serves localhost only (127.0.0.1).")
+        return 2
+    # F10 (H3b) — per-run approval token. Generated fresh at every
+    # server start, printed to the console ONLY, never written to a
+    # file. Boss types it into the Approval Center to Allow/Reject.
+    global TASKBOARD_TOKEN
+    TASKBOARD_TOKEN = secrets.token_urlsafe(32)
     server = ThreadingHTTPServer((args.host, args.port), TaskboardHandler)
     print(f"taskboard running — http://{args.host}:{args.port}/")
+    print("Approval token — type this into the Command Center's "
+          "Approval Center (it changes every time the server starts):")
+    print(f"  {TASKBOARD_TOKEN}")
+    # The token must be visible on the console immediately — flush,
+    # so it is not stuck in the stdout buffer when output is redirected.
+    sys.stdout.flush()
     print("Stop with Ctrl+C. Queued tasks are picked up by the bridge "
           "cron (every 10 min, max 2/run, drafts/results only).")
     try:

@@ -85,6 +85,7 @@ sys.path.insert(0, CEO_CORE_DIR)
 from audit import audit_log  # noqa: E402
 from store_io import update_json, write_json_atomic  # noqa: E402
 import control as control_plane  # noqa: E402 — Phase 7: drain consults the control plane first
+import event_bus  # noqa: E402 — FOUNDER OS F4: task lifecycle events
 import main_ceo_bot  # noqa: E402
 import vault  # noqa: E402 — D3: drain writes done/dead_letter task results to the vault
 
@@ -98,6 +99,17 @@ BUSINESS_ALIASES = {
 
 def _now_iso():
     return datetime.now(timezone.utc).isoformat()
+
+
+def _emit(event_type, payload, source="run_office"):
+    """Emit one event on the shared bus. Never raises — a bus
+    failure (log unwritable, handler crash) must not break a run
+    or a drain. The bus itself is a record, not an executor: these
+    events observe the lifecycle, they do not drive it."""
+    try:
+        event_bus.get_bus().emit(event_type, payload, source=source)
+    except Exception:  # noqa: BLE001 — the bus never breaks a run
+        pass
 
 
 def _load_queue_module():
@@ -321,15 +333,33 @@ def run_one(business, task_type, input_data, store_dir):
     tasks_path = os.path.join(store_dir, "tasks.json")
     approvals_path = os.path.join(store_dir, "approvals.json")
     task = build_task(business, task_type, input_data)
-    if task_type == "lead_chain":
-        # Phase 6 (local-first): the sandbox lead chain runs through
-        # ChainRunner directly — not through the CEO -> Chief route
-        # (the chain is its own router; it is draft-only and holds
-        # every gated step itself). The execution is still logged
-        # to store_dir/tasks.json by run_lead_chain().
-        return run_lead_chain(task, store_dir)
-    return main_ceo_bot.route_task(
-        task, tasks_path=tasks_path, approvals_path=approvals_path)
+    # FOUNDER OS F4: task lifecycle events (observe only — the bus
+    # never drives execution).
+    _emit("task.received",
+          {"business": business, "type": task_type,
+           "title": task.get("title")})
+    try:
+        if task_type == "lead_chain":
+            # Phase 6 (local-first): the sandbox lead chain runs through
+            # ChainRunner directly — not through the CEO -> Chief route
+            # (the chain is its own router; it is draft-only and holds
+            # every gated step itself). The execution is still logged
+            # to store_dir/tasks.json by run_lead_chain().
+            result = run_lead_chain(task, store_dir)
+        else:
+            result = main_ceo_bot.route_task(
+                task, tasks_path=tasks_path, approvals_path=approvals_path)
+    except Exception as exc:  # noqa: BLE001 — the failure is recorded, then re-raised
+        _emit("task.failed",
+              {"business": business, "type": task_type,
+               "title": task.get("title"),
+               "error": f"{type(exc).__name__}: {exc}"})
+        raise
+    status = result.get("status") if isinstance(result, dict) else None
+    _emit("task.completed" if status != "error" else "task.failed",
+          {"business": business, "type": task_type,
+           "title": task.get("title"), "status": status})
+    return result
 
 
 def _run_one_subprocess(record, store_dir):
@@ -371,12 +401,17 @@ def _run_one_subprocess(record, store_dir):
 def _audit_task_transition(store_dir, record_id, from_status, to_status,
                            note=None):
     """Appends one task transition to store/audit.log (Phase 1).
-    Never raises — a failed audit write must not break the drain."""
+    Never raises — a failed audit write must not break the drain.
+    FOUNDER OS F4: the same transition is emitted on the event bus
+    (task.transition) so the drain's lifecycle is observable."""
     entry = {"task_id": record_id, "from": from_status, "to": to_status}
     if note:
         entry["note"] = note
     audit_log("task_transition", entry,
               audit_path=os.path.join(store_dir, "audit.log"))
+    _emit("task.transition",
+          {"task_id": record_id, "from": from_status, "to": to_status,
+           "note": note})
 
 
 def _mark_queued_record(tasks_path, record_id, status, result,
@@ -543,6 +578,8 @@ def drain_queue(store_dir, max_tasks):
         audit_log("control_halt",
                   {"reason": halt_reason, "control_path": control_path},
                   audit_path=os.path.join(store_dir, "audit.log"))
+        _emit("task.control_halt",
+              {"reason": halt_reason, "control_path": control_path})
         return {"mode": "drain-queue", "store_dir": store_dir,
                 "max": max_tasks, "processed": [], "recovered": [],
                 "halted": True, "halt_reason": halt_reason}
@@ -724,6 +761,19 @@ def main(argv=None):
     parser.add_argument("--store-dir", default=DEFAULT_STORE_DIR,
                         help="store dir (default: repo store/)")
     args = parser.parse_args(argv)
+
+    # F6 (sandbox): a non-default --store-dir is a sandbox run — keep
+    # its events inside the sandbox. The bus reads TALVENOR_EVENT_LOG
+    # at construction; setting it here (before any bus exists, and
+    # before subprocesses spawn — children inherit the env) routes
+    # this run's events to <store-dir>/events.jsonl. The real store
+    # keeps the real log. An explicitly set TALVENOR_EVENT_LOG is
+    # never overridden.
+    if (os.path.abspath(args.store_dir)
+            != os.path.abspath(DEFAULT_STORE_DIR)
+            and "TALVENOR_EVENT_LOG" not in os.environ):
+        os.environ["TALVENOR_EVENT_LOG"] = os.path.join(
+            args.store_dir, "events.jsonl")
 
     if args.drain_queue:
         summary = drain_queue(args.store_dir, args.max)

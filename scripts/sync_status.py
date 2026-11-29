@@ -45,6 +45,23 @@ Sources:
     ~/workspace/unified-business-os/*.md when present), integrations
     (n8n MCP verified record 2026-11-25 + config provider states;
     a service is "connected" only with a dated probe record)
+  - Phase 3 batch 1 — chief of staff (the Agency Chief's routing
+    tables + 8 department managers, parsed from
+    01-Agency-Department/chief_of_staff_agency.py; task totals
+    come from the task_queue key, the CEO summary from
+    ceo_report), schedules (store/schedules.json read-only +
+    the quiet-schedules check record + the bridge cron state;
+    no next-run time is computed — a paused schedule with no
+    runner has no next run to show)
+  - Phase 3 batch 2 — digital business (the Vet Kit: price +
+    parts from kit-outline.md, Gate 0 from gate0-status.md,
+    the PA list recount from its CSV + README, wedge/verdict/
+    pain from the Digital Product README, score from the kit
+    final report, Polar fees from the verification note, Lemon
+    Squeezy closure from the Phase 9 migration plan),
+    content creation (the Nov 23–29 week from the posts log +
+    the social goal's draft files, caption rules + reel-factory
+    capability from their skills)
 
 Run:  python3 scripts/sync_status.py
 """
@@ -62,6 +79,7 @@ CEO_CORE_DIR = os.path.join(BASE, "00-CEO-Core")
 sys.path.insert(0, CEO_CORE_DIR)
 
 from usage_ledger import UsageLedger  # noqa: E402 — A6: ledger numbers on the dashboard
+from store_io import write_text_atomic  # noqa: E402 — F10 (H6): atomic status.json write
 
 # F2 batch 2 — approval TTL from the gateway itself (never a second
 # hardcoded copy that can drift). The gateway is stdlib-only, so this
@@ -545,16 +563,22 @@ def read_ceo_report():
 # F0–F10 is the only numbering from the audit's approval onward.
 # Update this constant when a phase's exit gate passes. Never derive
 # the phase from config.json — its "phase": 11 is old numbering.
+# Numbering note (Phase 3 batch 1): the Boss's "Phase 3" brief
+# series (audit brief, env verification, launch, Command Center)
+# is NOT audit phase F3 — F3 is the agent runtime, which this
+# batch does not build. This is still F2 Command Center work, so
+# the batch number continues the F2 sequence (batch 5) while the
+# label carries the brief's own name.
 FOUNDER_OS_PHASE = {
     "phase": "F2",
-    "batch": 3,
-    "label": "Founder Command Center — batch 3",
+    "batch": 5,
+    "label": "Founder Command Center — Phase 3 batch 2",
     "source": "founder-os-audit-2026-11-26.md §14 (F2)",
 }
 
 
 def read_founder_os():
-    """Current FOUNDER OS phase (F2 batch 3)."""
+    """Current FOUNDER OS phase (F2 batch 5 — Phase 3 batch 2)."""
     return dict(FOUNDER_OS_PHASE)
 
 
@@ -1474,6 +1498,711 @@ def read_integrations(cfg, status_workflows):
     }
 
 
+# Phase 3 batch 1 — Chief of Staff Dashboard (module 20) and
+# Routines & Scheduler (module 21). Both display-only; no card
+# reads a store file directly — these readers publish into
+# status.json, and the page reads status.json only.
+
+
+def _iso_seconds(value):
+    """An ISO timestamp at second precision, or "unknown".
+
+    Second precision is the safe default for published dates:
+    microsecond mtimes once tripped the Phase 6 guard (F2 batch 3
+    defect 1). A null stays null (faithful to the source); a
+    value that cannot be parsed is returned as-is."""
+    if value is None:
+        return None
+    if not isinstance(value, str) or not value:
+        return UNKNOWN
+    try:
+        dt = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        return dt.isoformat(timespec="seconds")
+    except ValueError:
+        return value
+
+
+def _unquote(token):
+    """One tuple field from a routing dict: a quoted string loses
+    its quotes, None stays None, a bare name stays as-is."""
+    token = token.strip()
+    if len(token) >= 2 and token[0] == '"' and token[-1] == '"':
+        return token[1:-1]
+    if token == "None":
+        return None
+    return token
+
+
+def _parse_chief_table(text, name):
+    """One routing dict from chief_of_staff_agency.py, as a list of
+    (task_type, first, second, gate) tuples. ROUTING entries are
+    (worker class, division, gate); SECTION_ROUTING and
+    DEPARTMENT_ROUTING entries are (module file, class, gate).
+    "unknown" when the block cannot be found or parsed."""
+    m = re.search(r"^" + name + r" = \{(.*?)^\}",
+                  text, flags=re.S | re.M)
+    if not m:
+        return UNKNOWN
+    rows = []
+    for mm in re.finditer(
+            r'"([\w]+)":\s*\(([^,]+),\s*([^,]+),\s*([^)]+)\)',
+            m.group(1)):
+        rows.append((_unquote(mm.group(1)), _unquote(mm.group(2)),
+                     _unquote(mm.group(3)), _unquote(mm.group(4))))
+    return rows if rows else UNKNOWN
+
+
+def read_chief_of_staff(departments, ceo_report):
+    """Chief of Staff Dashboard: the Agency Chief's routing
+    tables, the 8 department managers, the pipeline stages.
+    Task totals come from the task_queue key (module 10) and the
+    CEO summary from the ceo_report key — this reader carries
+    only the Chief's own data. Managers are NOT in the agent
+    registry: in_registry is verified against registry.json for
+    each manager class, never assumed."""
+    chief_rel = os.path.join("01-Agency-Department",
+                             "chief_of_staff_agency.py")
+    chief_path = os.path.join(BASE, chief_rel)
+    text = _read_text(chief_path)
+    empty = {
+        "chief_file": chief_rel,
+        "chief_exists": os.path.exists(chief_path),
+        "routing": UNKNOWN,
+        "section_routing": UNKNOWN,
+        "department_routing": UNKNOWN,
+        "pipeline_stages": UNKNOWN,
+        "managers": [],
+        "ceo_report_summary": {
+            "available": (ceo_report or {}).get("available", UNKNOWN),
+            "period": (ceo_report or {}).get("period", UNKNOWN),
+            "generated_at": (ceo_report or {}).get("generated_at",
+                                                   UNKNOWN),
+            "path": (ceo_report or {}).get("path", UNKNOWN),
+        },
+        "note": ("The Chief routes every Agency task and never "
+                 "executes a gated action — a gated task becomes a "
+                 "PENDING approval, never a run."),
+    }
+    if text is None:
+        return empty
+    routing = _parse_chief_table(text, "ROUTING")
+    section = _parse_chief_table(text, "SECTION_ROUTING")
+    dept_routing = _parse_chief_table(text, "DEPARTMENT_ROUTING")
+    stages = UNKNOWN
+    m = re.search(r"PIPELINE_STAGES = \[(.*?)\]", text, flags=re.S)
+    if m:
+        found = re.findall(r'"([^"]+)"', m.group(1))
+        stages = found if found else UNKNOWN
+    reg = _read_json(os.path.join(
+        BASE, "01-Agency-Department", "agents", "agent-registry",
+        "registry.json"))
+    reg_entries = reg if isinstance(reg, list) else []
+
+    def _in_registry(worker):
+        for e in reg_entries:
+            if not isinstance(e, dict):
+                continue
+            if e.get("role") == worker:
+                return True
+            if worker in (e.get("notes") or ""):
+                return True
+        return False
+
+    dept_labels = dict(DEPARTMENTS)
+    managers = []
+    if isinstance(dept_routing, list):
+        for dept_id, module_file, worker, gate in dept_routing:
+            slug = module_file.split("/")[0] if module_file else UNKNOWN
+            manager_file = os.path.join(
+                "01-Agency-Department", "departments", module_file) \
+                if module_file else UNKNOWN
+            dept = (departments or {}).get(slug) or {}
+            managers.append({
+                "dept_id": dept_id,
+                "department": dept_labels.get(slug, UNKNOWN),
+                "manager_file": manager_file,
+                "file_exists": os.path.exists(
+                    os.path.join(BASE, manager_file))
+                if manager_file != UNKNOWN else False,
+                "worker": worker,
+                "in_registry": _in_registry(worker),
+                "gate": gate,
+                "workflow_present": dept.get("workflow_present", UNKNOWN),
+                "report_compiles": dept.get("report_compiles", UNKNOWN),
+                "last_execution": dept.get("last_execution", UNKNOWN),
+            })
+    return {
+        "chief_file": chief_rel,
+        "chief_exists": True,
+        "routing": [
+            {"task_type": t, "worker": w, "division": d, "gate": g}
+            for (t, w, d, g) in routing
+        ] if isinstance(routing, list) else UNKNOWN,
+        "section_routing": [
+            {"task_type": t, "module_file": f, "worker": w, "gate": g}
+            for (t, f, w, g) in section
+        ] if isinstance(section, list) else UNKNOWN,
+        "department_routing": [
+            {"dept_id": t, "module_file": f, "worker": w, "gate": g}
+            for (t, f, w, g) in dept_routing
+        ] if isinstance(dept_routing, list) else UNKNOWN,
+        "pipeline_stages": stages,
+        "managers": managers,
+        "ceo_report_summary": empty["ceo_report_summary"],
+        "note": empty["note"],
+    }
+
+
+QUIET_SCHEDULES_CHECK = {
+    "check_script": "scripts/check_quiet_schedules.py",
+    "checks": 16,
+    "passed": 16,
+    "verified": "2026-11-27",
+    "source": ("audit-phase0-2026-11-24.md per-file tally "
+               "(quiet_schedules 16/16); re-run by the Phase 3 "
+               "batch 1 builder 2026-11-27: 16/16 PASS"),
+}
+
+
+def read_schedules():
+    """Routines & Scheduler: the schedules in store/schedules.json
+    (read-only — this reader never writes), the quiet-schedules
+    check record, and the bridge cron state. No next-run time is
+    computed: a paused schedule with no runner attached has no
+    next run to show, so next_run is "unknown". Display only —
+    nothing here creates, edits, or runs a schedule."""
+    doc = _read_json(os.path.join(BASE, "store", "schedules.json")) or {}
+    records = []
+    sched_records = doc.get("records") if isinstance(doc, dict) else None
+    if isinstance(sched_records, list):
+        for rec in sched_records:
+            if not isinstance(rec, dict):
+                continue
+            records.append({
+                "id": rec.get("id", UNKNOWN),
+                "name": rec.get("name", UNKNOWN),
+                "kind": rec.get("kind", UNKNOWN),
+                "source": rec.get("source", UNKNOWN),
+                "interval_minutes": rec.get("interval_minutes", UNKNOWN),
+                "status": rec.get("status", UNKNOWN),
+                "runs": rec.get("runs", UNKNOWN),
+                "skips": rec.get("skips", UNKNOWN),
+                "last_run_at": _iso_seconds(rec.get("last_run_at")),
+                "last_result": rec.get("last_result"),
+                "last_skip_reason": rec.get("last_skip_reason"),
+                "running": rec.get("running", UNKNOWN),
+                "created_at": _iso_seconds(rec.get("created_at")),
+                "note": rec.get("note", UNKNOWN),
+            })
+    return {
+        "schedules": records,
+        "next_run": UNKNOWN,
+        "next_run_note": ("No next run can be computed: the only "
+                          "schedule is paused, no runner is "
+                          "attached, and last_run_at is null."),
+        "bridge": {
+            "name": "master-os-3d-bridge",
+            "state": UNKNOWN,
+            "note": ("No run record in this repo — the bridge "
+                     "regenerates dashboards/status.* every 10 "
+                     "minutes; its last run is not recorded as a "
+                     "file."),
+        },
+        "quiet_schedules": dict(QUIET_SCHEDULES_CHECK),
+        "runner": {
+            "attached": False,
+            "note": ("No runner is attached yet — bridge adoption "
+                     "needs Boss/parent word, not automatic "
+                     "(store/schedules.json note)."),
+        },
+        "note": ("Display only — this panel never creates, edits, "
+                 "or runs a schedule. Schedules live in "
+                 "store/schedules.json; changes stay "
+                 "Founder-approved in the repo, not here."),
+    }
+
+
+# Phase 3 batch 2 — external workspace sources (outside the
+# repo). All are read via expanduser("~/workspace/...") so the
+# reader works the same on this VM; on Boss's PC the paths do
+# not exist and each value degrades to "unknown" (fail-closed),
+# never a guessed number. The same pattern as AUTO_SEND_PATH /
+# CALLBACK_PATH above.
+KIT_REPORT_PATH = os.path.expanduser(
+    "~/workspace/research_notes/digital-product-final-20261112/report.md")
+POLAR_NOTE_PATH = os.path.expanduser(
+    "~/workspace/research_notes/digital-product-final-20261112/notes/"
+    "own-verifications-20261112.md")
+LS_CLOSURE_PATH = os.path.expanduser(
+    "~/workspace/unified-business-os/phase9-migration-plan-2026-11-25.md")
+POSTS_LOG_PATH = os.path.expanduser(
+    "~/workspace/goals/talvenor-weekly-social-media-marketing/"
+    "hidden_files/posts_log.md")
+SOCIAL_FILES_DIR = os.path.expanduser(
+    "~/workspace/goals/talvenor-weekly-social-media-marketing/files")
+CAPTION_SKILL_PATH = os.path.expanduser(
+    "~/workspace/custom-skills/local-caption-pack/SKILL.md")
+REEL_SKILL_PATH = os.path.expanduser(
+    "~/workspace/custom-skills/local-reel-factory/SKILL.md")
+MEMORY_PATH = os.path.expanduser("~/MEMORY.md")
+
+# Phase 3 batch 2 — caption-pack rules, verbatim from the skill.
+# The check script verifies every value against the skill file;
+# the reader keeps them as constants so the module still renders
+# on Boss's PC (where the skill file does not exist).
+CAPTION_RULES = {
+    "instagram": {"hashtags_min": 5, "hashtags_max": 8,
+                  "cta": "Book a call with Talvenor. Link in bio."},
+    "facebook": {"hashtags_min": 0, "hashtags_max": 2,
+                 "cta": "Message us or book a call. Link in comments."},
+    "linkedin": {"hashtags_min": 3, "hashtags_max": 3,
+                 "cta": "DM me if you want to see how this works "
+                        "for your shop."},
+    "booking_link": "https://calendar.app.google/WLoxBfnLGTdjK3LB8",
+    "rule6": ("Re-read the finished caption verbatim; a booking "
+              "line ending with a colon must carry the live URL "
+              "immediately after it — never deliver a caption that "
+              "ends 'book a 15-minute demo call:' with no URL."),
+    "source": "custom-skills/local-caption-pack/SKILL.md",
+}
+
+# Phase 3 batch 2 — reel-factory capability summary, from the
+# skill (same constants pattern as CAPTION_RULES above).
+REEL_FACTORY = {
+    "format": "9:16 vertical",
+    "footage": "real footage only (Boss standard 2026-10-24)",
+    "voiceover": "TTS voiceover, one call per scene line",
+    "captions": "word-level karaoke captions (faster-whisper), "
+                "TikTok-bold, burned in with FFmpeg libass",
+    "end_card": "exact-logo end card (never redrawn)",
+    "output": "1080x1920, 30fps, H.264 + AAC, faststart",
+    "verify": "frame-verify every build (spelling, exact logo, "
+              "hook in first 2 seconds)",
+    "source": "custom-skills/local-reel-factory/SKILL.md",
+}
+
+
+def read_digital_business():
+    """Digital Business (module 8, F7) — the Vet Kit business.
+    Repo sources: kit-outline.md (price, 6 parts), gate0-status.md
+    (Gate 0), pa-vet-list CSV + README (39/100, 8 emails),
+    02-Digital-Product-Department/README.md (wedge, verdict,
+    pain numbers). External sources: the kit final report
+    (score 84/100), the Polar verification note (fees), the
+    Phase 9 migration plan (Lemon Squeezy closure dates),
+    MEMORY.md (Polar VERIFIED 2026-11-26). DISPLAY ONLY."""
+    dept = os.path.join(BASE, "02-Digital-Product-Department")
+    kit_text = _read_text(os.path.join(dept, "kit-outline.md"))
+    price, launch = _read_kit_prices()
+    parts = []
+    parts_built = UNKNOWN
+    if kit_text is not None:
+        parts = re.findall(r"^### \d+\. ([^(]+) \(", kit_text,
+                           flags=re.M)
+        parts = [p.strip() for p in parts]
+        if "none built yet" in kit_text:
+            parts_built = 0
+    kit = {
+        "name": "Vet No-Show Recovery Kit",
+        "price_usd": price,
+        "launch_price_usd": launch,
+        "launch_buyers": 30,
+        "score": UNKNOWN,
+        "score_out_of": 100,
+        "score_source": "research_notes/digital-product-final-"
+                        "20261112/report.md (2026-11-12)",
+        "parts": parts,
+        "parts_total": len(parts) if parts else UNKNOWN,
+        "parts_built": parts_built,
+        "sales": 0 if read_gate0_status() == "NOT PASSED" else UNKNOWN,
+        "format": "Google Sheets + Google Docs + scripts",
+        "source": "02-Digital-Product-Department/kit-outline.md",
+    }
+    report = _read_text(KIT_REPORT_PATH)
+    if report is not None:
+        m = re.search(r"Score (\d+)/100", report)
+        if m:
+            kit["score"] = int(m.group(1))
+    gate0 = read_gate0_status()
+    # Rails: Lemon Squeezy is DEAD (closure dates from the Phase 9
+    # migration plan, verified 2026-11-25 from Lemon Squeezy's own
+    # docs); Polar is the standing backup rail.
+    rails = []
+    closure = _read_text(LS_CLOSURE_PATH)
+    if closure is not None:
+        m = re.search(
+            r"Lemon Squeezy closed new store sign-ups on "
+            r"\*\*(\d{4}-\d{2}-\d{2})\*\* and will stop processing "
+            r"payments on \*\*(\d{4}-\d{2}-\d{2})\*\*", closure)
+        if m:
+            rails.append({
+                "rail": "Lemon Squeezy",
+                "state": "DEAD",
+                "detail": ("New sign-ups closed " + m.group(1) +
+                           "; payments stop " + m.group(2) + "."),
+                "source": "unified-business-os/phase9-migration-plan"
+                          "-2026-11-25.md §0 (verified 2026-11-25 "
+                          "from docs.lemonsqueezy.com/migration)",
+            })
+    polar_note = _read_text(POLAR_NOTE_PATH)
+    memory = _read_text(MEMORY_PATH)
+    polar = {
+        "state": UNKNOWN,
+        "plan": UNKNOWN,
+        "monthly_usd": UNKNOWN,
+        "fee_percent": UNKNOWN,
+        "fee_fixed_usd": UNKNOWN,
+        "non_us_card_surcharge_percent": UNKNOWN,
+        "net_per_sale_usd": UNKNOWN,
+        "payout": UNKNOWN,
+        "review_days_max": UNKNOWN,
+        "decision": UNKNOWN,
+        "source": "research_notes/digital-product-final-20261112/"
+                  "notes/own-verifications-20261112.md §5 + "
+                  "MEMORY.md (Polar VERIFIED 2026-11-26)",
+    }
+    if polar_note is not None:
+        m = re.search(r"Fees: Starter \*\*(\d+)% \+ 50¢, "
+                      r"\+([\d.]+)% non-US cards\*\*", polar_note)
+        if m:
+            polar["fee_percent"] = int(m.group(1))
+            polar["fee_fixed_usd"] = 0.50
+            polar["non_us_card_surcharge_percent"] = float(m.group(2))
+        m = re.search(r"account review up to (\d+) days", polar_note)
+        if m:
+            polar["review_days_max"] = int(m.group(1))
+        if ("Bangladesh explicitly on the seller/payout-country "
+                "list" in polar_note
+                and "Stripe Connect Express" in polar_note):
+            polar["payout"] = ("Boss's own Bangladesh bank account "
+                               "via Stripe Connect Express")
+            polar["state"] = "VERIFIED — not approved"
+    if memory is not None:
+        m = re.search(r"Polar VERIFIED 2026-11-26 as the Gate 0 rail "
+                      r"— Starter \$(\d+)/mo, 5% \+ \$([\d.]+)/sale",
+                      memory)
+        if m:
+            polar["plan"] = "Starter"
+            polar["monthly_usd"] = int(m.group(1))
+        if "Boss has not approved Polar yet" in memory:
+            polar["decision"] = ("pending — Boss has not approved "
+                                 "Polar yet")
+    if report is not None:
+        m = re.search(r"Polar ~\$([\d.]+)", report)
+        if m:
+            polar["net_per_sale_usd"] = float(m.group(1))
+    if polar["state"] == UNKNOWN and polar["fee_percent"] != UNKNOWN:
+        polar["state"] = "VERIFIED — not approved"
+    rails.append({
+        "rail": "Polar",
+        "state": polar["state"],
+        "detail": ("Standing backup rail. Decision pending — Boss "
+                   "has not picked it yet."),
+        "source": polar["source"],
+    })
+    rails.append({
+        "rail": "Gumroad",
+        "state": "fallback",
+        "detail": ("Pays a BD creator as an INDIVIDUAL, not the "
+                   "LLC."),
+        "source": "MEMORY.md (2026-11-12 digital-product winner)",
+    })
+    rails.append({
+        "rail": "Etsy",
+        "state": "CLOSED",
+        "detail": "Closed to Bangladesh sellers.",
+        "source": "MEMORY.md (2026-11-12 digital-product winner)",
+    })
+    # PA vet list: recount the CSV (total + emails) + the README
+    # city table + goal, all re-parsed, never copied from memory.
+    pa_csv = os.path.join(dept, "pa-vet-list", "pa-vet-clinics.csv")
+    pa_total = read_pa_list_count()
+    pa_emails = UNKNOWN
+    try:
+        with open(pa_csv, encoding="utf-8", newline="") as f:
+            rows = list(csv.DictReader(f))
+        pa_emails = sum(
+            1 for r in rows
+            if (r.get("public_email") or "").strip()
+            and "not publicly" not in
+            (r.get("public_email") or "").lower())
+    except OSError:
+        rows = []
+    pa_readme = _read_text(os.path.join(dept, "pa-vet-list",
+                                        "README.md"))
+    pa_goal = UNKNOWN
+    pa_verified = UNKNOWN
+    pa_cities = []
+    if pa_readme is not None:
+        m = re.search(r"\*\*Goal:\*\* (\d+) independent", pa_readme)
+        if m:
+            pa_goal = int(m.group(1))
+        m = re.search(r"(\d+) clinics \((\d{4}-\d{2}-\d{2}), "
+                      r"verified\)", pa_readme)
+        if m:
+            pa_verified = m.group(2)
+        city_sec = pa_readme.split("## City breakdown (39)", 1)
+        if len(city_sec) == 2:
+            pa_cities = [{"city": c.strip(), "count": int(n)}
+                         for (c, n) in re.findall(
+                             r"^\| ([^|]+) \| (\d+) \|$",
+                             city_sec[1], flags=re.M)]
+    # Wedge + verdict + pain numbers, parsed from the department
+    # README (the durable policy facts, labelled UNTESTED there).
+    dept_readme = _read_text(os.path.join(dept, "README.md"))
+    wedge = {
+        "buyers_per": UNKNOWN,
+        "receptionist_monthly_usd": UNKNOWN,
+        "projected_monthly_display": UNKNOWN,
+        "label": "UNTESTED",
+        "source": "02-Digital-Product-Department/README.md",
+    }
+    verdict = {
+        "ten_k_from_kit": UNKNOWN,
+        "credible_monthly_usd": [UNKNOWN, UNKNOWN],
+        "horizon": UNKNOWN,
+        "source": "02-Digital-Product-Department/README.md",
+    }
+    pain = {
+        "no_show_rate_percent": UNKNOWN,
+        "avg_visit_usd": UNKNOWN,
+        "at_risk_usd": [UNKNOWN, UNKNOWN],
+        "source": "02-Digital-Product-Department/README.md",
+    }
+    if dept_readme is not None:
+        m = re.search(r"if 1 of (\d+) kit buyers takes the "
+                      r"\$([\d,]+)/mo receptionist, ~\$([\d,]+)K/mo —\s*"
+                      r"UNTESTED", dept_readme)
+        if m:
+            wedge["buyers_per"] = int(m.group(1))
+            wedge["receptionist_monthly_usd"] = int(
+                m.group(2).replace(",", ""))
+            wedge["projected_monthly_display"] = "~$" + m.group(3) + \
+                "K/mo"
+        m = re.search(r"Credible: \$(\d+)–\$([\d,]+)/mo in "
+                      r"([\d–]+ months)", dept_readme)
+        if m:
+            verdict["credible_monthly_usd"] = [
+                int(m.group(1)), int(m.group(2).replace(",", ""))]
+            verdict["horizon"] = m.group(3)
+        if "the kit alone will not deliver $10K/mo" in dept_readme:
+            verdict["ten_k_from_kit"] = "NO"
+        m = re.search(r"no-show ~(\d+)% \(AAHA\), average visit "
+                      r"~\$(\d+) \(AVMA\) — one\s+clinic\s+has "
+                      r"\$(\d+)k–\$(\d+)k per year at risk",
+                      dept_readme)
+        if m:
+            pain["no_show_rate_percent"] = int(m.group(1))
+            pain["avg_visit_usd"] = int(m.group(2))
+            pain["at_risk_usd"] = [int(m.group(3)) * 1000,
+                                   int(m.group(4)) * 1000]
+            pain["at_risk_display"] = ("$" + m.group(3) + "k–$" +
+                                       m.group(4) + "k")
+    return {
+        "kit": kit,
+        "gate0": {
+            "status": gate0,
+            "source": "02-Digital-Product-Department/gate0-status.md",
+        },
+        "rails": rails,
+        "polar": polar,
+        "pa_list": {
+            "total": pa_total,
+            "goal": pa_goal,
+            "with_email": pa_emails,
+            "without_email": (pa_total - pa_emails
+                              if isinstance(pa_total, int)
+                              and isinstance(pa_emails, int)
+                              else UNKNOWN),
+            "verified": pa_verified,
+            "cities": pa_cities,
+            "file": "02-Digital-Product-Department/pa-vet-list/"
+                    "pa-vet-clinics.csv",
+            "note": ("No clinic has been emailed or called — this "
+                     "is only a list of public information."),
+        },
+        "wedge": wedge,
+        "verdict": verdict,
+        "pain": pain,
+        "note": ("Display only — this panel never buys, signs up, "
+                 "or pays out anything. Gate 0 is Boss's own step; "
+                 "the Polar pick is still his decision, not asked "
+                 "again here."),
+    }
+
+
+def _content_week_slots(log):
+    """The Nov 23–29, 2026 week, one slot per day, each status
+    decided by a marker in the posts log and/or a draft file in
+    the social goal's files/ — never by memory."""
+    files = SOCIAL_FILES_DIR
+
+    def _file_status(name):
+        path = os.path.join(files, name)
+        try:
+            with open(path, encoding="utf-8") as f:
+                head = f.read(1500)
+        except OSError:
+            return None, None, False
+        m = re.search(r"^Status: (.+)$", head, flags=re.M)
+        slides = re.search(r"\((\d+) slides\)", head)
+        return (m.group(1).strip() if m else None,
+                int(slides.group(1)) if slides else None,
+                "not built, not posted" in head)
+
+    slots = []
+    # Monday — the log says the slot lapsed unbuilt.
+    mon_status, _, _ = _file_status("monday-2026-11-23-reel-missed-call.md")
+    slots.append({
+        "date": "2026-11-23", "day": "Mon",
+        "label": "Missed-call-pain Reel (FB + IG)",
+        "status": ("missed" if log is not None and
+                   "Monday Nov 23 Reel slot lapsed unbuilt" in log
+                   else "unknown"),
+        "file": "monday-2026-11-23-reel-missed-call.md",
+        "file_status": mon_status,
+        "fb_id": None, "ig_id": None,
+        "fb_link": None, "ig_link": None,
+        "note": "Script + captions ready; video NOT built.",
+    })
+    # Tuesday — published FB+IG, IDs + links from the log line.
+    tue = {"date": "2026-11-24", "day": "Tue",
+           "label": "Emergency-handling image (FB + IG)",
+           "status": "unknown", "file": None, "file_status": None,
+           "fb_id": None, "ig_id": None,
+           "fb_link": None, "ig_link": None,
+           "note": "Best posting time 12:30 US Eastern."}
+    if log is not None:
+        line = next((ln for ln in log.splitlines()
+                     if "122123558319500287" in ln), None)
+        if line is not None and "PUBLISHED FB+IG" in line:
+            tue["status"] = "posted"
+            tue["fb_id"] = "122123558319500287"
+            m = re.search(r"(https://facebook\.com/61595008624350"
+                          r"/posts/\S+)", line)
+            tue["fb_link"] = m.group(1) if m else None
+            m = re.search(r"IG media (\d+)", line)
+            tue["ig_id"] = m.group(1) if m else None
+            m = re.search(r"(https://www\.instagram\.com/p/\S+)",
+                          line)
+            tue["ig_link"] = m.group(1).rstrip(")") if m else None
+            m = re.search(r"booking-link first comment (\d+)", line)
+            tue["comment_id"] = m.group(1) if m else None
+    slots.append(tue)
+    # Wednesday — draft file present, 7 slides, not built/posted.
+    wed_status, wed_slides, wed_draft = _file_status(
+        "wednesday-2026-11-25-carousel-missed-call-followup.md")
+    slots.append({
+        "date": "2026-11-25", "day": "Wed",
+        "label": "Industry-tips carousel (FB + IG)",
+        "status": ("ready" if wed_draft else "unknown"),
+        "file": "wednesday-2026-11-25-carousel-missed-call-followup.md",
+        "file_status": wed_status,
+        "slides": wed_slides,
+        "fb_id": None, "ig_id": None,
+        "fb_link": None, "ig_link": None,
+        "note": "Slides + captions ready; visuals NOT built yet.",
+    })
+    # Thursday — scheduled FB+IG for 23:30; live status after that
+    # is NOT in the log, so it stays "scheduled", not "posted".
+    thu = {"date": "2026-11-26", "day": "Thu",
+           "label": "Thanksgiving greeting (FB + IG) — swap",
+           "status": "unknown", "file": None, "file_status": None,
+           "fb_id": None, "ig_id": None,
+           "fb_link": None, "ig_link": None,
+           "note": "Thursday slot swapped to the greeting (Boss "
+                   "approved the swap 2026-11-24)."}
+    if log is not None:
+        line = next((ln for ln in log.splitlines()
+                     if "122123600955500287" in ln), None)
+        if line is not None and "SCHEDULED FB + IG" in line:
+            thu["status"] = "scheduled"
+            thu["fb_id"] = "122123600955500287"
+            m = re.search(r"IG media (\d+)", line)
+            thu["ig_id"] = m.group(1) if m else None
+            m = re.search(r"(https://www\.instagram\.com/p/\S+)",
+                          line)
+            thu["ig_link"] = m.group(1).rstrip(")") if m else None
+            thu["note"] += (" Log records scheduled for 23:30 "
+                            "Dhaka; whether it went live is not "
+                            "in the log.")
+    slots.append(thu)
+    # Friday — LinkedIn, Boss posts himself; copy file present,
+    # booking link inside the file itself.
+    fri = {"date": "2026-11-27", "day": "Fri",
+           "label": "LinkedIn missed-call founder post (manual)",
+           "status": "unknown", "file": None, "file_status": None,
+           "fb_id": None, "ig_id": None,
+           "fb_link": None, "ig_link": None,
+           "note": "Boss posts himself from his personal profile, "
+                   "18:00 Dhaka; posting unconfirmed."}
+    fri_path = os.path.join(
+        files, "linkedin-fri-2026-11-27-missed-call-founder.md")
+    fri_text = _read_text(fri_path)
+    if fri_text is not None:
+        fri["status"] = "ready"
+        fri["file"] = "linkedin-fri-2026-11-27-missed-call-founder.md"
+        fri["booking_link_present"] = (
+            "calendar.app.google/WLoxBfnLGTdjK3LB8" in fri_text)
+    slots.append(fri)
+    return slots
+
+
+def read_content_creation():
+    """Content Creation (module 9, F8) — the Talvenor weekly
+    social pipeline. Sources: the posts log (publish status +
+    the Nov 23–29 plan), the social goal's files/ (draft files),
+    the caption-pack skill (hashtag + CTA rules), the reel-factory
+    skill (capability summary). DISPLAY ONLY — nothing here
+    publishes; publishing still needs Boss's exact "post it"
+    per post."""
+    log = _read_text(POSTS_LOG_PATH)
+    log_coverage = UNKNOWN
+    plan_note = UNKNOWN
+    if log is not None:
+        # Section headings carry the log's own entry dates
+        # ("## 2026-11-24 (Tue)"); inline mentions of a future
+        # scheduled date do not count as entries.
+        days = re.findall(r"^## (\d{4}-\d{2}-\d{2})", log, flags=re.M)
+        if days:
+            log_coverage = max(days)
+        m = re.search(r"report \+ 5-post plan for Nov 23–29 drafted "
+                      r"for Boss approval \((Mon [^)]+)\)", log,
+                      flags=re.S)
+        if m:
+            plan_note = m.group(1)
+    slots = _content_week_slots(log)
+    posted = sum(1 for s in slots if s["status"] == "posted")
+    scheduled = sum(1 for s in slots if s["status"] == "scheduled")
+    ready = sum(1 for s in slots if s["status"] == "ready")
+    missed = sum(1 for s in slots if s["status"] == "missed")
+    return {
+        "week": "Nov 23–29, 2026",
+        "cadence": {
+            "plan_day": "Sunday",
+            "plan_time_dhaka": "18:00",
+            "posts_per_week": 5,
+            "source": "posts_log.md Sunday-run pattern",
+        },
+        "plan_note": plan_note,
+        "plan_source": "posts_log.md (2026-11-22 Sunday run)",
+        "log_coverage": log_coverage,
+        "slots": slots,
+        "counts": {"posted": posted, "scheduled": scheduled,
+                   "ready": ready, "missed": missed,
+                   "total": len(slots)},
+        "caption_pack": CAPTION_RULES,
+        "reel_factory": REEL_FACTORY,
+        "publish_rule": ("Nothing in this module publishes on its "
+                         "own — publishing still needs Boss's exact "
+                         "\"post it\" per post."),
+        "note": ("Display only — this panel shows the plan, the "
+                 "caption rules, the reel-factory capability, and "
+                 "the publish status. It never posts, schedules, "
+                 "or sends anything."),
+    }
+
+
 def collect_status():
     """Gathers the true state from all sources in one place. Unknown if a value is missing."""
     cfg = _read_json(os.path.join(BASE, "00-CEO-Core", "config.json")) or {}
@@ -1502,6 +2231,11 @@ def collect_status():
     wf_cb = read_workflow_status(CALLBACK_PATH)
     wf_statuses = {"workflow_auto_send": wf_auto,
                    "workflow_callback": wf_cb}
+    # Phase 3 batch 1 — computed once, reused by the Chief reader
+    # (managers join on the department states; the CEO summary
+    # comes from the same report the dashboard already shows).
+    departments = read_departments()
+    ceo_rep = read_ceo_report()
 
     return {
         "phase": cfg.get("phase", UNKNOWN),
@@ -1530,11 +2264,11 @@ def collect_status():
         "workflow_callback": wf_cb,
         # Phase 7 (Worker A) — additive keys only; dashboard-3d.html reads
         # this JSON, so existing keys are never renamed or removed.
-        "departments": read_departments(),
+        "departments": departments,
         "task_counts": read_task_counts(task_records),
         "approvals": read_approvals_detail(appr_records),
         "control": read_control(),
-        "ceo_report": read_ceo_report(),
+        "ceo_report": ceo_rep,
         # F2 batch 1 — additive keys only; existing keys never renamed.
         "founder_os": read_founder_os(),
         "roster": read_roster(),
@@ -1552,6 +2286,12 @@ def collect_status():
         "memory": read_memory(),
         "library": read_library(reports),
         "integrations": read_integrations(cfg, wf_statuses),
+        # Phase 3 batch 1 — additive keys only; existing keys never renamed.
+        "chief_of_staff": read_chief_of_staff(departments, ceo_rep),
+        "schedules": read_schedules(),
+        # Phase 3 batch 2 — additive keys only; existing keys never renamed.
+        "digital_business": read_digital_business(),
+        "content_creation": read_content_creation(),
     }
 
 
@@ -1812,8 +2552,11 @@ def write_status_json(status):
     from the real files, not hand-written. Running sync_status.py refreshes the JSON
     immediately. Deterministic (sort_keys) — two runs are byte-identical."""
     out = os.path.join(BASE, "dashboards", "status.json")
-    with open(out, "w", encoding="utf-8") as f:
-        json.dump(status, f, indent=2, ensure_ascii=False, sort_keys=True)
+    # F10 (H6) — atomic write via store_io (temp + replace + fsync),
+    # byte-identical to the old write (same dumps call, sort_keys=True).
+    # write_json_atomic cannot be used here: it drops sort_keys.
+    write_text_atomic(out, json.dumps(status, indent=2,
+                                      ensure_ascii=False, sort_keys=True))
     return out
 
 
@@ -1910,6 +2653,28 @@ def main():
           f"library docs={len(lb['docs'])} top={len(lb['top_level'])} "
           f"ceo_core={len(lb['ceo_core'])} · "
           f"integrations n8n_mcp={ig['n8n_mcp']['state']}")
+    cos = status["chief_of_staff"]
+    sch = status["schedules"]
+    routing_n = len(cos["routing"]) if isinstance(
+        cos.get("routing"), list) else cos.get("routing")
+    print(f"phase3b1: chief routing={routing_n} task types · "
+          f"managers={len(cos.get('managers', []))} · "
+          f"schedules={len(sch.get('schedules', []))} "
+          f"bridge={sch['bridge']['state']} · "
+          f"quiet={sch['quiet_schedules']['passed']}/"
+          f"{sch['quiet_schedules']['checks']}")
+    db = status["digital_business"]
+    cc = status["content_creation"]
+    print(f"phase3b2: kit ${db['kit']['price_usd']} score="
+          f"{db['kit']['score']}/{db['kit']['score_out_of']} "
+          f"parts={db['kit']['parts_built']}/{db['kit']['parts_total']} "
+          f"gate0={db['gate0']['status']} pa_list="
+          f"{db['pa_list']['total']}/{db['pa_list']['goal']} "
+          f"emails={db['pa_list']['with_email']} · "
+          f"week={cc['week']} posted={cc['counts']['posted']} "
+          f"scheduled={cc['counts']['scheduled']} "
+          f"ready={cc['counts']['ready']} "
+          f"missed={cc['counts']['missed']}")
     return 0
 
 
