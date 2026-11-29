@@ -290,6 +290,13 @@ class TaskboardHandler(BaseHTTPRequestHandler):
             self._send_file(BOARDPAGE_PATH, "text/html; charset=utf-8")
         elif self.path == "/api/status":
             self._send_file(STATUS_PATH, "application/json; charset=utf-8")
+        elif self.path == "/api/health":
+            # One-click app — startup health probe (app_health.py):
+            # the taskboard answers even when nothing else is up.
+            self._send_json(200, {"status": "ok",
+                                  "service": "taskboard",
+                                  "port": self.server.server_address[1]},
+                            cors=True)
         elif self.path == "/api/tasks":
             # F2 batch 2 — CORS for the Command Center's Task Center
             # (same origin restriction as /api/approvals: localhost:8765

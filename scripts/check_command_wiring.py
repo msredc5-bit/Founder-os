@@ -29,7 +29,8 @@ temp stores only, never the real store/):
      an empty store feeds an empty feed, no crash.
   8. No live send/publish/spend/delete path: the new modules +
      the new server endpoints contain no live-execution call; the
-     only subprocess target is run_office.py.
+     only subprocess targets are run_office.py + brain_interpret.py
+     (brain classification, one-click app 2026-11-29).
   9. Sandbox isolation: the temp-store runs left the real store
      (tasks.json / approvals.json / logs/events.jsonl) byte-identical.
  10. HTML honesty: m2 chat input enabled + wired to /api/chat,
@@ -360,17 +361,20 @@ def main():
         if hits:
             live_ok = False
             print(f"    live-path FAIL: {path} contains {hits}")
-    # The only subprocess target in the gateway is run_office.py.
+    # One-click app (2026-11-29): the gateway has exactly TWO
+    # subprocess call sites — run_office.py (the task runner) and
+    # brain_interpret.py (live-brain classification, D2). Nothing else.
     gw_text = _read(os.path.join(cc_dir, "chat_gateway.py"))
     sub_calls = re.findall(r"subprocess\.\w+\(", gw_text)
-    run_office_calls = gw_text.count("RUN_OFFICE")
-    live_ok = live_ok and sub_calls == ["subprocess.run("] \
-        and run_office_calls >= 1
+    live_ok = live_ok and sub_calls == ["subprocess.run(",
+                                        "subprocess.run("] \
+        and "RUN_OFFICE" in gw_text and "BRAIN_INTERPRET" in gw_text
     # The new server endpoints call only the gateway + the stream.
     live_ok = live_ok and "run_chat" in server \
         and "_event_stream().feed" in server
     check("no live send/publish/spend/delete path in the new modules; "
-          "only subprocess target is run_office.py", live_ok,
+          "only subprocess targets are run_office.py + brain_interpret.py",
+          live_ok,
           f"subprocess calls={sub_calls}")
 
     # ---------- 9. Sandbox isolation (real store untouched) ----------
