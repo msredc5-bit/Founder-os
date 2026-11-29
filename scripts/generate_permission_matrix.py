@@ -49,6 +49,36 @@ def generate():
             "RevenueTrackingAgent",
         ]),
         ("Workers — booking_reply", ["ReplyHandler"]),
+        # FOUNDER OS F3 (H4b): every remaining registry agent, listed
+        # explicitly with an empty set — "decided: no tool", not
+        # "forgotten" (DRAFT rule 4: their work happens in worker code;
+        # no core tool covers it; gated tools are Chief-only by rule 3).
+        # 45 unique classes covering 46 registry entries (QAEngineer is
+        # registered twice and shares one key).
+        ("Workers — no tools (explicit, F3)", [
+            "AISolutionArchitect", "AccessControlAgent",
+            "AdCampaignAgent", "AutomationRDAgent",
+            "BackupRecoveryAgent", "BillingInvoiceAgent",
+            "CRMIntegrationAgent", "CRMManagerAgent",
+            "CalendarIntegrationAgent", "CallMonitoringAgent",
+            "CallScenarioTestingAgent", "ClientIntakeReceiverAgent",
+            "ClientSuccessAgent", "ComplianceCalendarAgent",
+            "ComplianceReviewAgent", "ContentPlanner",
+            "ConversationDesigner", "DataValidationAgent",
+            "DeploymentAgent", "DocumentManagementAgent",
+            "ExpenseTrackingAgent", "InboxTriager",
+            "MarketPositioningAgent", "N8nAutomationEngineer",
+            "NegotiationCoach", "NewAIProductResearchAgent",
+            "NewFeatureResearchAgent", "ObjectionSimulator",
+            "OnboardingAgent", "ProductImprovementAgent",
+            "PromptEngineeringAgent", "PrototypeBuilderAgent",
+            "PublishPrep", "QAEngineer", "RenewalUpsellAgent",
+            "RetellBuilder", "RetentionAgent", "SEOAgent",
+            "SalesCloserAgent", "SecurityMonitoringAgent",
+            "ServiceDeliveryManagerAgent", "SubscriptionTrackingAgent",
+            "TechnologyEvaluationAgent", "VapiIntegrationAgent",
+            "WorkflowTestingAgent",
+        ]),
     ]
     lines = [
         "# Talvenor Permission Matrix — agent to allowed tools",
@@ -60,9 +90,9 @@ def generate():
         "",
         "Enforced in `tool_calling.call_tool()`: a call that names an "
         "agent is denied with status `denied-permission` when the agent "
-        "may not use the tool. A call with NO identified agent follows "
-        "the legacy dispatcher path (the MCP server, engine wrappers, "
-        "and older check scripts call without an agent).",
+        "may not use the tool. A call with NO identified agent is also "
+        "denied (default-deny, FOUNDER OS F10) — every core-tool call "
+        "must identify its agent.",
         "",
         "Legend: `✓` = allowed. `✓*` = gate-request only — the agent may "
         "only REQUEST the gated tool via the ApprovalGateway (trust_check "
@@ -96,11 +126,15 @@ def generate():
         lines.append("")
     lines.append("## Unlisted agents")
     lines.append("")
-    lines.append("Any agent not in the table above — including any new "
-                 "worker, manager, or chief added later — has **NO tools**: "
-                 "every core-tool call from it is denied. To grant a tool, "
-                 "add the agent to `AGENT_TOOLS` in `permissions.py` and "
-                 "regenerate this matrix.")
+    lines.append("Every registry agent (69 entries) is listed above — "
+                 "since F3 the table is complete, including the 45 "
+                 "workers with an explicit empty set (\"no tools\" is a "
+                 "decision, not an omission). Any agent not in the table "
+                 "above — including any new worker, manager, or chief "
+                 "added later — has **NO tools**: every core-tool call "
+                 "from it is denied. To grant a tool, add the agent to "
+                 "`AGENT_TOOLS` in `permissions.py` and regenerate "
+                 "this matrix.")
     lines.append("")
     return "\n".join(lines)
 

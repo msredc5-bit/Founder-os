@@ -12,6 +12,16 @@
 //     shows recent records (not a live stream); memory shows entry
 //     metadata only (no quote text); library lists real files;
 //     integrations call only the probed n8n MCP "connected".
+//   - The Phase 3 batch 1 modules render honestly: the Chief shows
+//     its real routing tables + managers (none in the registry) +
+//     pipeline stages + CEO summary; the scheduler shows the one
+//     paused schedule, unknown next run, and the quiet 16/16 check.
+//   - The Phase 3 batch 2 modules render honestly: Digital Business
+//     shows the kit (price/score/parts/sales), the Gate 0 rails
+//     (Lemon Squeezy DEAD, Polar verified-not-approved), the PA
+//     list counts, and the UNTESTED wedge; Content Creation shows
+//     the week slots with real statuses + platform IDs, the caption
+//     rules, and the reel-factory capability — both display-only.
 //
 // Usage: node scripts/render_check_command_center.js [html-path]
 //   Default html-path is dashboards/command-center.html. A preview
@@ -108,7 +118,8 @@ function serialize(el) {
   // ---- F2 batch 3: the 7 new modules render honestly ----
   const section = (ids) => ids.map((id) => serialize(byId[id] || makeEl("div"))).join("\n");
   const chat = section(["chat-cards", "chat-persona-line", "chat-transcript"]);
-  check("Chat shows no transcript (not a live chat)", chat.includes("No transcript"));
+  check("Chat shows the server-down note (live chat, server not running in the stub)", chat.includes("Chat server not running"));
+  check("Chat input is disabled while the server is down", !!(byId["chat-input"] && byId["chat-input"].disabled));
   check("Chat shows the default persona (Mira)", chat.includes("Speaking as: Mira"));
   check("Chat send is disabled, with the reason", chat.includes("disabled") && chat.includes("live dev brain runs on Boss"));
   check("Chat has no fake conversation (no typing indicator)", !chat.includes("typing"));
@@ -154,6 +165,88 @@ function serialize(el) {
   check("Integrations call n8n Cloud MCP connected (probed)", integ.includes("n8n Cloud MCP") && integ.includes("connected") && integ.includes("75"));
   check("Integrations show workflows NOT LIVE", integ.includes("NOT LIVE"));
   check("Integrations show Meta unreachable, Vapi unknown", integ.includes("unreachable from this VM") && integ.includes("unknown"));
+
+  // ---- Phase 3 batch 1: the 2 new modules render honestly ----
+  const dataChief = (dataStatus.chief_of_staff) || {};
+  const chief = section(["chief-cards", "chief-routing-body", "chief-section-body", "chief-manager-body", "chief-pipeline", "chief-ceo-line"]);
+  check("Chief cards show routing/section/manager/stage counts",
+    chief.includes("Routing task types")
+    && chief.includes(String((dataChief.routing || []).length))
+    && chief.includes("Section routing")
+    && chief.includes(String((dataChief.section_routing || []).length))
+    && chief.includes("Department managers")
+    && chief.includes(String((dataChief.managers || []).length))
+    && chief.includes("Pipeline stages")
+    && chief.includes(String((dataChief.pipeline_stages || []).length)));
+  const firstRoute = (dataChief.routing || [])[0] || {};
+  check("Chief routing table renders task types + workers + gates",
+    chief.includes(String(firstRoute.task_type || ""))
+    && chief.includes(String(firstRoute.worker || ""))
+    && chief.includes("send"));
+  const firstSection = (dataChief.section_routing || [])[0] || {};
+  check("Chief section table renders a section route + module file",
+    chief.includes(String(firstSection.task_type || ""))
+    && chief.includes(String(firstSection.module_file || "")));
+  const firstManager = (dataChief.managers || [])[0] || {};
+  check("Chief managers table renders department + manager + not in registry",
+    chief.includes(String(firstManager.department || ""))
+    && chief.includes(String(firstManager.worker || ""))
+    && chief.includes("no"));
+  const firstStage = (dataChief.pipeline_stages || [])[0] || "";
+  check("Chief pipeline renders stages", chief.includes(String(firstStage)));
+  check("Chief CEO line shows the report period",
+    chief.includes(String((dataChief.ceo_report_summary || {}).period || "")));
+  const dataSched = (dataStatus.schedules) || {};
+  const sched = section(["sched-cards", "sched-body", "sched-quiet", "sched-note"]);
+  const firstSched = ((dataSched.schedules || [])[0]) || {};
+  check("Schedules show the paused schedule and unknown next run",
+    sched.includes(String(firstSched.name || ""))
+    && sched.includes("paused") && sched.includes("unknown"));
+  check("Schedules quiet check shows 16/16 + the check script",
+    sched.includes("16 / 16") && sched.includes("check_quiet_schedules.py"));
+
+  // ---- Phase 3 batch 2: the 2 new modules render honestly ----
+  const dataDb = (dataStatus.digital_business) || {};
+  const dataKit = (dataDb.kit) || {};
+  const dataPa = (dataDb.pa_list) || {};
+  const dataWedge = (dataDb.wedge) || {};
+  const dig = section(["digital-cards", "digital-kit", "digital-rails-body", "digital-pa", "digital-wedge", "digital-note"]);
+  check("Digital cards show kit price/score/parts/Gate 0/PA list from data",
+    dig.includes("$" + String(dataKit.price_usd))
+    && dig.includes(String(dataKit.score))
+    && dig.includes(String(dataKit.parts_built))
+    && dig.includes(String(dataKit.parts_total))
+    && dig.includes("NOT PASSED")
+    && dig.includes(String(dataPa.total)));
+  check("Digital kit lists the 6 parts, none built",
+    (dataKit.parts || []).every(function (p) { return dig.includes(p); })
+    && dig.includes("not built"));
+  check("Digital rails show Lemon Squeezy DEAD + Polar verified-not-approved",
+    dig.includes("Lemon Squeezy") && dig.includes("DEAD")
+    && dig.includes("Polar") && dig.includes("VERIFIED")
+    && dig.includes("not approved"));
+  check("Digital PA list shows counts + emails + cities",
+    dig.includes(String(dataPa.with_email))
+    && dig.includes("Philadelphia") && dig.includes("8"));
+  check("Digital wedge shows UNTESTED + verdict NO",
+    dig.includes("UNTESTED") && dig.includes("NO")
+    && dig.includes("$" + String(dataWedge.receptionist_monthly_usd)));
+  const dataCc = (dataStatus.content_creation) || {};
+  const dataSlots = (dataCc.slots) || [];
+  const cont = section(["content-cards", "content-week-body", "content-plan-line", "content-caption-body", "content-booking-line", "content-reel", "content-note"]);
+  const tueSlot = dataSlots.filter(function (s) { return s.date === "2026-11-24"; })[0] || {};
+  check("Content week shows Tue posted with FB/IG IDs",
+    cont.includes(String(tueSlot.fb_id || "")) && cont.includes(String(tueSlot.ig_id || "")) && cont.includes("posted"));
+  check("Content week shows Thu scheduled + Mon missed",
+    cont.includes("scheduled") && cont.includes("missed"));
+  check("Content caption rules show hashtag counts + CTAs + booking link",
+    cont.includes("5–8") && cont.includes("0–2") && cont.includes("DM me")
+    && cont.includes("Link in bio") && cont.includes("calendar.app.google/WLoxBfnLGTdjK3LB8"));
+  check("Content reel factory shows 9:16 + real footage + karaoke",
+    cont.includes("9:16") && cont.includes("real footage") && cont.includes("karaoke"));
+  check("Content modules are display-only with the post-it rule",
+    dig.includes("Display only") && cont.includes("Display only") && cont.includes("post it"));
+
   if (failures.length) { console.error("RENDER CHECK FAILED: " + failures.join("; ")); process.exit(1); }
   console.log("RENDER CHECK: ALL PASS (" + (isPreview ? "preview" : "live page") + ")");
 })();

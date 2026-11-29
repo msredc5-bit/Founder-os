@@ -15,7 +15,8 @@ Verifies:
   6. Gated action -> PENDING, never executes (TEMP store):
      agency followup_draft + send, products kit_sales + send,
      content growth_research + send — exactly 1 pending approval in each
-  7. Gate 0 fail-closed: KitBuilder / LaunchManager -> blocked-gate0
+  7. Gate 0 fail-closed (F7): KitBuilder kit_build -> draft-ready 6/6 DRAFT,
+     sale/launch -> blocked-gate0; LaunchManager -> blocked-gate0
      (mark_sold / mark_launched payloads too); the KitSales draft has a
      "Gate 0 NOT passed" warning; no section file has
      "status": "sold" / "launched"
@@ -304,24 +305,29 @@ def main():
         check("Chief routes agency client_intake -> draft-ready [MOCK DRAFT]",
               False, str(e))
 
-    # 5b. Products new type via Chief -> draft-ready
+    # 5b. Products new type via Chief -> draft-ready, REAL worker (F9):
+    #     no [MOCK DRAFT], mock_brain False, digital + workers carried.
     try:
         proc = run_runner("products", "kit_qa",
                           {"title": "Phase 7 smoke kit QA"}, tmp_store)
         result = json.loads(proc.stdout)
         chief = result.get("chief_result", result)
         ok = (proc.returncode == 0 and result.get("status") == "draft-ready"
-              and chief.get("mock_brain") is True
-              and "[MOCK DRAFT]" in (chief.get("output") or "")
-              + (chief.get("notes") or ""))
-        check("Chief routes products kit_qa -> draft-ready [MOCK DRAFT]",
+              and chief.get("mock_brain") is False
+              and "[MOCK DRAFT]" not in (chief.get("output") or "")
+              + (chief.get("notes") or "")
+              and chief.get("digital", {}).get("gate0", {}).get("status") == "NOT PASSED"
+              and chief.get("digital", {}).get("kit", {}).get("present") == 6
+              and chief.get("workers", {}).get("real") == 7)
+        check("Chief routes products kit_qa -> draft-ready REAL worker + digital + workers 7/7",
               ok, f"status={result.get('status')}, "
-              f"worker={chief.get('worker')}")
+              f"worker={chief.get('worker')}, "
+              f"workers={chief.get('workers', {}).get('real')}/7")
     except Exception as e:  # noqa: BLE001
-        check("Chief routes products kit_qa -> draft-ready [MOCK DRAFT]",
+        check("Chief routes products kit_qa -> draft-ready REAL worker + digital + workers 7/7",
               False, str(e))
 
-    # 5c. Content new type via Chief -> draft-ready
+    # 5c. Content new type via Chief -> draft-ready + gate table + pack 6/6
     try:
         proc = run_runner("content", "plan_weekly",
                           {"title": "Phase 7 smoke weekly plan"}, tmp_store)
@@ -330,12 +336,15 @@ def main():
         ok = (proc.returncode == 0 and result.get("status") == "draft-ready"
               and chief.get("mock_brain") is True
               and "[MOCK DRAFT]" in (chief.get("output") or "")
-              + (chief.get("notes") or ""))
-        check("Chief routes content plan_weekly -> draft-ready [MOCK DRAFT]",
+              + (chief.get("notes") or "")
+              and chief.get("content", {}).get("publish", {}).get("mode") == "manual"
+              and chief.get("pack", {}).get("present") == 6)
+        check("Chief routes content plan_weekly -> draft-ready [MOCK DRAFT] + gate table + pack 6/6",
               ok, f"status={result.get('status')}, "
-              f"worker={chief.get('worker')}")
+              f"worker={chief.get('worker')}, "
+              f"pack={chief.get('pack', {}).get('present')}/6")
     except Exception as e:  # noqa: BLE001
-        check("Chief routes content plan_weekly -> draft-ready [MOCK DRAFT]",
+        check("Chief routes content plan_weekly -> draft-ready [MOCK DRAFT] + gate table + pack 6/6",
               False, str(e))
 
     # 6. Gated actions -> PENDING, exactly 1 pending approval each
@@ -396,21 +405,28 @@ def main():
         ks_result = ks.KitSalesAgent().run(
             {"type": "kit_sales", "title": "P7 gate0 kit_sales"},
             brain=agency_brain, approvals_path=tmp_appr)
-        ok = (kb_result.get("status") == "blocked-gate0"
+        # F7: kit_build now returns the DRAFT kit (6/6 parts exist as
+        # DRAFT files) — only a sale/launch claim is blocked at Gate 0.
+        # Launch stays blocked; kit_sales still warns (draft-ready).
+        ok = (kb_result.get("status") == "draft-ready"
+              and kb_result.get("parts_built") == 6
+              and all(v == "PASS"
+                      for v in (kb_result.get("per_part") or {}).values())
               and kb_sold.get("status") == "blocked-gate0"
               and lm_result.get("status") == "blocked-gate0"
               and lm_launched.get("status") == "blocked-gate0"
               and ks_result.get("status") == "draft-ready"
               and "Gate 0 NOT passed" in (ks_result.get("output") or "")
               + (ks_result.get("notes") or ""))
-        check("Gate 0 fail-closed: kit_build/launch blocked, kit_sales warns",
-              ok, f"kit_build={kb_result.get('status')}, "
+        check("Gate 0 fail-closed: kit_build DRAFT 6/6, sale/launch blocked, kit_sales warns",
+              ok, f"kit_build={kb_result.get('status')} "
+              f"parts={kb_result.get('parts_built')}/6, "
               f"mark_sold={kb_sold.get('status')}, "
               f"launch={lm_result.get('status')}, "
               f"mark_launched={lm_launched.get('status')}, "
               f"kit_sales={ks_result.get('status')}")
     except Exception as e:  # noqa: BLE001
-        check("Gate 0 fail-closed: kit_build/launch blocked, kit_sales warns",
+        check("Gate 0 fail-closed: kit_build DRAFT 6/6, sale/launch blocked, kit_sales warns",
               False, str(e))
 
     # 7b. No "sold"/"launched" success status in products section code

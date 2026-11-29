@@ -402,6 +402,17 @@ def main():
                 path = os.path.join(root, name)
                 if os.path.abspath(path) == os.path.abspath(__file__):
                     continue
+                # dashboards/status.json + status.html excluded:
+                # generated runtime state (rewritten by sync_status.py
+                # every sync), not scope docs — same class as store/.
+                # Their timestamps (e.g. last_skill_load microseconds
+                # ".614136") contain the digit sequence by chance and
+                # fail this scan. Fixed 2026-11-28: the scan failed on
+                # a timestamp, not on any 136 scope.
+                if os.path.relpath(path, BASE) in (
+                        os.path.join("dashboards", "status.json"),
+                        os.path.join("dashboards", "status.html")):
+                    continue
                 # Check scripts enforce this rule, so they name the
                 # pattern in their assertions — enforcement code, not
                 # scope docs.

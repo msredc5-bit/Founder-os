@@ -256,11 +256,13 @@ def main():
             os.path.join(CEO_CORE_DIR, "tools.json"))
         r1 = tool_calling.call_tool(
             "draft_email", {"business_name": "ABC Plumbing", "topic": "missed calls"},
-            context={"task_id": "job-9"}, registry=registry,
+            context={"task_id": "job-9", "agent": "OutreachDrafter"},
+            registry=registry,
             approvals_path=tmp_appr, calls_log_path=tmp_log,
             ledger_path=tmp_ledger2)
         r2 = tool_calling.call_tool(
             "gmail_send", {"to": "t@example.com", "subject": "Hi", "body": "Hello"},
+            context={"agent": "chief_of_staff_agency"},
             registry=registry, approvals_path=tmp_appr, calls_log_path=tmp_log,
             ledger_path=tmp_ledger2)
         led2 = UsageLedger(ledger_path=tmp_ledger2)
