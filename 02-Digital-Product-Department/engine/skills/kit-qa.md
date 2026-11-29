@@ -48,7 +48,7 @@ description: "Write a QA checklist DRAFT for the Vet No-Show Recovery Kit's 6 pa
 ## Tools used
 
 - Read-only file read: `kit-outline.md` (description of the 6 parts).
-- Mock brain draft (BrainFactory, config `brain: mock`, $0) — writes the checklist DRAFT, not a live call.
+- REAL worker (F9) — deterministic output computed from repo files, no brain call, $0 — writes the checklist DRAFT, not a live call.
 - ApprovalGateway for gated work (PENDING record).
 - No live tool, network, or file write.
 

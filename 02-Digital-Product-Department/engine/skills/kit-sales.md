@@ -41,7 +41,7 @@ description: "Write DRAFTs of Vet Kit outreach emails for verified PA clinics �
 ## Tools used
 
 - Read-only file read: `pa-vet-list/pa-vet-clinics.csv` (verified clinic + public email + source_url).
-- Mock brain draft (BrainFactory, config `brain: mock`, $0) — writes the draft, not a live call.
+- REAL worker (F9) — deterministic output computed from repo files, no brain call, $0 — writes the draft, not a live call.
 - ApprovalGateway for gated work (PENDING record) — if `send` is requested the worker is not run, it is held at PENDING.
 - No live tool, network, or file write. Sending mail is not this skill's job.
 

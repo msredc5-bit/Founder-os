@@ -12,10 +12,10 @@ description: "Build the Vet Kit launch checklist (DRAFT only) — not the launch
 
 | Week | Work | Done when |
 |---|---|---|
-| Week 0 — Gate 0 | Lemon Squeezy signup test (Boss's step) | Store opens, otherwise test Polar → Gumroad |
+| Week 0 — Gate 0 | Boss approves a rail (Polar is the verified candidate — NOT approved; Lemon Squeezy is DEAD) + signup/payout test (Boss's step) | Approved rail's store opens, otherwise test the backup rail |
 | Week 1 — Validate + list | (a) Check the cadence against AAHA/PetDesk (Gate 1). (b) Complete the PA list to 100 | 100-clinic list filed; cadence verified |
 | Week 2 — Build | Build the 6 parts in Sheets/Docs; test the $ tracker formula on a sample; attorney-review note in the policy | Kit complete; one full read-through |
-| Week 3 — Store + sales page | Lemon Squeezy listing (primary) + Gumroad (backup); sales page ($50k–$150k math with source, 3 screenshots of the tracker, FAQ, free sample: 1 reminder-script set) | Both listings live; Boss will review the sales page |
+| Week 3 — Store + sales page | Approved-rail listing (Polar, once approved) + Gumroad (backup); sales page ($50k–$150k math with source, 3 screenshots of the tracker, FAQ, free sample: 1 reminder-script set) | Both listings live; Boss will review the sales page |
 | Week 4 — Launch | 25 emails/day to 100 clinics (4 days); every reply + sale written in a sheet | 100 emails sent; reply/sale count known |
 
 ## Inputs

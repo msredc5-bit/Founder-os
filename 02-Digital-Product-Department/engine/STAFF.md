@@ -2,7 +2,7 @@
 
 **Department:** 02-Digital-Product-Department — Vet No-Show Recovery Kit ($49 one-time)
 **Chief:** Products Chief of Staff (`chief_of_staff_products.py` — REAL, Phase 2)
-**Status (2026-11-16):** Gate 0 **NOT PASSED** — the Lemon Squeezy signup test is Boss's step, still pending.
+**Status (2026-11-28, F7):** Gate 0 **NOT PASSED** — no rail approved (Polar candidate awaiting Boss's approval; Lemon Squeezy is DEAD).
 None of the kit's 6 parts has been built, sale **0**, no launch. PA list **39/100**.
 
 This engine has exactly **7** staff. Nobody sends mail, publishes, spends,
@@ -59,7 +59,7 @@ clinic with 1–5 vets, not a corporate chain or a solo mobile vet.
 ## 3. Launch Manager
 
 **What they do:** builds the launch checklist (DRAFT only) — Gate 0, the kit's 6 parts,
-Gate 1 check, Lemon Squeezy listing + Gumroad backup listing, sales page
+Gate 1 check, approved-rail listing (Polar, once approved) + Gumroad backup listing, sales page
 (Boss review), emailing 100 clinics at 25 a day (4 days), writing replies + sales
 in a sheet.
 
@@ -77,25 +77,27 @@ is returned and nothing is recorded as launched.
 ## 4. Payment-Rails Checker
 
 **What they do:** writes the steps for the Gate 0 test and records Boss's result —
-Lemon Squeezy signup (individual, checking whether BD bank payout is available); if it
-fails, the fallback order is: **Polar** → **Gumroad** (as an individual, not an LLC). If all
+Boss approves a rail by name (Polar is the verified candidate — NOT approved;
+Lemon Squeezy is DEAD), then the signup/payout test for the approved rail
+(individual, checking whether BD bank payout is available); if the approved
+rail fails, the fallback order is: **Gumroad** (as an individual, not an LLC). If all
 rails are closed, the product track is KILLed — Boss is told.
 
 **Inputs:** `gate0-status.md` (the only true source — unless "Status: PASSED" is
 written, it is NOT PASSED), research report §2 (rails verification 2026-11-12):
-Lemon Squeezy 5% + $0.50, $50 min payout; Polar 5% + $0.50; Gumroad ~12.9% +
+Lemon Squeezy is DEAD (5% + $0.50 was the old fee); Polar 5% + $0.50 ($49 sale nets $46.05, candidate NOT approved); Gumroad ~12.9% +
 $0.80 effective, $100 min payout.
 
 **Outputs:** Gate 0 test steps + a record of Boss's result (tells Boss to update the
-Status line in gate0-status.md — Elora herself never writes Status PASSED
+Status line in gate0-status.md — Mira herself never writes Status PASSED
 without Boss's result).
 
 **Gate:** no gate — this is only checking + recording.
 
 **Gate 0 status:** **this role watches Gate 0** — but never signs up itself.
-Signup is Boss's own ~15-min step (lemonsqueezy.com, as an individual).
+Signup is Boss's own ~15-min step on the approved rail (as an individual). Lemon Squeezy is DEAD — never go to its site.
 
-**Never does this:** signs up on Lemon Squeezy/Polar/Gumroad itself, never brings Etsy
+**Never does this:** signs up on any payment rail itself (Lemon Squeezy is DEAD; Polar NOT approved), never brings Etsy
 into the plan (closed for Bangladesh — hard no).
 
 ## 5. Support Drafter
@@ -129,7 +131,7 @@ always writes "have your own attorney review before using".
 | Item | Status |
 |---|---|
 | Staff | 7 (this file) |
-| Gate 0 | NOT PASSED — Boss's Lemon Squeezy test pending |
+| Gate 0 | NOT PASSED — no rail approved (Polar candidate; Lemon Squeezy is DEAD) |
 | The kit's 6 parts | None built |
 | PA list | 39 / 100 |
 | Sale | 0 |
@@ -166,9 +168,11 @@ Chief routing (Phase 7 + sweep 2026-11-21): the earlier 4 task types (`kit_build
 LaunchManager, PaymentRailsChecker) — the Chief's outward contract
 (status / output / handler / gate) stays as before. The 3 new types (`kit_sales`,
 `kit_qa`, `support_draft`) run in the Chief's `SECTION_ROUTING` — the section agent
-is loaded with `importlib.util.spec_from_file_location`, `run()` runs with a mock brain
-(`BrainFactory.get_brain("agency")`), and logs to `tasks.json` as before.
+is loaded with `importlib.util.spec_from_file_location`, `run()` runs as a REAL worker (F9) —
+deterministic output computed from repo files, the brain argument is accepted but never called —
+and logs to `tasks.json` as before.
 
-**True status after Phase 7 is the same:** Gate 0 **NOT PASSED**, kit **0/6**
-built, PA list **39/100**, sale **0**, email **PAUSED**. The section map
+**True status after F9 is the same:** Gate 0 **NOT PASSED**, kit **6/6 DRAFT**
+(F7 built), PA list **39/100**, sale **0**, email **PAUSED**. The 7 section
+workers are now REAL (F9) — deterministic output, no brain call. The section map
 changes no fact — only how the work is arranged.

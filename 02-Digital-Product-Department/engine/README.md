@@ -27,11 +27,14 @@
 
 ## What is blocked, and on whom
 
-- **Gate 0 — NOT PASSED.** Lemon Squeezy signup test is Boss's own ~15-min
-  step (lemonsqueezy.com, as an individual, checking whether BD bank payout
-  is available). Until Boss reports the result, kit build / sale / launch are
-  all BLOCKED. If it fails, the fallback order is: **Polar → Gumroad**
-  (individual). If all rails are closed, the product track is KILLed entirely.
+- **Gate 0 — NOT PASSED.** Boss approves a payment rail by name (Polar is
+  the verified candidate — NOT approved; Lemon Squeezy is DEAD), then the
+  signup/payout test on the approved rail is Boss's own ~15-min step (as an
+  individual, checking whether BD bank payout is available). Until Boss
+  approves a rail and reports the test result, kit sale / launch are
+  all BLOCKED (the kit itself is built as DRAFT, 6/6). If the approved rail
+  fails, the fallback is **Gumroad** (individual). If all rails are closed,
+  the product track is KILLed entirely.
   **Etsy is never in the plan** (closed for Bangladesh).
 - **PA vet list 39/100** — the remaining 61 clinics will be completed after
   Gate 0. No clinic has been emailed; email channel PAUSED (since 2026-11-14).

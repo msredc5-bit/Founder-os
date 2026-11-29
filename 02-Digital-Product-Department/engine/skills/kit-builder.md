@@ -93,5 +93,5 @@ cannot be built.
   will not deliver it in 6–12 months; credible $300–$1,000/mo (6–20 sales/mo), if Gate 2
   passes. Wedge (1/20 buyers → $1,109/mo receptionist) UNTESTED.
 - Dental/medical (patient-health) is never a target — this is animal care.
-- **BOSS INPUT REQUIRED:** the Gate 0 result (Lemon Squeezy test) — nobody but Boss
+- **BOSS INPUT REQUIRED:** the Gate 0 result (Boss approves a rail — Polar is the verified candidate, NOT approved; Lemon Squeezy is DEAD) — nobody but Boss
   can provide it.
