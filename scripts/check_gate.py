@@ -201,19 +201,23 @@ def main():
         tmp_log = os.path.join(tmp_dir, "tool_calls-test.json")
         tmp_ledger = os.path.join(tmp_dir, "usage_ledger-test.json")
 
-        # 15. Mock tool — draft-ready, as before.
+        # 15. Mock tool — draft-ready, as before. F10 (H4a): the caller
+        # must identify — OutreachDrafter owns draft_email in the table.
         r = tool_calling.call_tool(
             "draft_email", {"business_name": "ABC Plumbing", "topic": "missed calls"},
+            context={"agent": "OutreachDrafter"},
             registry=registry, approvals_path=tmp_appr, calls_log_path=tmp_log,
             ledger_path=tmp_ledger)
         check("dispatcher: mock tool still draft-ready",
               r["status"] == "draft-ready" and r["draft_only"] is True, str(r))
 
-        # 16. Gated live tools, no context -> pending-approval x2, 1 approval each.
+        # 16. Gated live tools, identified as Chief (the agent that may
+        # REQUEST these gated tools) -> pending-approval x2, 1 approval each.
         gw = ApprovalGateway(approvals_path=tmp_appr)
         before = len(gw.records)
         results16 = [tool_calling.call_tool(
-            t, a, registry=registry, approvals_path=tmp_appr,
+            t, a, context={"agent": "chief_of_staff_agency"},
+            registry=registry, approvals_path=tmp_appr,
             calls_log_path=tmp_log, ledger_path=tmp_ledger)
             for t, a in (("gmail_send", {"to": "t@example.com", "subject": "Hi", "body": "Hello"}),
                          ("n8n_trigger", {"payload": {"x": 1}}))]
@@ -229,6 +233,7 @@ def main():
         before = len(ApprovalGateway(approvals_path=tmp_appr).records)
         r = tool_calling.call_tool(
             "gmail_send", {"to": "care@dental.com", "subject": "Hi", "body": "x"},
+            context={"agent": "chief_of_staff_agency"},
             registry=registry, approvals_path=tmp_appr, calls_log_path=tmp_log,
             ledger_path=tmp_ledger)
         after = len(ApprovalGateway(approvals_path=tmp_appr).records)
@@ -254,7 +259,8 @@ def main():
         # trust allow.
         r = tool_calling.call_tool(
             "gmail_send", {"to": "a@b.com", "subject": "Hi", "body": "x"},
-            context={"owner_words": ["Day 4 batch send — email a@b.com"],
+            context={"agent": "chief_of_staff_agency",
+                     "owner_words": ["Day 4 batch send — email a@b.com"],
                      "owner_source": "Boss (chat): Day 4 batch send — email a@b.com"},
             registry=registry, approvals_path=tmp_appr, calls_log_path=tmp_log,
             ledger_path=tmp_ledger)

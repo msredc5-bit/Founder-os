@@ -114,6 +114,7 @@ def main():
                       "gated": False, "gated_action": None,
                       "status": "stub", "handler": None})
         r = tool_calling.call_tool("draft_email", {"business_name": "Test Plumbing"},
+                                   context={"agent": "OutreachDrafter"},
                                    registry=reg, approvals_path=ap, calls_log_path=lg)
         check("core mock tool -> draft-ready + DRAFT label",
               r.get("status") == "draft-ready" and "DRAFT" in str(r.get("output", "")),
@@ -125,6 +126,7 @@ def main():
               and r.get("approval", {}).get("status") == "pending",
               r.get("status", "?"))
         r = tool_calling.call_tool("draft_email", {},
+                                   context={"agent": "OutreachDrafter"},
                                    registry=reg, approvals_path=ap, calls_log_path=lg)
         check("core bad args -> error", r.get("status") == "error", r.get("status", "?"))
         r = tool_calling.call_tool("old_tool", {},
@@ -142,6 +144,7 @@ def main():
                        "status": "mock", "handler": "draft_script"})
         r = tool_calling.call_tool("draft_script",
                                    {"topic": "Nano Banana 2 test", "duration_seconds": 30},
+                                   context={"agent": "VideoProducer"},
                                    registry=reg2, approvals_path=ap, calls_log_path=lg)
         check("core draft_script topic-aware (no Talvenor CTA for ToolPilot topic)",
               r.get("status") == "draft-ready"
@@ -150,6 +153,7 @@ def main():
         r = tool_calling.call_tool("draft_script",
                                    {"topic": "Talvenor receptionist demo",
                                     "duration_seconds": 25},
+                                   context={"agent": "VideoProducer"},
                                    registry=reg2, approvals_path=ap, calls_log_path=lg)
         check("core draft_script keeps Talvenor CTA for receptionist topic",
               "Book a call with Talvenor" in str(r.get("output", "")),
@@ -241,9 +245,23 @@ def main():
             ap = os.path.join(tmp, "approvals.json")
             lg = os.path.join(tmp, "calls.json")
             mock_tool = next(t for t in tools if not t.get("gated"))
+            # F10 (H4a) — the core dispatcher denies unidentified
+            # callers. Each wrapper accepts a context, so its mock
+            # call identifies the agent who owns that tool:
+            # agency draft_email -> OutreachDrafter, products
+            # kit_outline_read -> dept_innovation, content
+            # draft_script -> VideoProducer. (Wrapper fix applied
+            # 2026-11-28 on Boss's word — see F10 report §9.)
+            call_kwargs = {"approvals_path": ap, "calls_log_path": lg,
+                           "ledger_path": os.path.join(tmp, "ledger.json")}
+            mock_agents = {
+                "agency": "OutreachDrafter",
+                "products": "dept_innovation",
+                "content": "VideoProducer",
+            }
+            call_kwargs["context"] = {"agent": mock_agents[key]}
             r = wrapper.call(mock_tool["name"], dummy_args(mock_tool),
-                             approvals_path=ap, calls_log_path=lg,
-                             ledger_path=os.path.join(tmp, "ledger.json"))
+                             **call_kwargs)
             check(f"{key}: wrapper mock call -> draft-ready",
                   r.get("status") == "draft-ready",
                   f"{mock_tool['name']} -> {r.get('status')}")

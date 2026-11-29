@@ -10,10 +10,15 @@ What it checks (no real email, no real webhook call, ever):
      preview (live_ready, sent=False, nothing sent); the webhook URL
      token never appears in the output.
   5. Arg validation: missing required fields -> error, nothing built.
-  6. Dispatcher gate: call_tool("gmail_send"/"n8n_trigger") returns
+  6. Dispatcher gate (identified caller): call_tool("gmail_send"/
+     "n8n_trigger") with context={"agent": "chief_of_staff_agency"}
+     (the only agent that may REQUEST the gated tools) returns
      pending-approval and writes exactly 1 approval each — the handler
      never runs. TEMP approvals/log paths only (real store untouched).
-  7. Env-only credentials: the module reads only TALVENOR_GMAIL_SENDER
+  7. Default-deny (unidentified caller, FOUNDER OS F10 H4a): the same
+     two calls with NO agent return denied-permission and write NO
+     approvals file — the file must not exist afterwards.
+  8. Env-only credentials: the module reads only TALVENOR_GMAIL_SENDER
      and TALVENOR_N8N_WEBHOOK_URL from the environment; no key, token,
      or URL appears in any repo file (grep over the two live files).
 
@@ -171,8 +176,46 @@ def main():
     except Exception as e:  # noqa: BLE001
         check("arg validation: missing/invalid fields -> error", False, str(e))
 
-    # 6. Dispatcher gate: call_tool returns pending-approval, handler
-    #    never runs; TEMP paths only (real store untouched)
+    # 6. Dispatcher gate (identified caller): the Chief is the only
+    #    agent that may REQUEST the gated tools (permissions.py rule 3),
+    #    so the gate path is exercised with the Chief identified.
+    #    TEMP paths only (real store untouched).
+    try:
+        tmp = tempfile.mkdtemp()
+        tmp_appr = os.path.join(tmp, "approvals-test.json")
+        tmp_log = os.path.join(tmp, "tool_calls-test.json")
+        registry = tool_calling.ToolRegistry.load_from_json(TOOLS_JSON)
+        results = []
+        for name, args in (
+                ("gmail_send", {"to": "t@example.com", "subject": "Hi",
+                                "body": "Hello"}),
+                ("n8n_trigger", {"payload": {"a": 1}})):
+            results.append(tool_calling.call_tool(
+                name, args, registry=registry,
+                context={"agent": "chief_of_staff_agency",
+                         "requested_by": "Agency Chief of Staff"},
+                approvals_path=tmp_appr, calls_log_path=tmp_log))
+        with open(tmp_appr, encoding="utf-8") as f:
+            approvals = json.load(f)["records"]
+        ok = (all(r.get("status") == "pending-approval" for r in results)
+              and len(approvals) == 2
+              and all(a.get("status") == "pending" for a in approvals)
+              and all(a.get("action") == "send" for a in approvals)
+              and not os.path.exists(
+                  os.path.join(BASE, "store", "tool_calls.json")))
+        check("dispatcher gate (identified Chief): live tools -> "
+              "pending-approval x2, handler never runs", ok,
+              f"statuses={[r.get('status') for r in results]}, "
+              f"approvals={len(approvals)}")
+    except Exception as e:  # noqa: BLE001
+        check("dispatcher gate (identified Chief): live tools -> "
+              "pending-approval x2, handler never runs", False, str(e))
+
+    # 7. Default-deny (FOUNDER OS F10 H4a): the same two calls with NO
+    #    identified agent are denied and write NO approvals file — the
+    #    file must not exist afterwards. This is the contract the old
+    #    check #6 violated: it called unidentified and then opened a
+    #    file default-deny correctly never writes.
     try:
         tmp = tempfile.mkdtemp()
         tmp_appr = os.path.join(tmp, "approvals-test.json")
@@ -186,23 +229,21 @@ def main():
             results.append(tool_calling.call_tool(
                 name, args, registry=registry,
                 approvals_path=tmp_appr, calls_log_path=tmp_log))
-        with open(tmp_appr, encoding="utf-8") as f:
-            approvals = json.load(f)["records"]
-        ok = (all(r.get("status") == "pending-approval" for r in results)
-              and len(approvals) == 2
-              and all(a.get("status") == "pending" for a in approvals)
-              and all(a.get("action") == "send" for a in approvals)
+        ok = (all(r.get("status") == "denied-permission"
+                  for r in results)
+              and all(r.get("agent") is None for r in results)
+              and not os.path.exists(tmp_appr)
               and not os.path.exists(
                   os.path.join(BASE, "store", "tool_calls.json")))
-        check("dispatcher gate: live tools -> pending-approval x2, "
-              "handler never runs", ok,
+        check("default-deny (unidentified): live tools -> "
+              "denied-permission x2, no approvals file", ok,
               f"statuses={[r.get('status') for r in results]}, "
-              f"approvals={len(approvals)}")
+              f"approvals_file_exists={os.path.exists(tmp_appr)}")
     except Exception as e:  # noqa: BLE001
-        check("dispatcher gate: live tools -> pending-approval x2, "
-              "handler never runs", False, str(e))
+        check("default-deny (unidentified): live tools -> "
+              "denied-permission x2, no approvals file", False, str(e))
 
-    # 7. Env-only credentials: no key/token/URL in the live files
+    # 8. Env-only credentials: no key/token/URL in the live files
     try:
         secret_re = re.compile(
             r"sk-[A-Za-z0-9]{16,}|api[_-]?key\s*=\s*['\"][^'\"]+['\"]|"

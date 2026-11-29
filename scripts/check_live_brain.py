@@ -98,6 +98,15 @@ def _snapshot_store():
     return snap
 
 
+class DynamicCredentialError(Exception):
+    """Local stand-in for the dynamic-credentials error (FOUNDER OS
+    F10, H7). The real class lives only in this VM's connector bin
+    (/opt/muse/skills/custom-connector-setup/bin) — it does not exist
+    on Boss's PC, so importing it there made this self-test fail even
+    though the fallback itself worked. live_brain.py only needs the
+    class NAME in last_failure, which this stand-in provides."""
+
+
 class _StubLive:
     """Fake live provider — behavior: ok | timeout | credential | api-error."""
 
@@ -113,7 +122,6 @@ class _StubLive:
             raise RuntimeError(
                 "live brain call failed: URLError: timed out")
         if self.behavior == "credential":
-            from dynamic_credentials import DynamicCredentialError  # noqa: PLC0415
             raise DynamicCredentialError(
                 "authd surrogate unavailable (simulated)")
         if self.behavior == "api-error":

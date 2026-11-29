@@ -279,7 +279,7 @@ def main():
         def _dev_adapter(stubs):
             return LiveBrainAdapter(mock_brain=agency_mock,
                                     live_providers=stubs,
-                                    mode="development")
+                                    mode="development", data_class="test")
 
         # 4. Non-free stub blocked BEFORE any call.
         try:
