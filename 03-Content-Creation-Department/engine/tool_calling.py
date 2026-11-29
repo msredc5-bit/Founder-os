@@ -94,11 +94,14 @@ tool_calling.HANDLERS["publish_post"] = publish_post
 REGISTRY = tool_calling.ToolRegistry.load_from_json(TOOLS_PATH)
 
 
-def call(name, args, approvals_path=None, calls_log_path=None, ledger_path=None):
+def call(name, args, context=None, approvals_path=None, calls_log_path=None,
+         ledger_path=None):
     """Make one tool call — forwarded to the shared core.
 
     name: tool name in tools.json (e.g. "draft_script").
     args: dict — per the tool's params.
+    context: {"agent": <agent key>} — forwarded to the core, which denies
+    unidentified callers (FOUNDER OS F10 default-deny).
     approvals_path / calls_log_path: if the caller gives them, the core uses them;
     otherwise the core's defaults.
     ledger_path: if not given, the real default store/usage_ledger.json is used
@@ -111,6 +114,7 @@ def call(name, args, approvals_path=None, calls_log_path=None, ledger_path=None)
     return tool_calling.call_tool(
         name,
         args,
+        context=context,
         registry=REGISTRY,
         approvals_path=approvals_path,
         calls_log_path=calls_log_path,
