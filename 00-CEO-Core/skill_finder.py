@@ -41,7 +41,7 @@ Phase 2 hardening (2026-11-25):
     (present, non-empty, single-line), and version (when present,
     N.N or N.N.N). doctor() reports validation failures.
   - Version: an optional `version:` frontmatter key; absent -> "1.0"
-    (default in code — the 114 skill files were NOT rewritten).
+    (default in code — the 112 real skill files were NOT rewritten).
     Index entries carry an additive "version" key.
   - Execution tracking: every load_skill / load_skill_for_task call is
     appended to logs/skill_executions.jsonl (skill name, query, UTC
@@ -138,7 +138,7 @@ MIN_INSTALLS_WARY = 100
 TRUSTED_PUBLISHERS = ("vercel-labs", "anthropics", "microsoft", "openclaw")
 
 # Phase 2: skill version. Optional `version:` frontmatter key; absent -> "1.0".
-# The 114 skill files were NOT rewritten to add versions — the default lives
+# The 112 real skill files were NOT rewritten to add versions — the default lives
 # in code (see _read_frontmatter / build_index / _parse_skill_file).
 DEFAULT_VERSION = "1.0"
 VERSION_RE = re.compile(r"^\d+\.\d+(\.\d+)?$")

@@ -114,8 +114,8 @@ def handle(request, registry):
             name, arguments, registry=registry,
             # Phase 1 (Unified OS): an MCP client may identify its agent
             # ("agent": "<agent key>" in the call params) — then the
-            # permission allowlist is enforced. Without it, the legacy
-            # dispatcher path applies (see permissions.py).
+            # permission allowlist is enforced. Without it, the call is
+            # denied (default-deny, FOUNDER OS F10 — see permissions.py).
             context=({"agent": params["agent"]}
                      if isinstance(params.get("agent"), str)
                      and params["agent"].strip() else None),

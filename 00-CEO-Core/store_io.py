@@ -130,6 +130,32 @@ def write_json_atomic(path, payload):
     return path
 
 
+def write_text_atomic(path, text):
+    """Write plain text atomically (temp + os.replace), same pattern as
+    write_json_atomic. For non-JSON files (e.g. the owner-memory
+    markdown export) — a torn write must never leave a half file.
+    FOUNDER OS F10 (H5).
+    """
+    parent = os.path.dirname(os.path.abspath(path))
+    if parent:
+        os.makedirs(parent, exist_ok=True)
+    fd, tmp_path = tempfile.mkstemp(prefix=".store-tmp-",
+                                    dir=parent)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(text)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp_path, path)
+    except BaseException:
+        try:
+            os.unlink(tmp_path)
+        except OSError:
+            pass
+        raise
+    return path
+
+
 def update_json(path, fn, default=None):
     """Locked read-modify-write: data = read (or default); new = fn(data);
     write new atomically. Returns the new payload.

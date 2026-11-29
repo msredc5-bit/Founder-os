@@ -69,6 +69,13 @@ import os
 import re
 from datetime import datetime, timezone
 
+try:
+    from store_io import write_json_atomic, write_text_atomic
+except ImportError:  # direct script run from another directory
+    import sys
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from store_io import write_json_atomic, write_text_atomic  # noqa: E402
+
 _MASTER_OS_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 _STORE_DIR = os.path.join(_MASTER_OS_DIR, "store")
 DEFAULT_MEMORY_PATH = os.path.join(_STORE_DIR, "memory.json")
@@ -233,8 +240,9 @@ class OwnerMemory:
         parent = os.path.dirname(self.memory_path)
         if parent:
             os.makedirs(parent, exist_ok=True)
-        with open(self.memory_path, "w", encoding="utf-8") as f:
-            f.write(encoded)
+        # F10 (H5) — atomic write: a crash mid-save must never leave a
+        # torn memory.json (byte-identical output to the old write).
+        write_json_atomic(self.memory_path, payload)
 
     def size_bytes(self):
         try:
@@ -698,8 +706,10 @@ class OwnerMemory:
         parent = os.path.dirname(path)
         if parent:
             os.makedirs(parent, exist_ok=True)
-        with open(path, "w", encoding="utf-8") as f:
-            f.write(text)
+        # F10 (H5) — this is the markdown EXPORT (not a JSON store
+        # write), converted with the text twin of the atomic helper so
+        # a crash mid-export never leaves a half file.
+        write_text_atomic(path, text)
         return path
 
     def _find(self, area, slug, box=None):

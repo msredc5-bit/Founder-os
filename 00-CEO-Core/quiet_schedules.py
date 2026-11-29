@@ -50,6 +50,13 @@ import os
 import uuid
 from datetime import datetime, timezone
 
+try:
+    from store_io import write_json_atomic
+except ImportError:  # direct script run from another directory
+    import sys
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from store_io import write_json_atomic  # noqa: E402
+
 _MASTER_OS_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 _STORE_DIR = os.path.join(_MASTER_OS_DIR, "store")
 DEFAULT_SCHEDULES_PATH = os.path.join(_STORE_DIR, "schedules.json")
@@ -129,8 +136,9 @@ class ScheduleStore:
         parent = os.path.dirname(self.schedules_path)
         if parent:
             os.makedirs(parent, exist_ok=True)
-        with open(self.schedules_path, "w", encoding="utf-8") as f:
-            json.dump(payload, f, indent=2, ensure_ascii=False)
+        # F10 (H5) — atomic write: a crash mid-save must never leave a
+        # torn schedules.json (byte-identical output to the old write).
+        write_json_atomic(self.schedules_path, payload)
 
     def add(self, name, kind="watch", source="", interval_minutes=10,
             status="active", note=""):

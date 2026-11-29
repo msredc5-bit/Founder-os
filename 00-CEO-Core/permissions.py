@@ -22,12 +22,13 @@ Rules (least privilege, from the draft):
 Enforcement point: tool_calling.call_tool() resolves the requesting
 agent from context (see resolve_agent) and denies with status
 "denied-permission" when the agent may not use the tool. A call with
-NO identified agent (the MCP server, engine wrappers, and the older
-check scripts call without an agent) follows the legacy dispatcher
-path and is allowed — the dispatcher cannot invent an agent for a
-caller that did not name one. To be enforced, a caller must identify
+NO identified agent is denied too (default-deny, FOUNDER OS F10):
+every core-tool call must identify its agent — there is no legacy
+dispatcher path any more. To be enforced, a caller must identify
 its agent: context={"agent": "<agent key>"} (or a recognized
-requested_by name).
+requested_by name). An agent not listed in AGENT_TOOLS below has
+NO tools; since F3 every registry agent (69 entries) is listed
+explicitly, including the ones with an empty set (rule 4 — no tool).
 
 Agent keys:
   - "main_ceo_bot" / "chief_of_staff_agency" (the two named agents)
@@ -102,6 +103,63 @@ AGENT_TOOLS = {
     "RevenueTrackingAgent": frozenset({"status_read"}),
     # Workers — booking_reply.
     "ReplyHandler": frozenset({"booking_reply"}),
+    # Workers — NO core tool (FOUNDER OS F3, H4b). Every remaining
+    # registry agent is listed here explicitly with an empty set, per
+    # the DRAFT's "Gets no tool — works in worker code" decision
+    # (agent-tool-assignments-DRAFT.md): rule 4 — their work happens
+    # in worker code + the manager's delegation plan, and no core
+    # tool covers it (no calendar / inbox-read / publish tool exists;
+    # the gated tools are Chief-only by rule 3). An explicit empty
+    # set means "decided: no tool", not "forgotten" — an agent added
+    # later without an entry still has no tools by default-deny.
+    # 45 unique classes covering 46 registry entries (QAEngineer is
+    # registered twice — Dept 03 Testing & Debugging + Dept 07 Voice
+    # Quality Testing — one table key).
+    "AISolutionArchitect": frozenset(),
+    "AccessControlAgent": frozenset(),
+    "AdCampaignAgent": frozenset(),
+    "AutomationRDAgent": frozenset(),
+    "BackupRecoveryAgent": frozenset(),
+    "BillingInvoiceAgent": frozenset(),
+    "CRMIntegrationAgent": frozenset(),
+    "CRMManagerAgent": frozenset(),
+    "CalendarIntegrationAgent": frozenset(),
+    "CallMonitoringAgent": frozenset(),
+    "CallScenarioTestingAgent": frozenset(),
+    "ClientIntakeReceiverAgent": frozenset(),
+    "ClientSuccessAgent": frozenset(),
+    "ComplianceCalendarAgent": frozenset(),
+    "ComplianceReviewAgent": frozenset(),
+    "ContentPlanner": frozenset(),
+    "ConversationDesigner": frozenset(),
+    "DataValidationAgent": frozenset(),
+    "DeploymentAgent": frozenset(),
+    "DocumentManagementAgent": frozenset(),
+    "ExpenseTrackingAgent": frozenset(),
+    "InboxTriager": frozenset(),
+    "MarketPositioningAgent": frozenset(),
+    "N8nAutomationEngineer": frozenset(),
+    "NegotiationCoach": frozenset(),
+    "NewAIProductResearchAgent": frozenset(),
+    "NewFeatureResearchAgent": frozenset(),
+    "ObjectionSimulator": frozenset(),
+    "OnboardingAgent": frozenset(),
+    "ProductImprovementAgent": frozenset(),
+    "PromptEngineeringAgent": frozenset(),
+    "PrototypeBuilderAgent": frozenset(),
+    "PublishPrep": frozenset(),
+    "QAEngineer": frozenset(),
+    "RenewalUpsellAgent": frozenset(),
+    "RetellBuilder": frozenset(),
+    "RetentionAgent": frozenset(),
+    "SEOAgent": frozenset(),
+    "SalesCloserAgent": frozenset(),
+    "SecurityMonitoringAgent": frozenset(),
+    "ServiceDeliveryManagerAgent": frozenset(),
+    "SubscriptionTrackingAgent": frozenset(),
+    "TechnologyEvaluationAgent": frozenset(),
+    "VapiIntegrationAgent": frozenset(),
+    "WorkflowTestingAgent": frozenset(),
 }
 
 # Gated tools an agent may only REQUEST (via the ApprovalGateway) —
@@ -122,7 +180,8 @@ def resolve_agent(context):
     """Identify the requesting agent from a call_tool context.
 
     Order: context["agent"] (explicit key) -> context["requested_by"]
-    (display name, mapped) -> None (unidentified — legacy path).
+    (display name, mapped) -> None (unidentified — denied by
+    default-deny, FOUNDER OS F10).
     An explicit agent key that is not in the table is still returned
     (it resolves to NO tools); only a missing identification is None.
     """
@@ -169,12 +228,19 @@ def check_permission(agent_key, tool_name):
     is not governed here — it is allowed through to its own registry
     and gate. The engine/core tool-name divergence is a known issue
     (agent-tool-assignments-DRAFT.md) and is not rewired here.
+
+    FOUNDER OS F10 (H4a) — default-deny: an UNIDENTIFIED caller
+    (agent_key None) is denied every core tool. There is no legacy
+    bypass path any more; every core-tool call must identify its
+    agent, and the caller must be in the table for that tool.
     """
     if tool_name not in ALL_TOOLS:
         return True, (f"Tool {tool_name!r} is not one of the 9 core tools "
                       "— the permission table does not govern it.")
     if agent_key is None:
-        return True, "No agent identified — legacy dispatcher path."
+        return False, ("No agent identified — default-deny "
+                       "(FOUNDER OS F10): every core-tool call must "
+                       "identify its agent.")
     allowed = is_allowed(agent_key, tool_name)
     if allowed:
         if is_gate_request_only(agent_key, tool_name):
@@ -197,6 +263,14 @@ if __name__ == "__main__":
     assert allowed_tools("ReplyHandler") == frozenset({"booking_reply"})
     assert allowed_tools("NoSuchAgent") == frozenset()
     assert allowed_tools(None) == frozenset()
+    # FOUNDER OS F3 (H4b): the table covers all 69 registry entries —
+    # 78 keys (CEO + Chief + 8 managers + 68 unique worker classes;
+    # QAEngineer is registered twice and shares one key). The 45
+    # no-tool workers are explicit empty sets, not omissions.
+    assert len(AGENT_TOOLS) == 78
+    for _agent in ("NegotiationCoach", "QAEngineer", "ContentPlanner",
+                   "AdCampaignAgent", "BackupRecoveryAgent"):
+        assert allowed_tools(_agent) == frozenset()
     assert is_allowed("OutreachDrafter", "draft_email") is True
     assert is_allowed("OutreachDrafter", "gmail_send") is False
     assert is_allowed("main_ceo_bot", "draft_email") is False
@@ -212,8 +286,8 @@ if __name__ == "__main__":
     assert ok is True
     ok, reason = check_permission("OutreachDrafter", "gmail_send")
     assert ok is False and "not allowed" in reason
-    ok, _ = check_permission(None, "draft_email")
-    assert ok is True  # unidentified -> legacy path
+    ok, reason = check_permission(None, "draft_email")
+    assert ok is False and "default-deny" in reason  # F10: unidentified -> denied
     ok, reason = check_permission("OutreachDrafter", "send_email")
     assert ok is True and "not one of the 9 core tools" in reason
     # Every tool in the table is a real tool; every gated tool is gated.

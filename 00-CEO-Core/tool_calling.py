@@ -457,8 +457,8 @@ def call_tool(name, args, context=None, registry=None, approvals_path=None,
       1. Unknown tool -> error
       2. Permission -> an identified agent that may not use this tool
          gets "denied-permission" (permissions.py — the enforced
-         agent-tool table). A call with no identified agent follows the
-         legacy dispatcher path (see permissions.py).
+         agent-tool table). A call with no identified agent is denied
+         (default-deny, FOUNDER OS F10 — see permissions.py).
       3. args validation fail -> error
       4. gated tool -> trust_check (Phase 1): on deny, "blocked-trust"
          (no approval is recorded); otherwise a PENDING request in the
@@ -755,6 +755,7 @@ if __name__ == "__main__":
     mock_result = call_tool(
         "draft_email",
         {"business_name": "ABC Plumbing", "topic": "missed calls"},
+        context={"agent": "OutreachDrafter"},
         registry=registry, approvals_path=tmp_approvals, calls_log_path=tmp_log,
     )
     assert mock_result["status"] == "draft-ready", mock_result
@@ -773,6 +774,7 @@ if __name__ == "__main__":
     bad_result = call_tool(
         "draft_email",
         {"business_name": "ABC Plumbing"},
+        context={"agent": "OutreachDrafter"},
         registry=registry, approvals_path=tmp_approvals, calls_log_path=tmp_log,
     )
     assert bad_result["status"] == "error", bad_result
@@ -785,7 +787,17 @@ if __name__ == "__main__":
     assert unknown_result["status"] == "error", unknown_result
 
     # Permission (Phase 1, Unified OS) — an identified agent that may not
-    # use the tool is denied; an unidentified caller follows the legacy path.
+    # use the tool is denied. FOUNDER OS F10 (H4a): an unidentified
+    # caller is denied too (default-deny — the legacy path is gone).
+    unidentified_result = call_tool(
+        "draft_email",
+        {"business_name": "ABC Plumbing", "topic": "missed calls"},
+        registry=registry, approvals_path=tmp_approvals, calls_log_path=tmp_log,
+    )
+    assert unidentified_result["status"] == "denied-permission", \
+        unidentified_result
+    assert "default-deny" in unidentified_result["error"]
+    assert unidentified_result["agent"] is None
     denied_result = call_tool(
         "draft_email",
         {"business_name": "ABC Plumbing", "topic": "missed calls"},
@@ -815,7 +827,7 @@ if __name__ == "__main__":
     with open(tmp_log, "r", encoding="utf-8") as f:
         logged = json.load(f)
     assert logged["schema"] == "tool-calls-v1"
-    assert len(logged["records"]) == 7, logged  # mock + gated + bad + unknown + denied x2 + allowed
+    assert len(logged["records"]) == 8, logged  # mock + gated + bad + unknown + unidentified-denied + denied x2 + allowed
 
     # Gate decisions + denials landed in the audit log next to the calls log.
     audit_path = os.path.join(tmp_dir, "audit.log")
@@ -823,6 +835,6 @@ if __name__ == "__main__":
         audit_lines = [json.loads(line) for line in f if line.strip()]
     audit_events = [r["event"] for r in audit_lines]
     assert "gate_decision" in audit_events, audit_lines
-    assert audit_events.count("permission_denied") == 2, audit_lines
+    assert audit_events.count("permission_denied") == 3, audit_lines  # unidentified (F10) + main_ceo_bot + OutreachDrafter/gmail_send
 
     print("tool_calling: OK")
