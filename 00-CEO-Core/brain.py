@@ -266,6 +266,18 @@ class BrainFactory:
                     "Development brain is not configured: "
                     "\"development_brain\" is missing from "
                     f"{config_path}.")
+            # FOUNDER OS F4 (Gap 5): the dev brain is test-data-only
+            # by declaration — a config that does not say so is
+            # refused here, before any adapter exists. The adapter
+            # itself is then constructed with the explicit
+            # data_class="test" label, so every free-tier call it
+            # makes is labelled test data at the choke point.
+            if dev.get("test_data_only") is not True:
+                raise RuntimeError(
+                    "Development brain requires "
+                    "\"development_brain.test_data_only\": true in "
+                    f"{config_path} — free-tier calls carry test data "
+                    "only (FOUNDER OS F4, Gap 5).")
             # Env override: BRAIN_PROVIDER / BRAIN_MODEL win over
             # config — no JSON edit needed to switch the dev brain.
             # The free-only guard still gates every entry (a paid
@@ -298,7 +310,8 @@ class BrainFactory:
                  "providers": cfg.get("providers", {})},
                 mode="development")
             return LiveBrainAdapter(
-                mock_brain=mock, live_providers=chain, mode="development")
+                mock_brain=mock, live_providers=chain,
+                mode="development", data_class="test")
         except Exception as exc:  # noqa: BLE001 — re-raised as a clear error
             # A free-only violation is a fail-closed guard decision, not
             # a configuration error — propagate it unwrapped so callers

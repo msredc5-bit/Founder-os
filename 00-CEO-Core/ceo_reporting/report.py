@@ -610,7 +610,9 @@ def generate_report(store_dir, period, end=None):
             "says to restart it — nothing to send meanwhile.")
     if gate0.get("gate0") == "NOT PASSED":
         next_actions.append(
-            "Gate 0 is Boss's step (Lemon Squeezy signup test, ~15 min) — "
+            "Gate 0 is Boss's step (approve a rail — Polar is the verified "
+            "candidate, NOT approved; Lemon Squeezy is DEAD — then the "
+            "signup/payout test, ~15 min) — "
             "no kit work moves until it passes.")
     if isinstance(tasks.get("by_status"), dict) and tasks["by_status"].get("queued"):
         next_actions.append(

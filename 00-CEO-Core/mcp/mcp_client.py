@@ -102,13 +102,21 @@ class MCPClient:
             self.initialize()
         return self._send("tools/list")
 
-    def call_tool(self, name, arguments=None):
-        """Call one tool. Returns the tools/call result dict."""
+    def call_tool(self, name, arguments=None, agent=None):
+        """Call one tool. Returns the tools/call result dict.
+
+        agent (optional): the agent key to identify as the caller
+        ("agent": "<agent key>" in the call params). The server passes
+        it to tool_calling.call_tool as context — without it the call
+        is denied (default-deny, FOUNDER OS F10). Only a non-empty
+        string is sent; None/blank means "unidentified".
+        """
         if not self._initialized:
             self.initialize()
-        return self._send("tools/call",
-                          {"name": name,
-                           "arguments": arguments or {}})
+        params = {"name": name, "arguments": arguments or {}}
+        if isinstance(agent, str) and agent.strip():
+            params["agent"] = agent.strip()
+        return self._send("tools/call", params)
 
     def close(self):
         """Stop the server subprocess (terminate, then kill if needed)."""

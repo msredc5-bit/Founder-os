@@ -65,12 +65,14 @@ AGENCY_WORKERS_DIR = os.path.join(
 # standalone (python3 -I) and when loaded by file path from brain.py.
 try:
     from free_only_guard import (  # noqa: E402
-        FreeOnlyViolation, check_call, is_rate_limit_error, log_call)
+        DataClassificationError, FreeOnlyViolation, check_call,
+        is_rate_limit_error, log_call)
 except ImportError:  # pragma: no cover — path fallback
     if CEO_CORE_DIR not in sys.path:
         sys.path.insert(0, CEO_CORE_DIR)
     from free_only_guard import (  # noqa: E402
-        FreeOnlyViolation, check_call, is_rate_limit_error, log_call)
+        DataClassificationError, FreeOnlyViolation, check_call,
+        is_rate_limit_error, log_call)
 
 MODEL = "muse-spark-1.3"
 
@@ -258,7 +260,7 @@ class LiveBrainAdapter:
     name = "live-brain-adapter"
 
     def __init__(self, mock_brain, live_provider=None, live_providers=None,
-                 timeout=90, mode="live"):
+                 timeout=90, mode="live", data_class=None):
         """mock_brain: the department's own mock (for fallback).
         live_provider: one provider can be injected (in tests);
         live_providers: if a chain (list) is given, that runs; if neither is given,
@@ -267,11 +269,36 @@ class LiveBrainAdapter:
         (Phase 1 — the free-only guard is enforced in complete(), and a
         429 / rate-limit error is a hard stop). self.mode stays the
         runtime state ("live" / "mock-fallback"); the brain kind lives
-        in self.brain_mode / health()["brain_kind"]."""
+        in self.brain_mode / health()["brain_kind"].
+        data_class: the data classification this adapter is allowed
+        to carry (FOUNDER OS F4, Gap 5). In "development" mode it
+        MUST be "test" — free-tier models may train on inputs, so
+        only test data may ever reach them; constructing a
+        development adapter without an explicit "test" declaration
+        raises ValueError (fail-closed at construction, before any
+        call). In "live" mode the label is recorded only
+        (default "unclassified") — the free-tier rule does not
+        apply to paid providers."""
         if mode not in ("live", "development"):
             raise ValueError(
                 f"Unknown brain mode {mode!r}. "
                 "Allowed: ['live', 'development']")
+        self.brain_mode = mode
+        self.brain_kind = mode
+        if mode == "development":
+            if data_class is None:
+                raise ValueError(
+                    "Development adapter requires data_class='test': "
+                    "free-tier calls carry test data only (FOUNDER OS "
+                    "F4, Gap 5). Pass data_class='test' explicitly.")
+            if data_class != "test":
+                raise ValueError(
+                    f"Development adapter data_class must be 'test', "
+                    f"got {data_class!r}: free-tier calls carry test "
+                    "data only (FOUNDER OS F4, Gap 5).")
+            self.data_class = "test"
+        else:
+            self.data_class = data_class or "unclassified"
         self.brain_mode = mode
         self.brain_kind = mode
         self.mock_brain = mock_brain
@@ -293,7 +320,7 @@ class LiveBrainAdapter:
         self.live_calls = 0
         self.fallback_calls = 0
 
-    def complete(self, prompt, *, max_tokens=500):
+    def complete(self, prompt, *, max_tokens=500, data_class=None):
         """One attempt per provider: walks the chain and takes the first successful
         answer; if all fail, LOUD fallback to mock.
 
@@ -307,10 +334,30 @@ class LiveBrainAdapter:
         fallback runs with last_failure naming the stop. In live mode
         the chain walk is unchanged (a 429 is logged as "error" and the
         next provider is tried, as before). Every attempt is logged
-        (provider / model / status / error / usage)."""
+        (provider / model / status / error / usage / data_class).
+        FOUNDER OS F4 (Gap 5): in development mode the call's data
+        class is checked FIRST — a per-call data_class (or the
+        adapter's own label) other than "test" raises
+        DataClassificationError BEFORE any provider is contacted,
+        and the refusal is logged as "blocked_data_class". No
+        free-tier call ever carries unlabelled or private data."""
         self.calls += 1
         errors = []
         dev = (self.brain_mode == "development")
+        effective_class = (data_class if data_class is not None
+                           else self.data_class)
+        if dev and effective_class != "test":
+            log_call({"provider": None, "model": None,
+                      "status": "blocked_data_class",
+                      "error": (f"data_class {effective_class!r} is not "
+                                "'test': free-tier calls carry test data "
+                                "only (FOUNDER OS F4, Gap 5)"),
+                      "usage": None, "data_class": effective_class})
+            raise DataClassificationError(
+                f"data_class {effective_class!r} is not 'test': "
+                "free-tier calls carry test data only (FOUNDER OS F4, "
+                "Gap 5). Label the data 'test' or use a local (Ollama) "
+                "or paid path instead.")
         for provider in self.live_chain:
             pname = getattr(provider, "name", type(provider).__name__)
             pkey = _provider_key(provider)
@@ -322,7 +369,8 @@ class LiveBrainAdapter:
                     errors.append(f"{pname}: FreeOnlyViolation: {exc}")
                     log_call({"provider": pkey, "model": pmodel,
                               "status": "blocked_free_only",
-                              "error": str(exc), "usage": None})
+                              "error": str(exc), "usage": None,
+                              "data_class": effective_class})
                     continue
             try:
                 text = provider.complete(prompt, max_tokens=max_tokens)
@@ -333,13 +381,15 @@ class LiveBrainAdapter:
                         f"{type(exc).__name__}: {exc}")
                     log_call({"provider": pkey, "model": pmodel,
                               "status": "rate_limited_stop",
-                              "error": str(exc), "usage": None})
+                              "error": str(exc), "usage": None,
+                              "data_class": effective_class})
                     self.rate_limited = True
                     break  # HARD STOP — never try the next provider
                 errors.append(f"{pname}: {type(exc).__name__}: {exc}")
                 log_call({"provider": pkey, "model": pmodel,
                           "status": "error",
-                          "error": str(exc), "usage": None})
+                          "error": str(exc), "usage": None,
+                          "data_class": effective_class})
                 continue
             usage = None
             try:
@@ -350,7 +400,8 @@ class LiveBrainAdapter:
             except Exception:  # noqa: BLE001 — usage is best-effort only
                 usage = None
             log_call({"provider": pkey, "model": pmodel,
-                      "status": "ok", "error": None, "usage": usage})
+                      "status": "ok", "error": None, "usage": usage,
+                      "data_class": effective_class})
             self.mode = "live"
             self.last_failure = None
             self.live_calls += 1
@@ -384,6 +435,7 @@ class LiveBrainAdapter:
             "mode": self.mode,
             "brain_kind": self.brain_mode,
             "rate_limited": self.rate_limited,
+            "data_class": self.data_class,
             "ok": True,
             "calls": self.calls,
             "live_calls": self.live_calls,

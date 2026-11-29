@@ -5,12 +5,23 @@ What it checks (stdio only, no network, no real send):
   1. initialize: server answers with protocolVersion + serverInfo.
   2. tools/list: exactly the 7 mock tools, expected names — the 2
      live-ready gated tools (gmail_send, n8n_trigger) are NOT listed.
-  3. tools/call status_read: draft-ready, phase matches config.json.
-  4. tools/call draft_email: draft-ready, booking link in the output.
+  3. tools/call status_read (agent ReportCompiler): draft-ready,
+     phase matches config.json.
+  4. tools/call draft_email (agent OutreachDrafter): draft-ready,
+     booking link in the output.
   5. tools/call unknown tool: isError true, nothing crashes.
-  6. tools/call bad args (missing required field): isError true.
-  7. No network in the MCP files (AST scan: no socket/urllib/requests).
-  8. Real store untouched by this check (snapshot before/after).
+  6. tools/call bad args (missing required field, agent
+     OutreachDrafter): isError true.
+  7. ping still works after errors (server didn't die).
+  8. tools/call unidentified: denied-permission, server alive
+     (default-deny, FOUNDER OS F10 — the call names no agent).
+  9. No network in the MCP files (AST scan: no socket/urllib/requests).
+  10. Real store untouched by this check (snapshot before/after).
+
+The client identifies its agent (mcp_client.call_tool(..., agent=...))
+because the server enforces the permission allowlist: a call with no
+agent is denied (default-deny). Checks 3, 4 and 6 identify the agent
+that owns the tool; check 8 pins the denial for the unidentified path.
 
 The server runs as a subprocess with TEMP approvals/log/ledger paths, so the
 real store is never written. Run: python3 00-CEO-Core/mcp/check_mcp.py
@@ -108,8 +119,10 @@ def main():
                       False, str(e))
 
             # 3. tools/call status_read — draft-ready, phase matches config
+            #    (identified: ReportCompiler owns status_read)
             try:
-                result = client.call_tool("status_read", {})
+                result = client.call_tool("status_read", {},
+                                          agent="ReportCompiler")
                 payload = json.loads(_call_text(result))
                 ok = (result.get("isError") is False
                       and payload.get("status") == "draft-ready"
@@ -123,11 +136,13 @@ def main():
                       False, str(e))
 
             # 4. tools/call draft_email — draft-ready, booking link present
+            #    (identified: OutreachDrafter owns draft_email)
             try:
                 result = client.call_tool(
                     "draft_email",
                     {"business_name": "ABC Plumbing",
-                     "topic": "missed calls"})
+                     "topic": "missed calls"},
+                    agent="OutreachDrafter")
                 payload = json.loads(_call_text(result))
                 ok = (payload.get("status") == "draft-ready"
                       and "calendar.app.google" in payload.get("output", ""))
@@ -147,9 +162,14 @@ def main():
                 check("tools/call unknown tool: isError, server alive",
                       False, str(e))
 
-            # 6. tools/call bad args — isError (missing required field)
+            # 6. tools/call bad args — isError (missing required field).
+            #    Identified (OutreachDrafter owns draft_email), so the
+            #    call reaches arg validation instead of being denied
+            #    first — the denial-before-validation is what made this
+            #    check fail pre-F3 (isError=False on a denied call).
             try:
-                result = client.call_tool("draft_email", {})
+                result = client.call_tool("draft_email", {},
+                                          agent="OutreachDrafter")
                 ok = result.get("isError") is True
                 check("tools/call bad args: isError (missing field)",
                       ok, f"isError={result.get('isError')}")
@@ -163,10 +183,29 @@ def main():
                 check("ping after errors: server still alive", True)
             except MCPError as e:
                 check("ping after errors: server still alive", False, str(e))
+
+            # 8. tools/call unidentified — denied-permission, server
+            #    alive. No agent is named, so default-deny (F10 H4a)
+            #    denies the call; the server returns the denial as a
+            #    result (isError False — a policy outcome, not a tool
+            #    error), and the server stays up.
+            try:
+                result = client.call_tool("status_read", {})
+                payload = json.loads(_call_text(result))
+                ok = (result.get("isError") is False
+                      and payload.get("status") == "denied-permission"
+                      and payload.get("agent") is None)
+                check("tools/call unidentified: denied-permission, "
+                      "server alive", ok,
+                      f"status={payload.get('status')}, "
+                      f"isError={result.get('isError')}")
+            except (MCPError, ValueError) as e:
+                check("tools/call unidentified: denied-permission, "
+                      "server alive", False, str(e))
     except Exception as e:  # noqa: BLE001
         check("MCP client/server session", False, str(e))
 
-    # 8. No network in the MCP files (AST scan)
+    # 9. No network in the MCP files (AST scan)
     try:
         forbidden = set()
         for fname in ("mcp_client.py", "mcp_server.py"):
@@ -189,7 +228,7 @@ def main():
     except Exception as e:  # noqa: BLE001
         check("no network in MCP files (stdio only)", False, str(e))
 
-    # 9. Real store untouched by this check
+    # 10. Real store untouched by this check
     try:
         after = _snapshot_store()
         check("real store untouched by this check",

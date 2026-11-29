@@ -7,6 +7,11 @@ __pycache__/
 # API keys live in Windows environment variables ONLY (never in a file,
 # never in a public repo). store/ is deliberately NOT ignored —
 # store/tasks.json is tracked on GitHub.
+# EXCEPTION (FOUNDER OS F10, 2026-11-27): store/leads.json holds 524
+# prospects' emails and phones and must NEVER reach the public repo.
+# The pre-push gate (scripts/check_push_manifest.py) refuses any
+# manifest containing it, and this line keeps it out of `git add .`.
+store/leads.json
 .env
 *.pem
 credentials*

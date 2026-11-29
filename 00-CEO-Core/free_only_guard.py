@@ -68,6 +68,15 @@ class FreeOnlyViolation(Exception):
     in development mode."""
 
 
+class DataClassificationError(Exception):
+    """A free-tier (development-mode) call was asked to carry data
+    whose classification is not "test". Free-tier models may train
+    on their inputs — only test data may ever reach them (FOUNDER
+    OS F4, Gap 5). The call is refused BEFORE any provider is
+    contacted; the caller must label the data "test" or use a
+    local (Ollama) or paid path instead."""
+
+
 def _normalize_provider(provider):
     """Registry key for a provider name: stripped, lower-cased, with a
     trailing "-live" (as in provider.name, e.g. "gemini-live") removed."""
@@ -168,12 +177,14 @@ def log_call(record):
     """Append one call record to the JSONL log and the in-memory log.
 
     record: dict with keys provider, model, status ("ok" | "error" |
-    "rate_limited_stop" | "blocked_free_only"), error (str or None),
-    usage (dict or None). A "ts" (ISO-8601 UTC) field is added. The
-    file write is wrapped so logging can never break a call, and the
-    logs/ directory is created if needed. No secrets are ever written:
-    only the five listed keys are kept, and any field whose name
-    contains "key" or "token" is dropped.
+    "rate_limited_stop" | "blocked_free_only" |
+    "blocked_data_class"), error (str or None), usage (dict or
+    None), data_class (str or None — the data classification label
+    the call carried; FOUNDER OS F4, Gap 5). A "ts" (ISO-8601 UTC)
+    field is added. The file write is wrapped so logging can never
+    break a call, and the logs/ directory is created if needed. No
+    secrets are ever written: only the listed keys are kept, and
+    any field whose name contains "key" or "token" is dropped.
     """
     if not isinstance(record, dict):
         return
@@ -182,9 +193,11 @@ def log_call(record):
         lowered_key = str(key).lower()
         if "key" in lowered_key or "token" in lowered_key:
             continue  # never write a key/token field, whatever it holds
-        if key in ("provider", "model", "status", "error", "usage"):
+        if key in ("provider", "model", "status", "error", "usage",
+                   "data_class"):
             safe[key] = value
-    for key in ("provider", "model", "status", "error", "usage"):
+    for key in ("provider", "model", "status", "error", "usage",
+                "data_class"):
         safe.setdefault(key, None)
     safe["ts"] = datetime.now(timezone.utc).isoformat().replace(
         "+00:00", "Z")

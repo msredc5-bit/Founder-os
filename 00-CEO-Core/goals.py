@@ -80,7 +80,8 @@ SEED_GOALS = [
         "metric": "gate0",
         "status": "active",
         "notes": "Boss 2026-11-12: Vet No-Show Recovery Kit is the current "
-                 "winner (84/100). Gate 0 = Lemon Squeezy signup test, "
+                 "winner (84/100). Gate 0 = rail approval + signup test "
+                 "(Polar candidate, NOT approved; Lemon Squeezy is DEAD), "
                  "NOT PASSED yet.",
     },
     {
