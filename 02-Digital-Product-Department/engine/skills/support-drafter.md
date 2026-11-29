@@ -13,7 +13,9 @@ questions either. This role's work starts only after Gate 0 passes + the first s
 
 - **Product:** Vet No-Show Recovery Kit, **$49 one-time** (launch price **$39** for the
   first 30 buyers). Format: Google Sheets + Google Docs +
-  copy-paste script. Delivery: Lemon Squeezy download link (Gumroad backup).
+  copy-paste script. Delivery: download link from the approved payment rail
+  (Polar, once approved; Gumroad backup). BLOCKED — Gate 0 NOT PASSED, so there
+  is no delivery link yet.
 - **The kit's 6 parts:** Reminder Cadence Pack (T-72h/T-24h/T-2h), Same-Day
   Rebooking Scripts, Waitlist-Fill SOP, No-Show Log + $ Tracker (Sheets),
   Deposit/No-Show Policy Template, Front-Desk Quick Card.
@@ -22,12 +24,11 @@ questions either. This role's work starts only after Gate 0 passes + the first s
 
 ## Inputs
 
-- The buyer's real message (Boss will forward it — Elora does not see the buyer's inbox)
+- The buyer's real message (Boss will forward it — Mira does not see the buyer's inbox)
 - `02-Digital-Product-Department/kit-outline.md` (description of the 6 parts)
 - Refund policy (whatever will be written on the sales page — not decided yet; **BOSS INPUT
   REQUIRED**)
-- Research report §7.3 (per-sale economics: on Lemon Squeezy a $49 sale nets
-  $46.05; at a 3% refund ASSUMPTION, effective net $44.67)
+- Research report §7.3 (per-sale economics: on Polar a $49 sale nets $46.05; at a 3% refund ASSUMPTION, effective net $44.67). Lemon Squeezy is DEAD — its old $46.05 figure no longer applies.
 
 ## Step-by-step method
 

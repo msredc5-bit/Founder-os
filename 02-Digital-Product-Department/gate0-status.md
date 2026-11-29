@@ -1,46 +1,73 @@
-# Gate 0 — Lemon Squeezy Signup Test
+# Gate 0 — Payment Rail Approval + Signup Test
 
-**Status: NOT PASSED (2026-11-16)**
+**Status: NOT PASSED (2026-11-16; no rail approved; Lemon Squeezy DEAD; Polar candidate awaiting Boss's approval)**
 
-## What Gate 0 is
+> DRAFT — FOUNDER OS F7 re-definition (2026-11-28). This file is the
+> Gate 0 status record. It is the ONLY place that can record a pass.
 
-Before building the Vet Kit, first verify: whether signup + payout on
-Lemon Squeezy works from Bangladesh as an individual.
-New signups are triaged — they may be sent toward Stripe Managed Payments,
-where Bangladesh is excluded. So test first, then build.
+## What Gate 0 is now (F7 re-definition)
 
-## Boss's step (~15 min, $0)
+Gate 0 passes only when BOTH of these are true:
 
-1. Go to lemonsqueezy.com.
-2. Sign up as an individual (not MAINUDDIN LLC — the LLC is US-registered,
-   with no US bank, so individual is the right path).
-3. Look at the payout method — check whether BD bank payout is available.
-4. Report the result: pass / fail / what it said (a screenshot helps).
+1. **Boss approves a payment rail.** The rail is a DECISION-GATED
+   configuration (see `gate0.py`). No rail is approved today.
+2. **The signup/payout test is run on that approved rail** and the
+   store opens, the $49 product can be listed, and the payout country
+   shows as Bangladesh with Boss's own bank account connected.
 
-## Recording the result (Boss's job)
+Until both are true, the kit is DRAFT only: no listing, no sale, no
+delivery link, no launch. Every code path that would launch or sell
+fail-closes with `blocked-gate0`.
 
-- **Tell Elora in chat** — when Boss reports the result, Elora will update this file + the Chief
-  module's Gate 0 state. (The earlier dashboard artifact was deleted
-  2026-11-20 — the 3D dashboard is static, nothing can be written there).
-- Only if the top **Status line** of this file says PASSED will the Chief
-  treat Gate 0 as passed — otherwise fail-closed: NOT PASSED. The Chief's code
-  does not treat Gate 0 as passed on its own.
+## The dead rail — Lemon Squeezy is DEAD
 
-## Depending on the result
+Lemon Squeezy is DEAD (sign-ups closed 2026-11-16; payment processing
+stops 2027-03-31). Do not go to the Lemon Squeezy site — it is DEAD
+(sign-ups closed 2026-11-16). Never test it, never list on it, never
+send a buyer there. Any code or doc that still names Lemon Squeezy (DEAD) as a
+live rail is stale and must be fixed (see `scripts/check_gate0.py`
+check 9, which greps the live files for exactly this).
 
-- **Pass:** start the rest of Phase 2 — complete the PA list to 100, Gate 1
-  (check the cadence against AAHA/PetDesk), build the kit's 6 parts, store listing,
-  launch.
-- **Fail (triage/blocked):** test the backup rail — **Polar** (BD is on the seller/payout
-  list, Stripe Connect Express). If Polar also fails, **Gumroad**
-  (BD bank payout exists, must register as an individual).
-- **All rails closed:** product track fully KILLed — the kit will not be built, Boss will
-  be told. A product cannot be built with no way to receive money.
+## The candidate — Polar (verified, NOT approved)
 
-## True status (2026-11-16)
+Polar was VERIFIED 2026-11-26 as the replacement candidate:
 
-- Gate 0 NOT PASSED — the test has not happened.
-- What could still be done in Phase 2 (outside Gate 0, honest work): the kit
-  **blueprint** (`kit-outline.md` — the design, not the kit), PA list **39/100**
-  (verified), Products Chief module REAL.
-- The kit's 6 parts have not been built, sale 0, no launch — after Gate 0.
+- Starter plan: $0/month. Fee: 5% + $0.50 per sale — a $49 kit sale
+  costs $2.95 in fees and keeps $46.05 (non-US card +1.5% → $3.69).
+- Payout: Stripe Connect Express to Boss's OWN Bangladesh bank
+  account. Wise/Payoneer/Revolut virtual accounts will NOT work.
+- Account review can take up to 14 days; $10 minimum payout; 7-day
+  settlement delay for new orgs.
+
+**Activation is BLOCKED until Boss approves Polar.** Boss has not
+approved Polar (asked 2026-11-26, still unanswered). Do NOT sign up,
+do NOT create a Polar account, do NOT start the review. The signup
+test is Boss's own step, after his approval.
+
+## The backup — Gumroad
+
+Gumroad pays Bangladesh creators as an INDIVIDUAL, not as the LLC.
+Fee ~12.9% + $0.80 effective; $100 minimum payout. Backup only — it
+is not the candidate and is not approved either.
+
+## The test (once a rail is approved)
+
+Boss's steps, in order:
+
+1. Create the account on the approved rail.
+2. Add the $49 product (Vet No-Show Recovery Kit).
+3. Connect payout to his own Bangladesh bank account and confirm
+   Bangladesh shows as the payout country.
+4. Confirm the store opens and the product page loads.
+
+Once the rail is approved and the test is run, this file records a
+pass with a date and the evidence. Until then the status line above
+stays NOT PASSED.
+
+## History
+
+- 2026-11-16: the old Gate 0 test (2026-11-16) was the Lemon Squeezy signup test; it is DEAD and was never run. Gate 0 was NOT PASSED.
+- 2026-11-26: Polar VERIFIED as the replacement candidate. Boss's
+  approval still pending.
+- 2026-11-28 (F7): Gate 0 re-defined in code (`gate0.py`) with the rail
+  as a decision-gated configuration. Lemon Squeezy (DEAD) references removed from live Gate 0 code. Kit built as DRAFT (6/6 parts) without the rail.

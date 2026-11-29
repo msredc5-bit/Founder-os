@@ -53,10 +53,10 @@ _spec.loader.exec_module(tool_calling)
 # ---------------------------------------------------------------------------
 
 LAUNCH_CHECKLIST_DRAFT = [
-    "Gate 0 passed (does the Lemon Squeezy store open?) — still NOT PASSED",
-    "The kit's 6 parts built (Sheets + Docs + script) — not done yet",
+    "Gate 0 passed (does the approved rail's store open? Polar is the candidate, NOT approved) — still NOT PASSED",
+    "The kit's 6 parts built as DRAFT (kit/, 6/6) — not for sale until Gate 0 passes",
     "Cadence checked against AAHA/PetDesk guidance (Gate 1) — not done yet",
-    "Lemon Squeezy listing + Gumroad backup listing — not done yet",
+    "Approved-rail listing (Polar, once approved) + Gumroad backup listing — not done yet",
     "Sales page — Boss will review before launch",
     "Email 100 clinics, 25 a day (4 days) — email channel is now PAUSED",
 ]
@@ -105,14 +105,17 @@ tool_calling.HANDLERS["launch_kit"] = launch_kit
 REGISTRY = tool_calling.ToolRegistry.load_from_json(TOOLS_PATH)
 
 
-def call(name, args, approvals_path=None, calls_log_path=None, ledger_path=None):
+def call(name, args, context=None, approvals_path=None, calls_log_path=None,
+         ledger_path=None):
     """Makes one tool call — forwards to the shared core's call_tool.
 
-    If ledger_path is not given, the real default store/usage_ledger.json is used
+    context: {"agent": <agent key>} — forwarded to the core, which denies
+    unidentified callers (FOUNDER OS F10 default-deny). If ledger_path is
+    not given, the real default store/usage_ledger.json is used
     (a $0.00 receipt is written for every call); for a TEMP ledger the caller
     passes ledger_path."""
     return tool_calling.call_tool(
-        name, args, registry=REGISTRY,
+        name, args, context=context, registry=REGISTRY,
         approvals_path=approvals_path, calls_log_path=calls_log_path,
         ledger_path=ledger_path if ledger_path is not None else DEFAULT_LEDGER_PATH,
     )

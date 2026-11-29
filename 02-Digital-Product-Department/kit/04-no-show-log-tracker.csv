@@ -1,0 +1,11 @@
+date,client_name,pet_name,appointment_time,status,rebooked_date,visit_value_usd
+2026-11-02,Sample Client 01,Sample Pet 01,09:00,No-show,2026-11-05,200
+2026-11-03,Sample Client 02,Sample Pet 02,09:30,No-show,,200
+2026-11-04,Sample Client 03,Sample Pet 03,10:00,No-show,2026-11-06,200
+2026-11-05,Sample Client 04,Sample Pet 04,10:30,No-show,,200
+2026-11-06,Sample Client 05,Sample Pet 05,11:00,No-show,2026-11-09,200
+2026-11-09,Sample Client 06,Sample Pet 06,13:00,No-show,,200
+2026-11-10,Sample Client 07,Sample Pet 07,13:30,No-show,,200
+2026-11-11,Sample Client 08,Sample Pet 08,14:00,No-show,2026-11-13,200
+2026-11-12,Sample Client 09,Sample Pet 09,14:30,No-show,,200
+2026-11-13,Sample Client 10,Sample Pet 10,15:00,No-show,,200
