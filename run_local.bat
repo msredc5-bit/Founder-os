@@ -7,8 +7,10 @@ REM      them the dashboard still works and the brain stays mock. The key
 REM      VALUES are never printed here.
 REM   1) Runs sync_status.py - refreshes dashboards\status.json from the real files
 REM   2) Runs a local server in the dashboards folder (http://localhost:8765)
-REM   3) Opens the Founder Command Center in the browser
-REM   F2 batch 1 + Phase 3 batches 1-2 — the Founder Command Center is at
+REM   3) Opens the Talvenor HUD dashboard in the browser
+REM      (http://localhost:8765/ — the new dashboard with the globe,
+REM      Boss's order 2026-12-02).
+REM   The Founder Command Center is still one click away at
 REM   http://localhost:8765/command-center.html (21 live modules:
 REM   Founder Overview, Unified AI Chat, Voice Command, Personality
 REM   Switcher, Agent Team Roster, Main CEO Dashboard, Agency Dashboard,
@@ -56,9 +58,9 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
-echo [2/3] Starting local server - http://localhost:8765/command-center.html
+echo [2/3] Starting local server - http://localhost:8765/ (HUD dashboard)
 echo [3/3] Opening the browser...
-start "" "http://localhost:8765/command-center.html"
+start "" "http://localhost:8765/"
 echo.
 echo Server is running. To stop the dashboard, press Ctrl+C in this window.
 python -m http.server 8765 --bind 127.0.0.1 --directory dashboards

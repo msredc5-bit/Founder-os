@@ -20,13 +20,13 @@ windows the bat opened.
 
 `run_local.bat` still works for the dashboard only (no chat).
 
-### Step 1 — Opening the dashboard (3D)
+### Step 1 — Opening the dashboard (HUD)
 
 In the repo folder, **double-click `run_local.bat`**. It will do this by itself:
 
 1. `python scripts\sync_status.py` — refreshes the numbers from the real files (`dashboards\status.json`)
 2. Starts a local server — `http://localhost:8765`
-3. Opens the **3D Dashboard** in the browser
+3. Opens the **HUD dashboard** in the browser (the new dashboard with the globe; the 3D dashboard is still at http://localhost:8765/dashboard-3d.html and the Command Center at http://localhost:8765/command-center.html)
 
 To stop: **Ctrl+C** in the bat's window.
 

@@ -62,7 +62,7 @@ for that terminal; to make it permanent, write it in `.bashrc`/`.zshrc`.)
 50 requests/day. Once you buy $10 lifetime credit, it becomes 1,000/day.
 Limits are counted in requests, not tokens. Free models change (they come and go) —
 so keep more than one provider in the fallback chain, e.g.
-`["openrouter", "meta", "mock"]`.
+`["meta", "mock"]`.
 
 ## 4. Muse Spark — the production brain key (paid, PC only)
 

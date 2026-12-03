@@ -15,10 +15,14 @@ ports, no live LLM calls, no send/publish/spend/delete/deploy, $0):
   * scripts/app_health.py — exit codes 0/1/2 from real servers.
   * scripts/taskboard_server.py — GET /api/health + the localhost
     host guard.
-  * run_command_center.bat — starts both servers, 127.0.0.1 only;
-    run_local.bat byte-identical to the pre-build backup.
+  * run_command_center.bat — starts Ollama (local brain,
+    best-effort) + both servers, 127.0.0.1 only, opens the HUD
+    dashboard (index.html at http://localhost:8765/ — localhost,
+    not 127.0.0.1: the taskboard's CORS allows exactly that
+    origin, 2026-12-02 CORS fix); run_local.bat opens the HUD
+    at / too (dashboard-only, no taskboard — content assertions,
+    not byte-identity: Boss ordered the bat changed 2026-12-02).
 """
-import hashlib
 import json
 import os
 import re
@@ -44,13 +48,6 @@ sys.path.append(str(REPO_ROOT / "scripts"))
 import app_health  # noqa: E402
 import brain_interpret  # noqa: E402
 import chat_gateway  # noqa: E402
-
-BACKUP = Path.home() / "workspace" / "backups" \
-    / "command-center-app-before-2026-11-29"
-
-
-def _sha(path):
-    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
 def _slim_copy(src, dst):
@@ -369,7 +366,16 @@ def test_bat_starts_both_servers():
     assert "taskboard_server.py" in bat
     assert "http.server 8765" in bat
     assert "app_health.py" in bat
-    assert "command-center.html" in bat
+    # HUD dashboard (2026-12-02): the bat opens the HUD landing
+    # page at the root URL; the Command Center's 21 modules live
+    # at command-center.html, linked from it. localhost, NOT
+    # 127.0.0.1: the taskboard's CORS allows exactly the
+    # localhost:8765 origin (2026-12-02 CORS fix, verified in a
+    # real browser) — opening 127.0.0.1:8765 would show the
+    # dashboard as "Taskboard: not running".
+    assert 'start "" "http://localhost:8765/"' in bat
+    # One-click also starts Ollama (the local brain) when installed.
+    assert "ollama serve" in bat
 
 
 def test_bat_localhost_only():
@@ -381,12 +387,28 @@ def test_bat_localhost_only():
     assert "127.0.0.1:8766" in bat
 
 
-def test_run_local_bat_untouched():
-    assert (BACKUP / "run_local.bat").exists()
-    assert _sha(REPO_ROOT / "run_local.bat") == \
-        _sha(BACKUP / "run_local.bat")
+def test_run_local_bat_hud_content():
+    # Boss's order 2026-12-02: run_local.bat now opens the HUD at /
+    # instead of /command-center.html. The old byte-identical-to-
+    # backup guard deliberately broke by that order (renamed from
+    # test_run_local_bat_untouched), so this test asserts the
+    # intended content instead — mirroring
+    # scripts/check_command_center_app.py. It must still FAIL if
+    # the bat regresses: wrong URL, taskboard started, or
+    # command-center.html no longer mentioned (still reachable).
     text = (REPO_ROOT / "run_local.bat").read_text(encoding="utf-8")
+    # Opens the HUD at the root URL (localhost, per the CORS fix).
+    assert 'start "" "http://localhost:8765/"' in text
+    # Dashboard-only: states it does not run the taskboard.
     assert "Does not run the taskboard" in text
+    # Command Center still named as the reachable page.
+    assert "command-center.html" in text
+    # And the taskboard is really NOT started: no uncommented line
+    # may invoke taskboard_server.py (the REM line naming it as the
+    # manual alternative is fine).
+    live_lines = [ln for ln in text.splitlines()
+                  if not ln.strip().upper().startswith("REM")]
+    assert not any("taskboard_server.py" in ln for ln in live_lines)
 
 
 def test_taskboard_host_guard_refuses_other_binds():

@@ -10,9 +10,9 @@
     "test_data_only": true,
     "fallback_chain": [
       "ollama:qwen2.5-coder:1.5b",
-      "gemini:gemini-3.5-flash-lite",
-      "openrouter:openrouter/free"
+      "gemini:gemini-3.5-flash-lite"
     ],
+    "fallback_chain_note_2026_12_02": "OpenRouter removed from BOTH fallback chains (dev + production) on 2026-12-02, on Boss's 'do not use' order (2026-11-26; the key has a payment system behind it). Provider slot kept; no key touched. The Nov 26 live-proof chain in 'note' below is history, not current config.",
     "note": "Local development brain ONLY: free-tier models, test data only. Never production. Enable on Boss's PC only when testing with his own free-tier key. Ollama (local qwen2.5-coder:1.5b) is tried first when the server runs; without it, the chain falls back to Gemini/OpenRouter. LIVE PROOF (Boss's PC, 2026-11-26 04:13 Dhaka, screenshots): chain [ollama:qwen2.5-coder:1.5b, ollama:gemma4:12b, gemini:gemini-3.5-flash-lite, openrouter:openrouter/free] probed live — reply in 1.9s, tokens 83/23/106; second probe 2.7s at 06:03. This snapshot's brain stays mock; the proof is recorded here as a fact, not copied as config. gemma4:12b was removed from the chain in F1 (cannot run on an 8 GB PC — llama-server OOM crash, verified twice)."
   },
   "production_brain": {
@@ -70,7 +70,6 @@
     "website": "https://talvenorai.agency"
   },
   "fallback_chain": [
-    "openrouter",
     "meta",
     "mock"
   ],
