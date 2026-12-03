@@ -1,33 +1,57 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Talvenor OS — Dashboard (Local)</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.149.0/three.min.js"></script>
+<script src="vendor/three.min.js"></script>
 <style>
+  /* ---------- Talvenor 2026 design system: dark-first, glass chrome, bento ---------- */
+  :root {
+    --bg: #0A0A0B;
+    --navy: #0B1D33;
+    --teal: #14B8A6;
+    --cyan: #22D3EE;
+    --blue: #3B82F6;
+    --purple: #8B5CF6;
+    --amber: #F0B429;
+    --red: #F87171;
+    --green: #34D399;
+    --orange: #F97316;
+    --text: #F2F5F8;
+    --muted: #9FB0C3;
+    --line: rgba(255, 255, 255, .09);
+    --glass: linear-gradient(180deg, rgba(255, 255, 255, .055), rgba(255, 255, 255, .018));
+    --glass-strong: linear-gradient(180deg, rgba(11, 29, 51, .82), rgba(11, 29, 51, .58));
+    --radius: 18px;
+    --shadow: 0 18px 50px rgba(0, 0, 0, .45);
+  }
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: #0a0a0b; color: #e8ecf1; }
-  body.light { background: #f5f2ec; color: #1a2027; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--text);
+    background-image: radial-gradient(900px 480px at 88% -10%, rgba(20, 184, 166, .14), transparent 60%),
+      radial-gradient(820px 520px at -12% 0%, rgba(11, 29, 51, .95), transparent 62%),
+      radial-gradient(720px 520px at 50% 118%, rgba(59, 130, 246, .10), transparent 60%); }
+  body.light { background: #F4F6F8; color: #1A2027;
+    background-image: radial-gradient(900px 480px at 88% -10%, rgba(20, 184, 166, .10), transparent 60%),
+      radial-gradient(820px 520px at -12% 0%, rgba(11, 29, 51, .08), transparent 62%); }
   a { color: inherit; }
-  /* ---------- Sidebar (Founders OS style) ---------- */
-  #sidebar { position: fixed; left: 0; top: 0; bottom: 0; width: 232px; background: #0e0e10; border-right: 1px solid #1e1e22; padding: 18px 14px 14px; display: flex; flex-direction: column; z-index: 10; overflow-y: auto; }
-  body.light #sidebar { background: #fff; border-right-color: #e5ddd2; }
-  #logo { font-size: 20px; font-weight: 800; color: #fff; padding: 2px 8px 14px; letter-spacing: .2px; }
+  /* ---------- Sidebar: frosted glass chrome ---------- */
+  #sidebar { position: fixed; left: 0; top: 0; bottom: 0; width: 248px; background: var(--glass-strong); backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%); border-right: 1px solid var(--line); padding: 18px 14px 14px; display: flex; flex-direction: column; z-index: 10; overflow-y: auto; }
+  body.light #sidebar { background: linear-gradient(180deg, rgba(255, 255, 255, .82), rgba(255, 255, 255, .62)); border-right-color: rgba(11, 29, 51, .12); }
+  #logo { font-size: 21px; font-weight: 800; color: #fff; padding: 2px 8px 14px; letter-spacing: .2px; }
   body.light #logo { color: #0B1D33; }
   #logo span { color: #14B8A6; }
-  .nav-sec { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: #6b7280; padding: 14px 10px 6px; }
-  .nav-item { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; background: none; border: 0; color: #cbd5e1; font-size: 14px; padding: 8px 10px; border-radius: 8px; cursor: pointer; }
-  .nav-item:hover { background: #1a1a1e; }
+  .nav-sec { font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: #8fa3bd; padding: 16px 10px 6px; }
+  .nav-item { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; background: none; border: 1px solid transparent; color: #cbd5e1; font-size: 14px; padding: 9px 10px; border-radius: 10px; cursor: pointer; transition: background .15s, border-color .15s, transform .15s; }
+  .nav-item:hover { background: rgba(255, 255, 255, .06); border-color: var(--line); transform: translateX(2px); }
   body.light .nav-item { color: #374151; }
-  body.light .nav-item:hover { background: #f0ebe2; }
-  .nav-item.active { background: #1e1e24; color: #fff; font-weight: 600; }
-  body.light .nav-item.active { background: #e8e2d6; color: #0B1D33; }
+  body.light .nav-item:hover { background: rgba(11, 29, 51, .06); }
+  .nav-item.active { background: rgba(20, 184, 166, .16); border-color: rgba(20, 184, 166, .45); color: #fff; font-weight: 600; }
+  body.light .nav-item.active { background: rgba(20, 184, 166, .14); border-color: rgba(20, 184, 166, .5); color: #0B1D33; }
   .nav-item .ic { width: 18px; text-align: center; }
-  .nav-badge { margin-left: auto; background: #26262c; color: #d1d5db; font-size: 11px; font-weight: 700; border-radius: 999px; padding: 1px 8px; }
-  body.light .nav-badge { background: #e5e0d5; color: #4b5563; }
-  #side-foot { margin-top: auto; padding-top: 14px; border-top: 1px solid #1e1e22; }
-  body.light #side-foot { border-top-color: #e5ddd2; }
+  .nav-badge { margin-left: auto; background: rgba(255, 255, 255, .10); color: #d1d5db; font-size: 11px; font-weight: 700; border-radius: 999px; padding: 1px 8px; }
+  body.light .nav-badge { background: rgba(11, 29, 51, .08); color: #4b5563; }
+  #side-foot { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--line); }
   .toggle-row { display: flex; align-items: center; justify-content: space-between; font-size: 13px; color: #9ca3af; padding: 8px 10px; }
   .switch { position: relative; width: 38px; height: 22px; background: #26262c; border-radius: 999px; border: 0; cursor: pointer; }
   .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; background: #fff; border-radius: 50%; transition: left .15s; }
@@ -39,89 +63,99 @@
   body.light #user-card .nm { color: #0B1D33; }
   #user-card .ws { font-size: 11px; color: #6b7280; }
   /* ---------- Main ---------- */
-  #main { margin-left: 232px; min-height: 100vh; }
-  #topbar { display: flex; align-items: center; gap: 12px; padding: 14px 22px; border-bottom: 1px solid #1e1e22; position: sticky; top: 0; background: #0a0a0b; z-index: 5; }
-  body.light #topbar { background: #f5f2ec; border-bottom-color: #e5ddd2; }
-  #search { flex: 1; max-width: 520px; display: flex; align-items: center; gap: 8px; background: #141416; border: 1px solid #26262c; border-radius: 10px; padding: 8px 12px; }
-  body.light #search { background: #fff; border-color: #ddd5c6; }
+  #main { margin-left: 248px; min-height: 100vh; }
+  #topbar { display: flex; align-items: center; gap: 12px; padding: 14px 22px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: rgba(10, 10, 11, .55); backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%); z-index: 5; }
+  body.light #topbar { background: rgba(244, 246, 248, .72); border-bottom-color: rgba(11, 29, 51, .12); }
+  #search { flex: 1; max-width: 520px; display: flex; align-items: center; gap: 8px; background: var(--glass); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; }
+  body.light #search { background: rgba(255, 255, 255, .85); border-color: rgba(11, 29, 51, .14); }
   #search input { flex: 1; background: none; border: 0; outline: 0; color: #fff; font-size: 14px; }
   body.light #search input { color: #111; }
   #search input::placeholder { color: #6b7280; }
-  .top-chip { font-size: 12px; color: #9ca3af; background: #141416; border: 1px solid #26262c; border-radius: 999px; padding: 5px 11px; white-space: nowrap; }
-  body.light .top-chip { background: #fff; border-color: #ddd5c6; color: #4b5563; }
+  .top-chip { font-size: 12px; color: var(--muted); background: var(--glass); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; white-space: nowrap; }
+  body.light .top-chip { background: rgba(255, 255, 255, .85); border-color: rgba(11, 29, 51, .14); color: #4b5563; }
   .top-chip b { color: #fff; }
   body.light .top-chip b { color: #0B1D33; }
-  #content { padding: 22px 26px 30px; max-width: 1180px; }
-  #greet { font-size: 34px; font-weight: 800; margin: 6px 0 4px; color: #fff; letter-spacing: -.01em; }
+  #content { padding: 26px 28px 34px; max-width: 1220px; }
+  #greet { font-size: 38px; font-weight: 800; margin: 8px 0 6px; color: #fff; letter-spacing: -.015em; line-height: 1.1; }
   body.light #greet { color: #0B1D33; }
-  #greet-sub { font-size: 14px; color: #9ca3af; margin: 0 0 14px; }
+  #greet-sub { font-size: 15px; color: var(--muted); margin: 0 0 16px; }
   #greet-sub b { color: #e5e7eb; }
   body.light #greet-sub b { color: #111827; }
-  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
-  .btn { border: 1px solid #2a2a30; background: #17171a; color: #fff; border-radius: 10px; padding: 9px 16px; font-size: 14px; cursor: pointer; }
-  body.light .btn { background: #fff; color: #0B1D33; border-color: #ddd5c6; }
-  .btn.primary { background: #fff; color: #111; border-color: #fff; font-weight: 700; }
+  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+  .btn { border: 1px solid var(--line); background: var(--glass); color: #fff; border-radius: 12px; padding: 10px 18px; font-size: 14px; cursor: pointer; text-decoration: none; transition: border-color .15s, transform .15s, background .15s; }
+  .btn:hover { border-color: rgba(20, 184, 166, .6); transform: translateY(-1px); }
+  body.light .btn { background: rgba(255, 255, 255, .9); color: #0B1D33; border-color: rgba(11, 29, 51, .14); }
+  .btn.primary { background: linear-gradient(135deg, #14B8A6, #0EA5A0); color: #042f2e; border-color: transparent; font-weight: 700; }
   body.light .btn.primary { background: #0B1D33; color: #fff; border-color: #0B1D33; }
   .btn.teal { background: #14B8A6; border-color: #14B8A6; color: #042f2e; font-weight: 700; }
-  #strip { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
-  .pill { background: #141416; border: 1px solid #26262c; border-radius: 999px; padding: 5px 12px; font-size: 13px; color: #d1d5db; }
-  body.light .pill { background: #fff; border-color: #ddd5c6; color: #374151; }
-  .pill b { color: #fff; }
+  /* ---------- Bento strip: key numbers as tiles ---------- */
+  #strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+  .pill { display: flex; flex-direction: column; gap: 3px; background: var(--glass); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; font-size: 12px; letter-spacing: .02em; color: var(--muted); box-shadow: var(--shadow); }
+  body.light .pill { background: rgba(255, 255, 255, .9); border-color: rgba(11, 29, 51, .12); color: #4b5563; box-shadow: 0 10px 30px rgba(11, 29, 51, .08); }
+  .pill:first-child { grid-column: span 2; }
+  .pill b { color: #fff; font-size: 18px; letter-spacing: 0; }
   body.light .pill b { color: #0B1D33; }
-  .pill.ok b { color: #34d399; }
-  .pill.warn b { color: #f87171; }
-  .pill.hold b { color: #fbbf24; }
+  .pill.ok { border-left: 3px solid var(--green); }
+  .pill.ok b { color: var(--green); }
+  .pill.warn { border-left: 3px solid var(--red); }
+  .pill.warn b { color: var(--red); }
+  .pill.hold { border-left: 3px solid var(--amber); }
+  .pill.hold b { color: var(--amber); }
   .honest { font-size: 13px; color: #f0b429; margin: 0 0 14px; }
-  .snap-banner { display: block; margin: 14px 0 0; padding: 12px 16px; background: #450a0a; border: 1px solid #7f1d1d; border-radius: 10px; font-size: 14px; color: #fecaca; }
+  .snap-banner { margin: 14px 0 0; padding: 12px 16px; background: #450a0a; border: 1px solid #7f1d1d; border-radius: 10px; font-size: 14px; color: #fecaca; }
+  #snapshot-banner[hidden] { display: none; }
   a.nav-item { text-decoration: none; }
-  /* ---------- JARVIS CORE panel ---------- */
-  #core-panel { background: #101013; border: 1px solid #232328; border-radius: 16px; overflow: hidden; margin-bottom: 18px; }
-  body.light #core-panel { background: #111827; border-color: #111827; }
-  #core-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px 0; }
-  #core-head .t { font-size: 11px; letter-spacing: .14em; color: #8b8b93; font-weight: 700; }
+  /* ---------- World panel ---------- */
+  #core-panel { background: var(--glass); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; margin-bottom: 20px; box-shadow: var(--shadow); }
+  body.light #core-panel { background: rgba(255, 255, 255, .92); border-color: rgba(11, 29, 51, .12); }
+  #core-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 18px 0; }
+  #core-head .t { font-size: 11px; letter-spacing: .16em; color: var(--muted); font-weight: 700; }
   #core-head .st { font-size: 12px; color: #fbbf24; font-weight: 700; }
   #core-head .st .dot { color: #f59e0b; }
-  .fit-btn { background: #1b1b20; border: 1px solid #2c2c33; color: #d1d5db; border-radius: 8px; padding: 5px 12px; font-size: 12px; cursor: pointer; }
+  .fit-btn { background: var(--glass); border: 1px solid var(--line); color: #d1d5db; border-radius: 10px; padding: 6px 13px; font-size: 12px; cursor: pointer; }
   .fit-btn:hover { border-color: #14B8A6; }
+  body.light .fit-btn { background: rgba(255, 255, 255, .9); color: #0B1D33; border-color: rgba(11, 29, 51, .16); }
   #scene-wrap { position: relative; }
-  #scene { width: 100%; height: 520px; display: block; touch-action: none; cursor: grab; }
+  #scene { width: 100%; height: 560px; display: block; touch-action: none; cursor: grab; }
   #scene:active { cursor: grabbing; }
-  #scene-hint { position: absolute; left: 14px; bottom: 12px; font-size: 12px; color: #9ca3af; background: rgba(10,10,11,.72); padding: 4px 9px; border-radius: 6px; }
-  #core-foot { display: flex; justify-content: space-between; padding: 0 16px 12px; font-size: 11px; letter-spacing: .12em; color: #8b8b93; font-weight: 700; }
-  #node-chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px 14px; }
-  .chip { background: #1b1b20; border: 1px solid #2c2c33; color: #d1d5db; border-radius: 999px; padding: 6px 13px; font-size: 13px; cursor: pointer; }
-  body.light .chip { background: #1f2937; border-color: #1f2937; color: #e5e7eb; }
-  .chip:hover { border-color: #14B8A6; }
+  #scene-hint { position: absolute; left: 14px; bottom: 12px; font-size: 12px; color: #d1d5db; background: rgba(7, 9, 13, .72); backdrop-filter: blur(8px); padding: 5px 10px; border-radius: 8px; border: 1px solid var(--line); }
+  #core-foot { display: flex; justify-content: space-between; gap: 12px; padding: 0 18px 12px; font-size: 11px; letter-spacing: .12em; color: var(--muted); font-weight: 700; }
+  #node-chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 18px 16px; }
+  .chip { background: var(--glass); border: 1px solid var(--line); color: #d1d5db; border-radius: 999px; padding: 7px 14px; font-size: 13px; cursor: pointer; transition: border-color .15s, transform .15s; }
+  body.light .chip { background: rgba(255, 255, 255, .9); border-color: rgba(11, 29, 51, .16); color: #1f2937; }
+  .chip:hover { border-color: #14B8A6; transform: translateY(-1px); }
   .chip.sel { background: #14B8A6; border-color: #14B8A6; color: #042f2e; font-weight: 700; }
-  #ask-bar { display: flex; align-items: center; gap: 10px; padding: 2px 16px 16px; flex-wrap: wrap; }
-  .ask-mic { width: 38px; height: 38px; border-radius: 50%; border: 1px solid #2c2c33; background: #1b1b20; font-size: 17px; cursor: pointer; flex-shrink: 0; }
+  #ask-bar { display: flex; align-items: center; gap: 10px; padding: 2px 18px 18px; flex-wrap: wrap; }
+  .ask-mic { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); background: var(--glass); font-size: 17px; cursor: pointer; flex-shrink: 0; }
   .ask-mic:hover { border-color: #14B8A6; }
   .ask-chips { display: flex; gap: 8px; flex-wrap: wrap; }
-  .ask-chips button { background: #1b1b20; border: 1px solid #2c2c33; color: #d1d5db; border-radius: 999px; padding: 6px 13px; font-size: 13px; cursor: pointer; }
+  .ask-chips button { background: var(--glass); border: 1px solid var(--line); color: #d1d5db; border-radius: 999px; padding: 6px 13px; font-size: 13px; cursor: pointer; }
   .ask-chips button:hover { border-color: #14B8A6; }
-  body.light .ask-chips button, body.light .ask-mic { background: #1f2937; border-color: #1f2937; color: #e5e7eb; }
+  body.light .ask-chips button, body.light .ask-mic { background: rgba(255, 255, 255, .9); border-color: rgba(11, 29, 51, .16); color: #1f2937; }
   .ask-hint { font-size: 12px; color: #6b7280; }
-  #lib-warn { display: none; margin: 12px 16px 0; padding: 10px 14px; background: #450a0a; border: 1px solid #7f1d1d; border-radius: 10px; font-size: 13px; color: #fecaca; }
+  #lib-warn { display: none; margin: 12px 18px 0; padding: 10px 14px; background: #450a0a; border: 1px solid #7f1d1d; border-radius: 10px; font-size: 13px; color: #fecaca; }
   /* ---------- Detail ---------- */
-  #detail { background: #101013; border: 1px solid #232328; border-radius: 16px; padding: 18px 20px; margin-bottom: 18px; }
-  body.light #detail { background: #fff; border-color: #e5ddd2; }
-  #detail h2 { margin: 2px 0 8px; font-size: 19px; color: #fff; }
+  #detail { background: var(--glass); border: 1px solid var(--line); border-radius: 20px; padding: 20px 22px; margin-bottom: 20px; box-shadow: var(--shadow); }
+  body.light #detail { background: rgba(255, 255, 255, .92); border-color: rgba(11, 29, 51, .12); }
+  #detail h2 { margin: 2px 0 8px; font-size: 21px; color: #fff; }
   body.light #detail h2 { color: #0B1D33; }
-  #detail p, #detail li { font-size: 14px; line-height: 1.6; color: #cbd5e1; }
+  #detail p, #detail li { font-size: 14px; line-height: 1.65; color: #cbd5e1; }
   body.light #detail p, body.light #detail li { color: #374151; }
   #detail ul { padding-left: 18px; }
-  .tag { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 999px; margin-right: 6px; background: #1f2937; color: #9ca3af; }
-  code { background: #1b1b20; border: 1px solid #2c2c33; border-radius: 6px; padding: 2px 6px; font-size: 13px; color: #a5f3fc; }
-  body.light code { background: #f0ebe2; border-color: #ddd5c6; color: #0e7490; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; margin-right: 6px; background: rgba(20, 184, 166, .16); color: #5eead4; }
+  code { background: rgba(255, 255, 255, .07); border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px; font-size: 13px; color: #a5f3fc; }
+  body.light code { background: rgba(11, 29, 51, .06); border-color: rgba(11, 29, 51, .14); color: #0e7490; }
   footer { font-size: 12px; color: #64748b; padding: 4px 2px 10px; }
   @media (max-width: 900px) {
-    #sidebar { position: static; width: 100%; flex-direction: row; flex-wrap: wrap; align-items: center; padding: 10px; border-right: 0; border-bottom: 1px solid #1e1e22; }
+    #sidebar { position: static; width: 100%; flex-direction: row; flex-wrap: wrap; align-items: center; padding: 10px; border-right: 0; border-bottom: 1px solid var(--line); }
     #logo { padding: 6px 10px; }
     .nav-sec, #side-foot { display: none; }
     .nav-item { width: auto; }
     #main { margin-left: 0; }
-    #greet { font-size: 26px; }
-    #scene { height: 420px; }
+    #greet { font-size: 28px; }
+    #strip { grid-template-columns: repeat(2, 1fr); }
+    .pill:first-child { grid-column: span 2; }
+    #scene { height: 440px; }
   }
 </style>
 </head>
@@ -170,13 +204,14 @@
       <button class="btn primary" id="btn-talk">🎙️ Talk to Jarvis</button>
       <button class="btn" id="btn-ask">Ask a question</button>
       <button class="btn" id="btn-refresh">Refresh</button>
+      <a class="btn teal" href="command-center.html">⌘ Open Command Center</a>
     </div>
     <p class="honest">⚠️ <b>Visualization — this page does not run the office.</b> The real work is done by <code>run_office.py</code>. The brain is still <b>mock</b> — thinking is DRAFT. Nothing is claimed live.</p>
     <div id="strip">Loading…</div>
 
     <div id="core-panel">
-      <div id="core-head"><span class="t">JARVIS CORE</span><span class="st"><span class="dot">●</span> CORE — mock brain · voice REAL</span><button class="fit-btn" id="fit-btn">◎ Fit</button></div>
-      <div id="lib-warn">The 3D library (Three.js) did not load — internet is needed. The node buttons and details below will still work.</div>
+      <div id="core-head"><span class="t">TALVENOR WORLD — LIVE MAP</span><span class="st"><span class="dot">●</span> WORLD — mock brain · voice REAL</span><button class="fit-btn" id="fit-btn">◎ Fit</button></div>
+      <div id="lib-warn">The 3D library (vendor/three.min.js) did not load — the file may be missing. The node buttons and details below will still work.</div>
       <div id="scene-wrap">
         <canvas id="scene"></canvas>
         <div id="scene-hint">Drag = rotate in a circle · whichever way you rotate, that side shows · Scroll = zoom</div>
@@ -196,7 +231,7 @@
       </div>
     </div>
 
-    <div id="detail"><h2>👆 Click a node</h2><p>This is now a <b>sphere</b> — Main CEO Bot core in the middle, Jarvis on top, three offices on three sides — Agency, Vet Kit, Content. Rotate in a circle: whichever way you rotate, that side comes to the front. Clicking a node shows its real state here.</p></div>
+    <div id="detail"><h2>👆 Click a building</h2><p>This is now a <b>small 3D world</b> — the Main CEO Bot HQ in the middle, Jarvis above it, three department buildings around it — Agency, Vet Kit, Content. Drag to orbit: whichever way you rotate, that side comes to the front. Clicking a building shows its real state here.</p></div>
 
     <footer id="foot">Talvenor Master OS · LOCAL dashboard · repo: talvenor-master-os · status: —</footer>
   </div>
@@ -389,8 +424,9 @@ function makeLabel(text, color) {
   g.textAlign = "center"; g.textBaseline = "middle";
   g.fillText(text, 256, 58);
   const tex = new THREE.CanvasTexture(c);
-  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
-  sp.scale.set(4.2, 0.92, 1);
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, depthTest: false }));
+  sp.scale.set(5.4, 1.18, 1);
+  sp.renderOrder = 10;
   return sp;
 }
 
@@ -405,7 +441,7 @@ function initGraph() {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x07090d);
-  scene.fog = new THREE.Fog(0x07090d, 26, 60);
+  scene.fog = new THREE.Fog(0x07090d, 42, 95);
   const camera = new THREE.PerspectiveCamera(50, 2, 0.1, 150);
   camera.position.set(0, 7, 21);
 
@@ -423,133 +459,158 @@ function initGraph() {
   const labelSprites = [];
   const edges = [];
 
-  function node(key, name, color, r, x, y, z, label, labelColor, seg) {
+  // A building in the world: a glass box with a white edge outline + a label.
+  function building(key, name, color, w, h, d, x, z, label, labelColor) {
     const m = new THREE.Mesh(
-      new THREE.SphereGeometry(r, seg || 24, seg || 24),
-      new THREE.MeshStandardMaterial({ color, roughness: 0.3, metalness: 0.3, emissive: color, emissiveIntensity: 0.55, transparent: true })
+      new THREE.BoxGeometry(w, h, d),
+      new THREE.MeshStandardMaterial({ color, roughness: 0.55, metalness: 0.25, emissive: color, emissiveIntensity: 0.12, transparent: true })
     );
-    m.position.set(x, y, z);
-    m.userData = { key, name, baseY: y };
+    m.position.set(x, h / 2, z);
+    m.userData = { key, name, baseY: h / 2, ringR: Math.max(w, d) * 0.75 };
     world.add(m); pickables.push(m);
     nodeMeshes.push({ mesh: m, key, name: name.toLowerCase() });
+    const eg = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.28 }));
+    eg.position.copy(m.position); world.add(eg);
     if (label) {
       const sp = makeLabel(label, labelColor || "#ffffff");
-      sp.position.set(x, y + r + 0.9, z);
+      sp.position.set(x, h + 1.2, z);
       world.add(sp);
       labelSprites.push({ sprite: sp, mesh: m });
     }
     return m;
   }
-  function star(x, y, z, r, color, opacity) {
-    const m = new THREE.Mesh(
-      new THREE.SphereGeometry(r, 8, 8),
-      new THREE.MeshStandardMaterial({ color, roughness: 0.5, metalness: 0.1, emissive: color, emissiveIntensity: 0.4, transparent: true, opacity })
-    );
-    m.position.set(x, y, z);
-    m.userData = { key: "", name: "", baseY: y };
-    world.add(m);
-    return m;
+  // Worker cubes around a department building (click one → its department).
+  function workers(key, names, color, cx, cz, anchor) {
+    const rand = seededRand(Math.abs(cx * 13 + cz * 7) + 5);
+    return names.map((n, i) => {
+      const a = (i / names.length) * Math.PI * 2 + rand() * 0.5;
+      const r = 4.2 + rand() * 1.4;
+      const x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r;
+      const m = new THREE.Mesh(
+        new THREE.BoxGeometry(0.55, 0.55, 0.55),
+        new THREE.MeshStandardMaterial({ color, roughness: 0.6, metalness: 0.2, emissive: color, emissiveIntensity: 0.3, transparent: true })
+      );
+      m.position.set(x, 0.28, z);
+      m.userData = { key, name: n, baseY: 0.28, ringR: 0.9 };
+      world.add(m); pickables.push(m);
+      nodeMeshes.push({ mesh: m, key, name: n.toLowerCase() });
+      edge(anchor, m);
+      return m;
+    });
   }
   function edge(a, b) { edges.push(a.position.x, a.position.y, a.position.z, b.position.x, b.position.y, b.position.z); }
 
-  function dirFromAngles(azDeg, elDeg) {
-    const az = azDeg * Math.PI / 180, el = elDeg * Math.PI / 180;
-    return new THREE.Vector3(Math.cos(el) * Math.cos(az), Math.sin(el), Math.cos(el) * Math.sin(az));
-  }
-  function inCone(d, coneDeg, rand) {
-    const cone = coneDeg * Math.PI / 180;
-    const up = Math.abs(d.y) < 0.9 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(1, 0, 0);
-    const u = new THREE.Vector3().crossVectors(d, up).normalize();
-    const v = new THREE.Vector3().crossVectors(d, u).normalize();
-    const a = rand() * Math.PI * 2;
-    const t = (0.25 + rand() * 0.75) * cone;
-    const off = new THREE.Vector3().addScaledVector(u, Math.cos(a) * Math.sin(t)).addScaledVector(v, Math.sin(a) * Math.sin(t));
-    return new THREE.Vector3().copy(d).multiplyScalar(Math.cos(t)).add(off).normalize();
-  }
+  // Ground: the Talvenor campus (a flat navy plot with a faint grid)
+  const ground = new THREE.Mesh(
+    new THREE.PlaneGeometry(46, 32),
+    new THREE.MeshStandardMaterial({ color: 0x0b1d33, roughness: 0.95, metalness: 0 })
+  );
+  ground.rotation.x = -Math.PI / 2; ground.position.y = 0; world.add(ground);
+  const grid = new THREE.GridHelper(46, 23, 0x1e3a5f, 0x12233d);
+  grid.position.y = 0.02; grid.material.transparent = true; grid.material.opacity = 0.45; world.add(grid);
+  // Roads: two dark strips crossing the campus
+  const roadMat = new THREE.MeshStandardMaterial({ color: 0x07090d, roughness: 1 });
+  const roadX = new THREE.Mesh(new THREE.PlaneGeometry(46, 2.4), roadMat);
+  roadX.rotation.x = -Math.PI / 2; roadX.position.set(0, 0.04, 0); world.add(roadX);
+  const roadZ = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 32), roadMat);
+  roadZ.rotation.x = -Math.PI / 2; roadZ.position.set(-5, 0.04, 0); world.add(roadZ);
 
-  // Core: CEO Bot in the middle, Jarvis on top (north pole), Gate ring on the equator
-  const jarvis = node("jarvis", "Jarvis", 0xf0b429, 0.85, 0, 6.4, 0, "Jarvis — voice · REAL", "#fde68a");
-  const ceo = node("ceo", "Main CEO Bot", 0x14b8a6, 1.25, 0, 0.6, 0, "Main CEO Bot — mock", "#5eead4");
-  edge(jarvis, ceo);
+  // HQ — Main CEO Bot tower in the middle, on a podium, with a teal beacon
+  const ceo = building("ceo", "Main CEO Bot", 0x12395e, 5, 9, 5, 0, 0, "Main CEO Bot — mock", "#5eead4");
+  const podium = new THREE.Mesh(
+    new THREE.BoxGeometry(7.5, 0.8, 7.5),
+    new THREE.MeshStandardMaterial({ color: 0x0e2547, roughness: 0.8, metalness: 0.1 })
+  );
+  podium.position.set(0, 0.4, 0); world.add(podium);
+  const beacon = new THREE.Mesh(
+    new THREE.SphereGeometry(0.35, 16, 16),
+    new THREE.MeshStandardMaterial({ color: 0x14b8a6, emissive: 0x14b8a6, emissiveIntensity: 1.4 })
+  );
+  beacon.position.set(0, 9.7, 0); world.add(beacon);
+
+  // Jarvis — golden orb floating above HQ
+  const jarvis = new THREE.Mesh(
+    new THREE.SphereGeometry(0.9, 24, 24),
+    new THREE.MeshStandardMaterial({ color: 0xf0b429, roughness: 0.3, metalness: 0.3, emissive: 0xf0b429, emissiveIntensity: 0.5, transparent: true })
+  );
+  jarvis.position.set(0, 12, 0);
+  jarvis.userData = { key: "jarvis", name: "Jarvis", baseY: 12, ringR: 1.4 };
+  world.add(jarvis); pickables.push(jarvis);
+  nodeMeshes.push({ mesh: jarvis, key: "jarvis", name: "jarvis" });
+  const jLabel = makeLabel("Jarvis — voice · REAL", "#fde68a");
+  jLabel.position.set(0, 13.5, 0); world.add(jLabel);
+  labelSprites.push({ sprite: jLabel, mesh: jarvis });
+  edge(ceo, jarvis);
+
+  // Approval Gate — a glowing ring around the HQ
   const gate = new THREE.Mesh(
-    new THREE.TorusGeometry(2.7, 0.09, 16, 90),
+    new THREE.TorusGeometry(4.6, 0.1, 12, 80),
     new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.3, metalness: 0.4, emissive: 0x38bdf8, emissiveIntensity: 0.55, transparent: true })
   );
-  gate.rotation.x = Math.PI / 2; gate.position.copy(CENTER);
-  gate.userData = { key: "gate", name: "Approval Gate", baseY: 0.6 };
+  gate.rotation.x = Math.PI / 2; gate.position.set(0, 0.15, 0);
+  gate.userData = { key: "gate", name: "Approval Gate", baseY: 0.15, ringR: 4.6 };
   world.add(gate); pickables.push(gate);
   nodeMeshes.push({ mesh: gate, key: "gate", name: "approval gate" });
   const gLabel = makeLabel("Approval Gate — ON", "#7dd3fc");
-  gLabel.position.set(0, -1.6, 3.6); world.add(gLabel);
+  gLabel.position.set(0, 1.1, 5.8); world.add(gLabel);
   labelSprites.push({ sprite: gLabel, mesh: gate });
 
-  // Three offices in three directions (120° azimuth each)
-  function cluster(chiefKey, chiefName, chiefColor, azDeg, elDeg, members, memberColor, memberR, label, labelColor) {
-    const d = dirFromAngles(azDeg, elDeg);
-    const chiefPos = d.clone().multiplyScalar(6.5).add(CENTER);
-    const chief = node(chiefKey, chiefName, chiefColor, 0.55, chiefPos.x, chiefPos.y, chiefPos.z, label, labelColor);
-    edge(ceo, chief);
-    const rand = seededRand(azDeg * 7 + 13);
-    const mems = [];
-    members.forEach((mName) => {
-      const md = inCone(d, 42, rand);
-      const rr = 8.3 + rand() * 1.4;
-      const p = md.multiplyScalar(rr).add(CENTER);
-      const m = node(chiefKey, mName, memberColor, memberR, p.x, p.y, p.z, null);
-      edge(chief, m);
-      mems.push(m);
-    });
-    return { chief, members: mems, dir: d };
+  // Three department buildings around the HQ
+  const agency = building("agency", "Agency Chief", 0x3b82f6, 4.5, 5.5, 4.5, -10, 5, "Agency · MAIN", "#93c5fd");
+  const products = building("products", "Products Chief", 0xea580c, 4.5, 4.5, 4.5, 10, 5, "Vet Kit · Gate 0 ✕", "#fdba74");
+  const content = building("content", "Content Chief", 0x22c55e, 4.5, 4, 4.5, 0, -9, "Content · upload OFF", "#86efac");
+  edge(ceo, agency); edge(ceo, products); edge(ceo, content);
+  edge(agency, products); edge(agency, content); edge(products, content);
+  // Worker cubes around each department
+  workers("agency", AGENCY_WORKERS.concat(AGENCY_AGENTS), 0x60a5fa, -10, 5, agency);
+  workers("products", PRODUCT_STAFF, 0xfb923c, 10, 5, products);
+  workers("content", CONTENT_WORKERS.concat(CONTENT_AGENTS), 0x4ade80, 0, -9, content);
+
+  // Call tower with pulsing rings (Sophia answers here)
+  const calls = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.35, 0.55, 8, 12),
+    new THREE.MeshStandardMaterial({ color: 0x0e7490, roughness: 0.4, metalness: 0.5, emissive: 0x14b8a6, emissiveIntensity: 0.35, transparent: true })
+  );
+  calls.position.set(14, 4, -5);
+  calls.userData = { key: "calls", name: "Calls", baseY: 4, ringR: 1.2 };
+  world.add(calls); pickables.push(calls);
+  nodeMeshes.push({ mesh: calls, key: "calls", name: "calls" });
+  const cLabel = makeLabel("Calls · Sophia", "#6ee7b7");
+  cLabel.position.set(14, 9.4, -5); world.add(cLabel);
+  labelSprites.push({ sprite: cLabel, mesh: calls });
+  const callTip = new THREE.Mesh(
+    new THREE.SphereGeometry(0.45, 16, 16),
+    new THREE.MeshStandardMaterial({ color: 0x14b8a6, emissive: 0x14b8a6, emissiveIntensity: 1.4 })
+  );
+  callTip.position.set(14, 8.4, -5); world.add(callTip);
+  const pulses = [];
+  for (let i = 0; i < 3; i++) {
+    const ring = new THREE.Mesh(
+      new THREE.TorusGeometry(1, 0.07, 8, 48),
+      new THREE.MeshBasicMaterial({ color: 0x14b8a6, transparent: true, opacity: 0.6 })
+    );
+    ring.rotation.x = Math.PI / 2; ring.position.set(14, 0.12, -5); world.add(ring);
+    pulses.push({ mesh: ring, off: i / 3 });
   }
-  const agency = cluster("agency", "Agency Chief", 0x3b82f6, 10, 8, AGENCY_WORKERS.concat(AGENCY_AGENTS), 0x60a5fa, 0.2, "Agency · MAIN", "#93c5fd");
-  const products = cluster("products", "Products Chief", 0xea580c, 130, 5, PRODUCT_STAFF, 0xfb923c, 0.2, "Vet Kit · Gate 0 ✕", "#fdba74");
-  const content = cluster("content", "Content Chief", 0x22c55e, 250, 10, CONTENT_WORKERS.concat(CONTENT_AGENTS), 0x4ade80, 0.2, "Content · upload OFF", "#86efac");
 
-  // Cross-cluster chord (a line through the sphere)
-  edge(agency.chief, products.chief);
-  edge(agency.chief, content.chief);
-  edge(products.chief, content.chief);
-  edge(agency.members[1], content.members[1]);
-  edge(agency.members[3], products.members[2]);
-  edge(content.members[0], products.members[0]);
-  edge(agency.members[8], content.members[4]);
+  // Kiosks around the campus (kept clear of the worker rings)
+  const leads = building("leads", "Leads", 0xeab308, 2.2, 2.4, 2.2, -14, -5, "Leads", "#fde047");
+  const emails = building("emails", "Emails", 0xe5e7eb, 2.2, 2, 2.2, 17, 9, "Emails · PAUSED", "#f3f4f6");
+  const approvals = building("approvals", "Approvals", 0xec4899, 2.2, 2.8, 2.2, -16, 10, "Approvals · 0", "#f9a8d4");
+  const gate0 = building("gate0", "Gate 0", 0xef4444, 2.2, 2.2, 2.2, -8, -13, "Gate 0 ✕", "#fca5a5");
+  const revenue = building("revenue", "Revenue", 0x8b5cf6, 2.2, 2.2, 2.2, 7, -12, "Revenue · $0", "#c4b5fd");
+  edge(agency, leads); edge(agency, emails); edge(gate, approvals); edge(products, gate0); edge(products, revenue);
 
-  // Task dots: 3 small nodes around each worker (on the sphere's surface)
-  const rand = seededRand(42);
-  const allMembers = agency.members.concat(products.members, content.members);
-  allMembers.forEach((m, i) => {
-    for (let d = 0; d < 3; d++) {
-      const off = new THREE.Vector3(rand() - 0.5, rand() - 0.5, rand() - 0.5).normalize().multiplyScalar(0.7 + rand() * 0.5);
-      const p = m.position.clone().add(off);
-      const dot = node(m.userData.key, m.userData.name + " task",
-        DOT_COLORS[(i + d) % DOT_COLORS.length],
-        0.08 + rand() * 0.05, p.x, p.y, p.z, null, null, 10);
-      edge(m, dot);
-    }
+  // A few trees at the corners, for life
+  const treeRand = seededRand(11);
+  [[-19, -12], [19, 12], [-19, 12], [19, -12], [-19, 0], [19, 0]].forEach(([tx, tz]) => {
+    const h = 1.6 + treeRand() * 0.8;
+    const tree = new THREE.Mesh(
+      new THREE.ConeGeometry(0.7, h, 8),
+      new THREE.MeshStandardMaterial({ color: 0x166534, roughness: 0.9, emissive: 0x166534, emissiveIntensity: 0.25 })
+    );
+    tree.position.set(tx, h / 2, tz); world.add(tree);
   });
-
-  // Background stars — a distant sphere shell
-  const rand2 = seededRand(7);
-  for (let i = 0; i < 42; i++) {
-    const a = rand2() * Math.PI * 2;
-    const b = Math.acos(rand2() * 2 - 1);
-    const rr = 17 + rand2() * 6;
-    star(Math.sin(b) * Math.cos(a) * rr, Math.cos(b) * rr * 0.7 + 0.6, Math.sin(b) * Math.sin(a) * rr,
-      0.04 + rand2() * 0.04, rand2() > 0.5 ? 0xe5e7eb : 0x9ca3af, 0.35 + rand2() * 0.25);
-  }
-
-  // Satellites — in many directions on the sphere
-  function satellite(key, name, color, azDeg, elDeg, r, label, labelColor) {
-    const d = dirFromAngles(azDeg, elDeg);
-    const p = d.multiplyScalar(10.6).add(CENTER);
-    return node(key, name, color, r, p.x, p.y, p.z, label, labelColor);
-  }
-  const leads = satellite("leads", "Leads", 0xeab308, 55, 18, 0.5, "Leads", "#fde047"); edge(agency.chief, leads);
-  const calls = satellite("calls", "Calls", 0x34d399, 310, 20, 0.5, "Calls · Sophia", "#6ee7b7"); edge(agency.chief, calls);
-  const emails = satellite("emails", "Emails", 0xe5e7eb, 175, -14, 0.45, "Emails · PAUSED", "#f3f4f6"); edge(agency.chief, emails);
-  const approvals = satellite("approvals", "Approvals", 0xec4899, 205, -10, 0.45, "Approvals · 0", "#f9a8d4"); edge(gate, approvals);
-  const gate0 = satellite("gate0", "Gate 0", 0xef4444, 90, -42, 0.5, "Gate 0 ✕", "#fca5a5"); edge(products.chief, gate0);
-  const revenue = satellite("revenue", "Revenue", 0x8b5cf6, 285, 48, 0.5, "Revenue · $0", "#c4b5fd"); edge(products.chief, revenue);
 
   // Edges as one line set
   const edgeGeo = new THREE.BufferGeometry();
@@ -573,10 +634,9 @@ function initGraph() {
       selected = hit;
       selRing.visible = true;
       hit.mesh.getWorldPosition(tmpV);
-      selRing.position.copy(tmpV);
-      const r = hit.mesh.geometry && hit.mesh.geometry.parameters ? hit.mesh.geometry.parameters.radius || 0.5 : 0.5;
-      selRing.scale.setScalar(Math.max(1, r + 0.45));
-      selRing.lookAt(camera.position);
+      selRing.position.set(tmpV.x, 0.12, tmpV.z);
+      selRing.scale.setScalar(Math.max(1, (hit.mesh.userData.ringR || 0.5) + 0.45));
+      selRing.rotation.set(-Math.PI / 2, 0, 0);
     },
     highlight(q) {
       if (!q) { nodeMeshes.forEach(n => { n.mesh.material.opacity = 1; }); return nodeMeshes.length; }
@@ -588,11 +648,11 @@ function initGraph() {
       });
       return count;
     },
-    resetView() { targetRotY = 0.4; targetRotX = 0.15; targetDist = 21; }
+    resetView() { targetRotY = 0.6; targetRotX = 0.5; targetDist = 40; }
   };
 
   // Orbit: drag rotates, wheel zooms
-  let targetRotY = 0.4, targetRotX = 0.15, targetDist = 21;
+  let targetRotY = 0.6, targetRotX = 0.5, targetDist = 40;
   let rotY = targetRotY, rotX = targetRotX, dist = targetDist;
   let dragging = false, px = 0, py = 0;
   canvas.addEventListener("pointerdown", e => { dragging = true; px = e.clientX; py = e.clientY; canvas.setPointerCapture(e.pointerId); });
@@ -600,10 +660,10 @@ function initGraph() {
   canvas.addEventListener("pointermove", e => {
     if (!dragging) return;
     targetRotY += (e.clientX - px) * 0.006;
-    targetRotX = Math.max(-0.1, Math.min(0.85, targetRotX + (e.clientY - py) * 0.004));
+    targetRotX = Math.max(0.2, Math.min(1.15, targetRotX + (e.clientY - py) * 0.004));
     px = e.clientX; py = e.clientY;
   });
-  canvas.addEventListener("wheel", e => { e.preventDefault(); targetDist = Math.max(12, Math.min(36, targetDist + e.deltaY * 0.01)); }, { passive: false });
+  canvas.addEventListener("wheel", e => { e.preventDefault(); targetDist = Math.max(18, Math.min(60, targetDist + e.deltaY * 0.02)); }, { passive: false });
 
   // Click select (raycast)
   const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
@@ -633,24 +693,24 @@ function initGraph() {
     rotY += (targetRotY - rotY) * 0.08;
     rotX += (targetRotX - rotX) * 0.08;
     dist += (targetDist - dist) * 0.08;
-    world.rotation.y = rotY + Math.sin(t * 0.2) * 0.02;
-    camera.position.set(0, 5 + rotX * 10, dist);
-    camera.lookAt(0, 0.8, 0);
-    ceo.scale.setScalar(1 + Math.sin(t * 2) * 0.04);
-    jarvis.position.y = 6.4 + Math.sin(t * 1.5) * 0.12;
+    // Orbit the camera around the world (the world itself stays put)
+    camera.position.set(Math.sin(rotY) * Math.cos(rotX) * dist, Math.sin(rotX) * dist + 2, Math.cos(rotY) * Math.cos(rotX) * dist);
+    camera.lookAt(0, 1.5, 0);
+    beacon.material.emissiveIntensity = 1.2 + Math.sin(t * 2) * 0.5;
+    jarvis.position.y = 12 + Math.sin(t * 1.5) * 0.3;
     gate.rotation.z = t * 0.3;
-    gate0.material.emissiveIntensity = 1 + Math.sin(t * 4) * 0.8;
-    // Hide the labels on the back side — only the front side shows
-    labelSprites.forEach(o => {
-      o.mesh.getWorldPosition(tmpV);
-      const toNode = tmpV.clone().sub(CENTER).normalize();
-      const toCam = camera.position.clone().sub(CENTER).normalize();
-      o.sprite.visible = toNode.dot(toCam) > -0.05;
+    gate0.material.emissiveIntensity = 0.5 + Math.sin(t * 4) * 0.35;
+    callTip.material.emissiveIntensity = 1.2 + Math.sin(t * 3) * 0.5;
+    // Call-tower rings expand and fade, one after another
+    pulses.forEach(p => {
+      const ph = (t * 0.35 + p.off) % 1;
+      p.mesh.scale.setScalar(1 + ph * 2.4);
+      p.mesh.material.opacity = 0.65 * (1 - ph);
     });
+    // Labels are map pins (depthTest off) — always visible, no back-side hiding
     if (selected) {
       selected.mesh.getWorldPosition(tmpV);
-      selRing.position.copy(tmpV);
-      selRing.lookAt(camera.position);
+      selRing.position.set(tmpV.x, 0.12, tmpV.z);
     }
     resize();
     renderer.render(scene, camera);

@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Talvenor — Founder Dashboard</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: #0A0A0B; color: #F2F5F8; }
+  a { color: #14B8A6; }
+  #top { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 18px 22px; border-bottom: 1px solid rgba(255,255,255,.09); background: rgba(11,29,51,.55); backdrop-filter: blur(14px); position: sticky; top: 0; z-index: 5; }
+  #top h1 { font-size: 22px; margin: 0; letter-spacing: -.01em; }
+  #top h1 span { color: #14B8A6; }
+  #top .sub { color: #9FB0C3; font-size: 13px; }
+  #top nav { margin-left: auto; display: flex; gap: 10px; flex-wrap: wrap; }
+  #top nav a { font-size: 13px; color: #F2F5F8; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.09); border-radius: 999px; padding: 6px 12px; text-decoration: none; }
+  #top nav a:hover { border-color: #14B8A6; }
+  .pill { font-size: 12px; border-radius: 999px; padding: 5px 11px; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.05); color: #9FB0C3; white-space: nowrap; }
+  .pill.ok { color: #34D399; border-color: rgba(52,211,153,.4); }
+  .pill.warn { color: #FBBF24; border-color: rgba(251,191,36,.4); }
+  #grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; padding: 20px 22px 28px; max-width: 1180px; margin: 0 auto; }
+  .panel { background: rgba(11,29,51,.55); border: 1px solid rgba(255,255,255,.09); border-radius: 16px; padding: 18px 20px; backdrop-filter: blur(14px); }
+  .panel h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: #9FB0C3; margin: 0 0 10px; }
+  .big { font-size: 40px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; margin: 2px 0 6px; }
+  .big.warn { color: #FBBF24; }
+  .big.good { color: #34D399; }
+  .line { font-size: 14px; color: #D7DEE7; margin: 4px 0; }
+  .meta { font-size: 12px; color: #9FB0C3; margin: 6px 0 0; }
+  .note { font-size: 12px; color: #9FB0C3; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); border-radius: 10px; padding: 8px 10px; margin-top: 12px; }
+  .err { color: #F87171; font-size: 13px; }
+  .ok-msg { color: #34D399; font-size: 13px; }
+  #chat-transcript { max-height: 260px; overflow-y: auto; margin: 10px 0; display: flex; flex-direction: column; gap: 8px; }
+  #chat-transcript p { margin: 0; font-size: 14px; line-height: 1.45; }
+  .chat-you p { color: #F2F5F8; }
+  .chat-mira p { color: #BFEDE7; }
+  .chat-thinking p { color: #9FB0C3; font-style: italic; }
+  .chat-note p { color: #FBBF24; }
+  .row { display: flex; gap: 8px; }
+  input[type="text"], input[type="password"] { flex: 1; min-width: 0; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); color: #F2F5F8; border-radius: 10px; padding: 9px 11px; font-size: 14px; }
+  input:disabled { opacity: .5; }
+  button { background: #14B8A6; color: #042f2e; border: 0; border-radius: 10px; padding: 9px 14px; font-size: 14px; font-weight: 700; cursor: pointer; }
+  button:disabled { opacity: .45; cursor: default; }
+  button.reject { background: rgba(255,255,255,.08); color: #F2F5F8; border: 1px solid rgba(255,255,255,.14); }
+  .appr { border: 1px solid rgba(255,255,255,.1); border-radius: 12px; padding: 12px; margin: 10px 0; background: rgba(255,255,255,.03); }
+  .appr h3 { margin: 0 0 6px; font-size: 15px; }
+  .gate { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+  .gate input { flex: 1; min-width: 140px; }
+  #foot { max-width: 1180px; margin: 0 auto; padding: 0 22px 26px; color: #9FB0C3; font-size: 12px; }
+  #data-banner { background: #3b1d1d; color: #FCA5A5; padding: 12px 22px; font-size: 14px; }
+</style>
+</head>
+<body>
+<div id="data-banner" hidden></div>
+<header id="top">
+  <h1>Talvenor <span>— Founder Dashboard</span></h1>
+  <span class="sub">Your business at a glance. Nothing here sends, publishes or spends anything.</span>
+  <span class="pill" id="server-pill">Taskboard: checking…</span>
+  <span class="pill" id="brain-pill">Brain: checking…</span>
+  <nav>
+    <a href="command-center.html">All modules — Command Center</a>
+    <a href="dashboard-3d.html">3D world (optional)</a>
+  </nav>
+</header>
+
+<main id="grid">
+  <section class="panel" id="panel-calls">
+    <h2>Phone — Sophia, AI receptionist</h2>
+    <div class="big" id="calls-status">—</div>
+    <p class="line" id="calls-detail">Loading…</p>
+    <p class="meta">Calls answered today: — (not tracked here yet)</p>
+  </section>
+
+  <section class="panel" id="panel-leads">
+    <h2>Leads</h2>
+    <div class="big" id="leads-total">—</div>
+    <p class="line">Leads in the list</p>
+    <p class="line">First emails sent: <b id="leads-first">—</b></p>
+    <p class="meta">PA vet clinics listed: <b id="leads-pa">—</b></p>
+  </section>
+
+  <section class="panel" id="panel-approvals">
+    <h2>Approvals waiting</h2>
+    <div class="big" id="appr-count">—</div>
+    <p class="line">Things waiting for your yes or no.</p>
+    <p class="meta"><label for="appr-token">Approval token (from the taskboard window):</label></p>
+    <div class="row"><input type="password" id="appr-token" autocomplete="off" placeholder="paste the token from the taskboard console"></div>
+    <div id="appr-banner" class="note" hidden></div>
+    <div id="appr-list"><p class="meta">Loading…</p></div>
+  </section>
+
+  <section class="panel" id="panel-email">
+    <h2>Email</h2>
+    <div class="big warn" id="email-status">—</div>
+    <p class="line">No emails are being sent right now.</p>
+    <p class="meta">Sending stays paused until the email fix is done and you say so.</p>
+  </section>
+
+  <section class="panel" id="panel-money">
+    <h2>Money</h2>
+    <div class="big" id="money-clients">—</div>
+    <p class="line">Paying clients</p>
+    <p class="line">Money in: <b id="money-revenue">—</b></p>
+    <p class="line">Vet Kit: Gate 0 <b id="money-gate0">—</b> — not launched yet</p>
+    <p class="meta">Kit sales: <b id="money-sales">—</b></p>
+  </section>
+
+  <section class="panel" id="panel-chat">
+    <h2>Talk to the brain</h2>
+    <div id="chat-transcript"><p class="meta">No messages yet — type a question or an instruction below.</p></div>
+    <div class="row">
+      <input id="chat-input" type="text" placeholder="Ask something — e.g. how many leads do we have?">
+      <button id="chat-send">Send</button>
+    </div>
+    <p class="note">The brain answers in plain words. It never sends, publishes or spends anything — those need your approval.</p>
+  </section>
+</main>
+
+<footer id="foot">
+  <span id="src-line">Loading numbers…</span><br>
+  All numbers come from status.json and the taskboard. If something is unknown, it says unknown.
+</footer>
+
+<script>
+"use strict";
+var TASKBOARD = "http://127.0.0.1:8766";
+var state = { status: null, serverLive: false, liveApprovals: null };
+var loadTime = new Date();
+function $(id) { return document.getElementById(id); }
+function el(tag, cls, text) {
+  var n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+}
+function fmt(v) {
+  if (v === undefined || v === null || v === "unknown" || v === "") return "unknown";
+  return String(v);
+}
+function isKnown(v) { return v !== undefined && v !== null && v !== "unknown" && v !== ""; }
+function fetchWithTimeout(url, ms, opts) {
+  var ctrl = new AbortController();
+  var t = setTimeout(function () { ctrl.abort(); }, ms);
+  return fetch(url, Object.assign({ signal: ctrl.signal }, opts || {}))
+    .finally(function () { clearTimeout(t); });
+}
+function setBig(id, value, cls) {
+  var n = $(id);
+  if (!n) return;
+  n.textContent = fmt(value);
+  if (cls) n.className = "big " + cls;
+}
+
+/* ---------- Panels from status.json ---------- */
+function renderPanels(s) {
+  var voice = s.voice || {};
+  setBig("calls-status", voice.label);
+  $("calls-detail").textContent = isKnown(voice.detail) ? voice.detail : "unknown";
+  setBig("leads-total", s.leads_total);
+  $("leads-first").textContent = fmt(s.first_mails);
+  $("leads-pa").textContent = fmt(s.pa_list);
+  setBig("appr-count", s.approvals_pending);
+  setBig("email-status", s.email, s.email === "PAUSED" ? "warn" : "");
+  var rev = s.finance && s.finance.revenue ? s.finance.revenue.revenue_usd : undefined;
+  setBig("money-clients", s.paying_clients);
+  $("money-revenue").textContent = isKnown(rev) ? "$" + rev : "unknown";
+  $("money-gate0").textContent = fmt(s.gate0);
+  var sales = s.finance && s.finance.gate0 ? s.finance.gate0.kit_sales : undefined;
+  $("money-sales").textContent = fmt(sales);
+  var brain = (s.chat || {}).brain;
+  var pill = $("brain-pill");
+  if (brain === "development") {
+    pill.textContent = "Brain: dev brain on (Ollama first)";
+    pill.className = "pill ok";
+  } else if (brain === "live") {
+    pill.textContent = "Brain: live";
+    pill.className = "pill ok";
+  } else if (brain === "mock") {
+    pill.textContent = "Brain: mock — keyword mode";
+    pill.className = "pill warn";
+  } else {
+    pill.textContent = "Brain: unknown";
+    pill.className = "pill";
+  }
+  $("src-line").textContent = "status.json loaded " + loadTime.toLocaleString();
+}
+
+/* ---------- Chat (LIVE via taskboard /api/chat) ---------- */
+var chatMessages = [];
+function renderChatTranscript() {
+  var tr = $("chat-transcript");
+  if (!tr) return;
+  tr.innerHTML = "";
+  if (!chatMessages.length) {
+    tr.appendChild(el("p", "meta", "No messages yet — type a question or an instruction below."));
+    return;
+  }
+  chatMessages.forEach(function (m) {
+    var cls = m.role === "you" ? "chat-you"
+      : m.role === "thinking" ? "chat-thinking"
+      : m.role === "note" ? "chat-note" : "chat-mira";
+    var d = el("div", cls);
+    d.appendChild(el("p", null, (m.role === "you" ? "You: "
+      : m.role === "thinking" ? "" : m.role === "note" ? "" : "Mira: ") + m.text));
+    tr.appendChild(d);
+  });
+}
+function setBrainPill(brainStatus) {
+  var pill = $("brain-pill");
+  if (!pill) return;
+  if (brainStatus === "ok") {
+    pill.textContent = "Brain: live — the brain answered";
+    pill.className = "pill ok";
+  } else if (brainStatus === "mock" || brainStatus === "error" || brainStatus === "unmapped") {
+    pill.textContent = "Brain offline — keyword mode";
+    pill.className = "pill warn";
+  }
+}
+function sendChat() {
+  var input = $("chat-input");
+  var btn = $("chat-send");
+  var text = input.value.trim();
+  if (!text || input.disabled) return;
+  input.value = "";
+  chatMessages.push({ role: "you", text: text });
+  chatMessages.push({ role: "thinking", text: "Thinking — asking the brain…" });
+  renderChatTranscript();
+  input.disabled = true;
+  btn.disabled = true;
+  fetchWithTimeout(TASKBOARD + "/api/chat", 300000, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ message: text })
+  })
+    .then(function (r) {
+      return r.json().then(function (j) { return { ok: r.ok, j: j }; });
+    })
+    .then(function (res) {
+      chatMessages = chatMessages.filter(function (m) { return m.role !== "thinking"; });
+      if (!res.ok) {
+        chatMessages.push({ role: "note",
+          text: "Chat failed: " + fmt((res.j || {}).error || "HTTP error") + "." });
+      } else {
+        var j = res.j || {};
+        setBrainPill(j.brain_status);
+        chatMessages.push({ role: "mira",
+          text: (j.brain_answer ? "Brain: " : fmt(j.status) + " — ") + fmt(j.reply || "No reply.") });
+      }
+      renderChatTranscript();
+    })
+    .catch(function () {
+      chatMessages = chatMessages.filter(function (m) { return m.role !== "thinking"; });
+      chatMessages.push({ role: "note",
+        text: "Chat server not reachable — start run_command_center.bat (one click starts both servers) and try again." });
+      renderChatTranscript();
+    })
+    .finally(function () {
+      if (state.serverLive) {
+        input.disabled = false;
+        btn.disabled = false;
+      }
+      input.focus();
+    });
+}
+function enableChat() {
+  var input = $("chat-input");
+  var btn = $("chat-send");
+  if (input) input.disabled = false;
+  if (btn) btn.disabled = false;
+  renderChatTranscript();
+}
+function disableChat() {
+  var input = $("chat-input");
+  var btn = $("chat-send");
+  if (input) input.disabled = true;
+  if (btn) btn.disabled = true;
+  chatMessages.push({ role: "note",
+    text: "Chat server not running — display only. Start run_command_center.bat (one click starts both servers) and refresh." });
+  renderChatTranscript();
+}
+(function wireChatInput() {
+  var input = $("chat-input");
+  var btn = $("chat-send");
+  if (btn) btn.addEventListener("click", sendChat);
+  if (input) input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") sendChat();
+  });
+})();
+
+/* ---------- Approvals (LIVE via taskboard /api/approvals) ---------- */
+function expiryLabel(rec, loadedAt) {
+  var mins = rec.expires_in_minutes;
+  if (mins === undefined || mins === null) return "TTL unknown";
+  var left = mins - (Date.now() - loadedAt) / 60000;
+  if (left <= 0) return "EXPIRED";
+  return "expires in " + Math.ceil(left) + " min";
+}
+function approvalCard(rec, loadedAt) {
+  var box = el("div", "appr");
+  box.appendChild(el("h3", null, fmt(rec.action)));
+  if (isKnown(rec.detail)) box.appendChild(el("p", "meta", fmt(rec.detail)));
+  var meta = el("p", "meta", null);
+  meta.textContent = "requested by " + fmt(rec.requested_by) + " · " + fmt(rec.requested_at) +
+    " · " + expiryLabel(rec, loadedAt);
+  box.appendChild(meta);
+  if (rec.status && rec.status !== "PENDING") {
+    box.classList.add("decided");
+    box.appendChild(el("p", "meta", "status: " + fmt(rec.status)));
+    return box;
+  }
+  var expired = rec.expires_in_minutes !== undefined && rec.expires_in_minutes !== null && rec.expires_in_minutes <= 0;
+  if (state.serverLive) {
+    var gate = el("div", "gate");
+    var input = el("input");
+    input.type = "text";
+    input.placeholder = Array.isArray(rec.allowed_gate_words) && rec.allowed_gate_words.length
+      ? "gate word: " + rec.allowed_gate_words.join(" / ")
+      : "gate word";
+    input.disabled = expired;
+    var allow = el("button", "btn allow", "Allow");
+    var reject = el("button", "btn reject", "Reject");
+    allow.disabled = expired;
+    reject.disabled = expired;
+    var msg = el("div");
+    allow.addEventListener("click", function () {
+      decide(rec, "approve", input.value, box, msg, allow, reject, input);
+    });
+    reject.addEventListener("click", function () {
+      decide(rec, "reject", "", box, msg, allow, reject, input);
+    });
+    gate.appendChild(input);
+    gate.appendChild(allow);
+    gate.appendChild(reject);
+    box.appendChild(gate);
+    box.appendChild(msg);
+    if (expired) box.appendChild(el("p", "err", "Expired — ask for a fresh approval. The gateway will not decide an expired record."));
+  } else {
+    var cli = el("p", "meta", null);
+    cli.textContent = "Display only — the approval server is not running. Decide from the terminal instead:";
+    box.appendChild(cli);
+    var cmd = el("p", "meta", null);
+    cmd.textContent = "python3 00-CEO-Core/approval_centre.py decide " + rec.id +
+      " approve --gate-word <word>   (or: reject)";
+    box.appendChild(cmd);
+  }
+  return box;
+}
+function renderApprovals(records, loadedAt) {
+  var list = $("appr-list");
+  list.innerHTML = "";
+  if (!records || !records.length) {
+    list.appendChild(el("p", null, "No pending approvals."));
+    return;
+  }
+  records.forEach(function (rec) { list.appendChild(approvalCard(rec, loadedAt)); });
+}
+function decide(rec, decision, gateWord, box, msg, allow, reject, input) {
+  allow.disabled = true; reject.disabled = true; input.disabled = true;
+  msg.textContent = "";
+  var tokenEl = $("appr-token");
+  var token = tokenEl ? tokenEl.value : "";
+  fetchWithTimeout(TASKBOARD + "/api/approvals/decide", 10000, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Taskboard-Token": token },
+    body: JSON.stringify({ id: rec.id, decision: decision, gate_word: gateWord })
+  }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+  .then(function (res) {
+    if (!res.ok) {
+      msg.className = "err";
+      msg.textContent = "Not decided: " + (res.j.error || ("HTTP " + res.ok));
+      allow.disabled = false; reject.disabled = false; input.disabled = false;
+      return;
+    }
+    msg.className = "ok-msg";
+    msg.textContent = "Decided: " + fmt(rec.action) + " → " + fmt(res.j.record.status) + " (gateway).";
+    state.liveApprovals = res.j.pending;
+    setBig("appr-count", res.j.pending.length);
+    renderApprovals(res.j.pending, Date.now());
+  })
+  .catch(function (err) {
+    msg.className = "err";
+    msg.textContent = "Server error: " + err.message + ". The decision did NOT go through — check the server and retry.";
+    allow.disabled = false; reject.disabled = false; input.disabled = false;
+  });
+}
+function checkApprovalServer() {
+  var pill = $("server-pill");
+  var banner = $("appr-banner");
+  fetchWithTimeout(TASKBOARD + "/api/approvals", 2500)
+    .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+    .then(function (res) {
+      if (!res.ok) throw new Error("HTTP " + res.ok);
+      state.serverLive = true;
+      state.liveApprovals = res.j.pending || [];
+      pill.className = "pill ok";
+      pill.textContent = "Taskboard: LIVE — chat + approvals work";
+      banner.hidden = true;
+      renderApprovals(state.liveApprovals, Date.now());
+      enableChat();
+    })
+    .catch(function () {
+      state.serverLive = false;
+      pill.className = "pill warn";
+      pill.textContent = "Taskboard: not running — display only";
+      banner.hidden = false;
+      banner.textContent = "Display only: the taskboard server (port 8766) is not running, so chat and Allow / Reject are off. Start it with run_command_center.bat (one click starts both servers). Nothing is auto-approved.";
+      var ap = state.status && state.status.approvals;
+      renderApprovals(ap && ap.pending ? ap.pending : [], loadTime.getTime());
+      disableChat();
+    });
+}
+setInterval(function () {
+  if (!state.serverLive) return;
+  fetchWithTimeout(TASKBOARD + "/api/approvals", 2500)
+    .then(function (r) { return r.json(); })
+    .then(function (j) {
+      state.liveApprovals = j.pending || [];
+      setBig("appr-count", state.liveApprovals.length);
+      renderApprovals(state.liveApprovals, Date.now());
+    })
+    .catch(function () { /* keep the last list; the pill already says LIVE */ });
+}, 60000);
+
+/* ---------- Boot ---------- */
+fetch("status.json", { cache: "no-store" })
+  .then(function (r) {
+    if (!r.ok) throw new Error("status.json HTTP " + r.status);
+    return r.json();
+  })
+  .then(function (s) {
+    state.status = s;
+    renderPanels(s);
+    checkApprovalServer();
+  })
+  .catch(function (err) {
+    var b = $("data-banner");
+    b.hidden = false;
+    b.textContent = "Could not load status.json — the numbers cannot be shown. " + err.message;
+  });
+</script>
+</body>
+</html>

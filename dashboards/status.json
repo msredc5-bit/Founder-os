@@ -67,8 +67,7 @@
     "brain": "mock",
     "brain_chain": [
       "ollama:qwen2.5-coder:1.5b",
-      "gemini:gemini-3.5-flash-lite",
-      "openrouter:openrouter/free"
+      "gemini:gemini-3.5-flash-lite"
     ],
     "connected": false,
     "note": "No chat transcript is stored in this repo. No fake replies are shown — the panel is a connection-state surface until a real chat path exists.",
@@ -412,7 +411,7 @@
       "scheduled": 1,
       "total": 5
     },
-    "log_coverage": "2026-11-29",
+    "log_coverage": "2026-12-03",
     "note": "Display only — this panel shows the plan, the caption rules, the reel-factory capability, and the publish status. It never posts, schedules, or sends anything.",
     "plan_note": "Mon missed-call-pain Reel, Tue emergency-handling image reusing ready Nov 18 draft, Wed industry-tips carousel, Thu behind-the-build image — note Nov 26 is US Thanksgiving, light reach expected, Fri LinkedIn manual, fresh missed-call-pain founder post",
     "plan_source": "posts_log.md (2026-11-22 Sunday run)",
@@ -939,74 +938,354 @@
           "status": "error",
           "total_tokens": "unknown",
           "ts": "2026-11-29T20:39:30.186526Z"
+        },
+        {
+          "error": "Ollama is not reachable at http://localhost:11434 — start Ollama on this PC (it starts by itself after install, or run 'ollama serve') and pull the model ('ollama pull qwen2.5-coder:1.5b'). URLError: <urlopen error [Errno 111] Connection refused>",
+          "model": "qwen2.5-coder:1.5b",
+          "provider": "ollama",
+          "status": "error",
+          "total_tokens": "unknown",
+          "ts": "2026-12-02T12:25:42.254400Z"
+        },
+        {
+          "error": "Gemini API key missing: set GEMINI_API_KEY in the environment (never in a file). Get one at https://aistudio.google.com/apikey",
+          "model": "gemini-3.5-flash-lite",
+          "provider": "gemini",
+          "status": "error",
+          "total_tokens": "unknown",
+          "ts": "2026-12-02T12:25:42.254676Z"
+        },
+        {
+          "error": "OpenRouter API key missing: set OPENROUTER_API_KEY in the environment (never in a file). Get one at https://openrouter.ai/keys",
+          "model": "openrouter/free",
+          "provider": "openrouter",
+          "status": "error",
+          "total_tokens": "unknown",
+          "ts": "2026-12-02T12:25:42.254783Z"
+        },
+        {
+          "error": "Ollama is not reachable at http://localhost:11434 — start Ollama on this PC (it starts by itself after install, or run 'ollama serve') and pull the model ('ollama pull qwen2.5-coder:1.5b'). URLError: <urlopen error [Errno 111] Connection refused>",
+          "model": "qwen2.5-coder:1.5b",
+          "provider": "ollama",
+          "status": "error",
+          "total_tokens": "unknown",
+          "ts": "2026-12-02T12:31:15.347947Z"
+        },
+        {
+          "error": "Gemini API key missing: set GEMINI_API_KEY in the environment (never in a file). Get one at https://aistudio.google.com/apikey",
+          "model": "gemini-3.5-flash-lite",
+          "provider": "gemini",
+          "status": "error",
+          "total_tokens": "unknown",
+          "ts": "2026-12-02T12:31:15.348202Z"
+        },
+        {
+          "error": "OpenRouter API key missing: set OPENROUTER_API_KEY in the environment (never in a file). Get one at https://openrouter.ai/keys",
+          "model": "openrouter/free",
+          "provider": "openrouter",
+          "status": "error",
+          "total_tokens": "unknown",
+          "ts": "2026-12-02T12:31:15.348319Z"
+        },
+        {
+          "error": "Ollama is not reachable at http://localhost:11434 — start Ollama on this PC (it starts by itself after install, or run 'ollama serve') and pull the model ('ollama pull qwen2.5-coder:1.5b'). URLError: <urlopen error [Errno 111] Connection refused>",
+          "model": "qwen2.5-coder:1.5b",
+          "provider": "ollama",
+          "status": "error",
+          "total_tokens": "unknown",
+          "ts": "2026-12-02T13:31:39.583389Z"
+        },
+        {
+          "error": "Gemini API key missing: set GEMINI_API_KEY in the environment (never in a file). Get one at https://aistudio.google.com/apikey",
+          "model": "gemini-3.5-flash-lite",
+          "provider": "gemini",
+          "status": "error",
+          "total_tokens": "unknown",
+          "ts": "2026-12-02T13:31:39.583675Z"
+        },
+        {
+          "error": "OpenRouter API key missing: set OPENROUTER_API_KEY in the environment (never in a file). Get one at https://openrouter.ai/keys",
+          "model": "openrouter/free",
+          "provider": "openrouter",
+          "status": "error",
+          "total_tokens": "unknown",
+          "ts": "2026-12-02T13:31:39.583774Z"
+        },
+        {
+          "error": "Ollama is not reachable at http://localhost:11434 — start Ollama on this PC (it starts by itself after install, or run 'ollama serve') and pull the model ('ollama pull qwen2.5-coder:1.5b'). URLError: <urlopen error [Errno 111] Connection refused>",
+          "model": "qwen2.5-coder:1.5b",
+          "provider": "ollama",
+          "status": "error",
+          "total_tokens": "unknown",
+          "ts": "2026-12-02T13:37:48.245420Z"
+        },
+        {
+          "error": "Gemini API key missing: set GEMINI_API_KEY in the environment (never in a file). Get one at https://aistudio.google.com/apikey",
+          "model": "gemini-3.5-flash-lite",
+          "provider": "gemini",
+          "status": "error",
+          "total_tokens": "unknown",
+          "ts": "2026-12-02T13:37:48.247711Z"
+        },
+        {
+          "error": "OpenRouter API key missing: set OPENROUTER_API_KEY in the environment (never in a file). Get one at https://openrouter.ai/keys",
+          "model": "openrouter/free",
+          "provider": "openrouter",
+          "status": "error",
+          "total_tokens": "unknown",
+          "ts": "2026-12-02T13:37:48.247834Z"
+        },
+        {
+          "error": "Ollama is not reachable at http://localhost:11434 — start Ollama on this PC (it starts by itself after install, or run 'ollama serve') and pull the model ('ollama pull qwen2.5-coder:1.5b'). URLError: <urlopen error [Errno 111] Connection refused>",
+          "model": "qwen2.5-coder:1.5b",
+          "provider": "ollama",
+          "status": "error",
+          "total_tokens": "unknown",
+          "ts": "2026-12-02T15:00:37.704117Z"
+        },
+        {
+          "error": "Gemini API key missing: set GEMINI_API_KEY in the environment (never in a file). Get one at https://aistudio.google.com/apikey",
+          "model": "gemini-3.5-flash-lite",
+          "provider": "gemini",
+          "status": "error",
+          "total_tokens": "unknown",
+          "ts": "2026-12-02T15:00:37.704434Z"
+        },
+        {
+          "error": "OpenRouter API key missing: set OPENROUTER_API_KEY in the environment (never in a file). Get one at https://openrouter.ai/keys",
+          "model": "openrouter/free",
+          "provider": "openrouter",
+          "status": "error",
+          "total_tokens": "unknown",
+          "ts": "2026-12-02T15:00:37.704541Z"
+        },
+        {
+          "error": "Ollama is not reachable at http://localhost:11434 — start Ollama on this PC (it starts by itself after install, or run 'ollama serve') and pull the model ('ollama pull qwen2.5-coder:1.5b'). URLError: <urlopen error [Errno 111] Connection refused>",
+          "model": "qwen2.5-coder:1.5b",
+          "provider": "ollama",
+          "status": "error",
+          "total_tokens": "unknown",
+          "ts": "2026-12-02T15:03:06.981376Z"
+        },
+        {
+          "error": "Gemini API key missing: set GEMINI_API_KEY in the environment (never in a file). Get one at https://aistudio.google.com/apikey",
+          "model": "gemini-3.5-flash-lite",
+          "provider": "gemini",
+          "status": "error",
+          "total_tokens": "unknown",
+          "ts": "2026-12-02T15:03:06.981655Z"
+        },
+        {
+          "error": "OpenRouter API key missing: set OPENROUTER_API_KEY in the environment (never in a file). Get one at https://openrouter.ai/keys",
+          "model": "openrouter/free",
+          "provider": "openrouter",
+          "status": "error",
+          "total_tokens": "unknown",
+          "ts": "2026-12-02T15:03:06.981761Z"
+        },
+        {
+          "error": "Ollama is not reachable at http://localhost:11434 — start Ollama on this PC (it starts by itself after install, or run 'ollama serve') and pull the model ('ollama pull qwen2.5-coder:1.5b'). URLError: <urlopen error [Errno 111] Connection refused>",
+          "model": "qwen2.5-coder:1.5b",
+          "provider": "ollama",
+          "status": "error",
+          "total_tokens": "unknown",
+          "ts": "2026-12-02T15:03:19.112131Z"
+        },
+        {
+          "error": "Gemini API key missing: set GEMINI_API_KEY in the environment (never in a file). Get one at https://aistudio.google.com/apikey",
+          "model": "gemini-3.5-flash-lite",
+          "provider": "gemini",
+          "status": "error",
+          "total_tokens": "unknown",
+          "ts": "2026-12-02T15:03:19.112380Z"
+        },
+        {
+          "error": "OpenRouter API key missing: set OPENROUTER_API_KEY in the environment (never in a file). Get one at https://openrouter.ai/keys",
+          "model": "openrouter/free",
+          "provider": "openrouter",
+          "status": "error",
+          "total_tokens": "unknown",
+          "ts": "2026-12-02T15:03:19.112472Z"
+        },
+        {
+          "error": "Ollama is not reachable at http://localhost:11434 — start Ollama on this PC (it starts by itself after install, or run 'ollama serve') and pull the model ('ollama pull qwen2.5-coder:1.5b'). URLError: <urlopen error [Errno 111] Connection refused>",
+          "model": "qwen2.5-coder:1.5b",
+          "provider": "ollama",
+          "status": "error",
+          "total_tokens": "unknown",
+          "ts": "2026-12-02T15:03:33.464860Z"
+        },
+        {
+          "error": "Gemini API key missing: set GEMINI_API_KEY in the environment (never in a file). Get one at https://aistudio.google.com/apikey",
+          "model": "gemini-3.5-flash-lite",
+          "provider": "gemini",
+          "status": "error",
+          "total_tokens": "unknown",
+          "ts": "2026-12-02T15:03:33.465113Z"
+        },
+        {
+          "error": "OpenRouter API key missing: set OPENROUTER_API_KEY in the environment (never in a file). Get one at https://openrouter.ai/keys",
+          "model": "openrouter/free",
+          "provider": "openrouter",
+          "status": "error",
+          "total_tokens": "unknown",
+          "ts": "2026-12-02T15:03:33.465211Z"
+        },
+        {
+          "error": "Ollama is not reachable at http://localhost:11434 — start Ollama on this PC (it starts by itself after install, or run 'ollama serve') and pull the model ('ollama pull qwen2.5-coder:1.5b'). URLError: <urlopen error [Errno 111] Connection refused>",
+          "model": "qwen2.5-coder:1.5b",
+          "provider": "ollama",
+          "status": "error",
+          "total_tokens": "unknown",
+          "ts": "2026-12-02T15:57:32.477578Z"
+        },
+        {
+          "error": "Gemini API key missing: set GEMINI_API_KEY in the environment (never in a file). Get one at https://aistudio.google.com/apikey",
+          "model": "gemini-3.5-flash-lite",
+          "provider": "gemini",
+          "status": "error",
+          "total_tokens": "unknown",
+          "ts": "2026-12-02T15:57:32.477877Z"
+        },
+        {
+          "error": "OpenRouter API key missing: set OPENROUTER_API_KEY in the environment (never in a file). Get one at https://openrouter.ai/keys",
+          "model": "openrouter/free",
+          "provider": "openrouter",
+          "status": "error",
+          "total_tokens": "unknown",
+          "ts": "2026-12-02T15:57:32.478001Z"
+        },
+        {
+          "error": "Ollama is not reachable at http://localhost:11434 — start Ollama on this PC (it starts by itself after install, or run 'ollama serve') and pull the model ('ollama pull qwen2.5-coder:1.5b'). URLError: <urlopen error [Errno 111] Connection refused>",
+          "model": "qwen2.5-coder:1.5b",
+          "provider": "ollama",
+          "status": "error",
+          "total_tokens": "unknown",
+          "ts": "2026-12-02T16:16:31.374636Z"
+        },
+        {
+          "error": "Gemini API key missing: set GEMINI_API_KEY in the environment (never in a file). Get one at https://aistudio.google.com/apikey",
+          "model": "gemini-3.5-flash-lite",
+          "provider": "gemini",
+          "status": "error",
+          "total_tokens": "unknown",
+          "ts": "2026-12-02T16:16:31.374895Z"
+        },
+        {
+          "error": "OpenRouter API key missing: set OPENROUTER_API_KEY in the environment (never in a file). Get one at https://openrouter.ai/keys",
+          "model": "openrouter/free",
+          "provider": "openrouter",
+          "status": "error",
+          "total_tokens": "unknown",
+          "ts": "2026-12-02T16:16:31.374992Z"
+        },
+        {
+          "error": "Ollama is not reachable at http://localhost:11434 — start Ollama on this PC (it starts by itself after install, or run 'ollama serve') and pull the model ('ollama pull qwen2.5-coder:1.5b'). URLError: <urlopen error [Errno 111] Connection refused>",
+          "model": "qwen2.5-coder:1.5b",
+          "provider": "ollama",
+          "status": "error",
+          "total_tokens": "unknown",
+          "ts": "2026-12-02T16:22:49.901813Z"
+        },
+        {
+          "error": "Gemini API key missing: set GEMINI_API_KEY in the environment (never in a file). Get one at https://aistudio.google.com/apikey",
+          "model": "gemini-3.5-flash-lite",
+          "provider": "gemini",
+          "status": "error",
+          "total_tokens": "unknown",
+          "ts": "2026-12-02T16:22:49.902072Z"
+        },
+        {
+          "error": "OpenRouter API key missing: set OPENROUTER_API_KEY in the environment (never in a file). Get one at https://openrouter.ai/keys",
+          "model": "openrouter/free",
+          "provider": "openrouter",
+          "status": "error",
+          "total_tokens": "unknown",
+          "ts": "2026-12-02T16:22:49.902167Z"
+        },
+        {
+          "error": "Ollama is not reachable at http://localhost:11434 — start Ollama on this PC (it starts by itself after install, or run 'ollama serve') and pull the model ('ollama pull qwen2.5-coder:1.5b'). URLError: <urlopen error [Errno 111] Connection refused>",
+          "model": "qwen2.5-coder:1.5b",
+          "provider": "ollama",
+          "status": "error",
+          "total_tokens": "unknown",
+          "ts": "2026-12-02T17:33:15.487114Z"
+        },
+        {
+          "error": "Gemini API key missing: set GEMINI_API_KEY in the environment (never in a file). Get one at https://aistudio.google.com/apikey",
+          "model": "gemini-3.5-flash-lite",
+          "provider": "gemini",
+          "status": "error",
+          "total_tokens": "unknown",
+          "ts": "2026-12-02T17:33:15.487557Z"
         }
       ],
-      "total": 27
+      "total": 62
     },
     "skill_executions": {
       "errors": 0,
       "first_at": "2026-11-24T18:17:26.232731+00:00",
-      "last_at": "2026-11-29T20:39:30.834107+00:00",
-      "parsed": 638088,
+      "last_at": "2026-12-03T15:33:07.588091+00:00",
+      "parsed": 671032,
       "recent": [
         {
           "error": null,
+          "event": "ambiguous_bare_name",
+          "result_file": "unknown",
+          "skill": "caption-writer",
+          "timestamp": "2026-12-03T15:31:55.479911+00:00"
+        },
+        {
+          "error": null,
           "event": "load_skill",
           "result_file": "caption-writer.md",
           "skill": "caption-writer",
-          "timestamp": "2026-11-29T20:39:29.820636+00:00"
+          "timestamp": "2026-12-03T15:31:55.480314+00:00"
         },
         {
           "error": null,
           "event": "load_skill_for_task",
           "result_file": "caption-writer.md",
           "skill": "caption-writer",
-          "timestamp": "2026-11-29T20:39:29.820705+00:00"
+          "timestamp": "2026-12-03T15:31:55.480383+00:00"
+        },
+        {
+          "error": null,
+          "event": "load_skill",
+          "result_file": "kit-qa.md",
+          "skill": "kit-qa",
+          "timestamp": "2026-12-03T15:31:56.221375+00:00"
+        },
+        {
+          "error": null,
+          "event": "load_skill_for_task",
+          "result_file": "kit-qa.md",
+          "skill": "kit-qa",
+          "timestamp": "2026-12-03T15:31:56.221561+00:00"
         },
         {
           "error": null,
           "event": "ambiguous_bare_name",
           "result_file": "unknown",
           "skill": "caption-writer",
-          "timestamp": "2026-11-29T20:39:29.945383+00:00"
+          "timestamp": "2026-12-03T15:33:07.574064+00:00"
         },
         {
           "error": null,
           "event": "load_skill",
           "result_file": "caption-writer.md",
           "skill": "caption-writer",
-          "timestamp": "2026-11-29T20:39:29.945726+00:00"
+          "timestamp": "2026-12-03T15:33:07.587998+00:00"
         },
         {
           "error": null,
           "event": "load_skill_for_task",
           "result_file": "caption-writer.md",
           "skill": "caption-writer",
-          "timestamp": "2026-11-29T20:39:29.945797+00:00"
-        },
-        {
-          "error": null,
-          "event": "ambiguous_bare_name",
-          "result_file": "unknown",
-          "skill": "caption-writer",
-          "timestamp": "2026-11-29T20:39:30.833720+00:00"
-        },
-        {
-          "error": null,
-          "event": "load_skill",
-          "result_file": "caption-writer.md",
-          "skill": "caption-writer",
-          "timestamp": "2026-11-29T20:39:30.834041+00:00"
-        },
-        {
-          "error": null,
-          "event": "load_skill_for_task",
-          "result_file": "caption-writer.md",
-          "skill": "caption-writer",
-          "timestamp": "2026-11-29T20:39:30.834107+00:00"
+          "timestamp": "2026-12-03T15:33:07.588091+00:00"
         }
       ],
-      "total_lines": 638088
+      "total_lines": 671032
     },
     "stream": "none",
     "stream_note": "No live stream: there is no event bus until F4. This monitor shows records, not a live feed — nothing here proves a job is running right now.",
@@ -1039,7 +1318,7 @@
       "first_at": "2026-11-21T04:44:32.377594+00:00",
       "last_at": "2026-11-21T04:45:07.671564+00:00",
       "monthly_cap_usd": 0.0,
-      "monthly_total_usd": 0.0,
+      "monthly_total_usd": 0,
       "over_monthly_cap": false,
       "records": 64,
       "total_calls": 64,
@@ -1098,7 +1377,7 @@
     "brain": "mock",
     "check_scripts": 43,
     "disk": {
-      "free_gb": 134.0,
+      "free_gb": 133.2,
       "path": "/home/hatch/workspace/talvenor-master-os",
       "total_gb": 150.0
     },
@@ -1163,7 +1442,7 @@
         "onnx_files": 3,
         "present": true
       },
-      "total_size_mb": 371.2,
+      "total_size_mb": 371.9,
       "vosk": {
         "onnx_files": 0,
         "present": true
@@ -1276,6 +1555,7 @@
       "state": "unknown"
     }
   },
+  "leads_total": 524,
   "library": {
     "ceo_core": [
       {
@@ -1297,10 +1577,10 @@
         "size_bytes": 8684
       },
       {
-        "modified_at": "2026-11-26T12:01:12+00:00",
+        "modified_at": "2026-12-02T17:32:20+00:00",
         "name": "PROVIDERS-SETUP.md",
         "path": "00-CEO-Core/PROVIDERS-SETUP.md",
-        "size_bytes": 9877
+        "size_bytes": 9863
       },
       {
         "modified_at": "2026-11-21T05:03:01+00:00",
@@ -1427,10 +1707,10 @@
         "size_bytes": 5598
       },
       {
-        "modified_at": "2026-11-29T18:38:17+00:00",
+        "modified_at": "2026-12-02T15:57:04+00:00",
         "name": "LOCAL-RUN.md",
         "path": "LOCAL-RUN.md",
-        "size_bytes": 11260
+        "size_bytes": 11435
       },
       {
         "modified_at": "2026-11-21T05:21:50+00:00",
@@ -1555,6 +1835,30 @@
         "size_bytes": 83536
       },
       {
+        "modified_at": "2026-12-02T16:14:56+00:00",
+        "name": "brief-2026-12-02-founder-command-center-mission.md",
+        "path": "unified-business-os/brief-2026-12-02-founder-command-center-mission.md",
+        "size_bytes": 2255
+      },
+      {
+        "modified_at": "2026-12-02T16:21:32+00:00",
+        "name": "brief-2026-12-02-founder-os-baseline-audit-v5.md",
+        "path": "unified-business-os/brief-2026-12-02-founder-os-baseline-audit-v5.md",
+        "size_bytes": 2652
+      },
+      {
+        "modified_at": "2026-12-02T16:21:32+00:00",
+        "name": "brief-2026-12-02-founder-os-environment-report.md",
+        "path": "unified-business-os/brief-2026-12-02-founder-os-environment-report.md",
+        "size_bytes": 1220
+      },
+      {
+        "modified_at": "2026-12-02T16:21:32+00:00",
+        "name": "brief-2026-12-02-founder-os-local-runtime-activation.md",
+        "path": "unified-business-os/brief-2026-12-02-founder-os-local-runtime-activation.md",
+        "size_bytes": 1427
+      },
+      {
         "modified_at": "2026-11-29T20:38:45+00:00",
         "name": "command-center-app-completion-report-2026-11-30.md",
         "path": "unified-business-os/command-center-app-completion-report-2026-11-30.md",
@@ -1645,10 +1949,22 @@
         "size_bytes": 15967
       },
       {
+        "modified_at": "2026-11-30T08:33:54+00:00",
+        "name": "fix5-prep-2026-11-30.md",
+        "path": "unified-business-os/fix5-prep-2026-11-30.md",
+        "size_bytes": 5638
+      },
+      {
         "modified_at": "2026-11-29T13:08:47+00:00",
         "name": "founder-command-center-build-plan-2026-11-29.md",
         "path": "unified-business-os/founder-command-center-build-plan-2026-11-29.md",
         "size_bytes": 23687
+      },
+      {
+        "modified_at": "2026-12-02T16:18:40+00:00",
+        "name": "founder-command-center-ui-plan-DRAFT-2026-12-02.md",
+        "path": "unified-business-os/founder-command-center-ui-plan-DRAFT-2026-12-02.md",
+        "size_bytes": 40296
       },
       {
         "modified_at": "2026-11-26T11:52:35+00:00",
@@ -1663,10 +1979,22 @@
         "size_bytes": 43943
       },
       {
+        "modified_at": "2026-12-02T16:24:56+00:00",
+        "name": "founder-os-local-runtime-activation-plan-2026-12-02.md",
+        "path": "unified-business-os/founder-os-local-runtime-activation-plan-2026-12-02.md",
+        "size_bytes": 33198
+      },
+      {
         "modified_at": "2026-11-28T04:32:13+00:00",
         "name": "founder-os-master-audit-2026-11-28.md",
         "path": "unified-business-os/founder-os-master-audit-2026-11-28.md",
         "size_bytes": 56264
+      },
+      {
+        "modified_at": "2026-12-03T12:29:07+00:00",
+        "name": "jarvis-os-three-business-map-2026-12-03.md",
+        "path": "unified-business-os/jarvis-os-three-business-map-2026-12-03.md",
+        "size_bytes": 5067
       },
       {
         "modified_at": "2026-11-24T17:23:22+00:00",
@@ -1965,7 +2293,7 @@
   "reports": {
     "files": [
       {
-        "age_days": 5,
+        "age_days": 8,
         "format": "json",
         "generated_at": "2026-11-24T20:31:02.075891+00:00",
         "kind": "daily",
@@ -1974,7 +2302,7 @@
         "size_bytes": 5870
       },
       {
-        "age_days": 5,
+        "age_days": 8,
         "format": "md",
         "generated_at": "2026-11-24T20:31:02.075891+00:00",
         "kind": "daily",
@@ -1983,7 +2311,7 @@
         "size_bytes": 3787
       },
       {
-        "age_days": 5,
+        "age_days": 8,
         "format": "json",
         "generated_at": "2026-11-24T20:31:02.235535+00:00",
         "kind": "monthly",
@@ -1992,7 +2320,7 @@
         "size_bytes": 5912
       },
       {
-        "age_days": 5,
+        "age_days": 8,
         "format": "md",
         "generated_at": "2026-11-24T20:31:02.235535+00:00",
         "kind": "monthly",
@@ -2001,7 +2329,7 @@
         "size_bytes": 3828
       },
       {
-        "age_days": 5,
+        "age_days": 8,
         "format": "json",
         "generated_at": "2026-11-24T20:57:25.435880+00:00",
         "kind": "weekly",
@@ -2010,7 +2338,7 @@
         "size_bytes": 5871
       },
       {
-        "age_days": 5,
+        "age_days": 8,
         "format": "md",
         "generated_at": "2026-11-24T20:57:25.435880+00:00",
         "kind": "weekly",
@@ -2020,7 +2348,7 @@
       }
     ],
     "latest": {
-      "age_days": 5,
+      "age_days": 8,
       "format": "json",
       "generated_at": "2026-11-24T20:57:25.435880+00:00",
       "kind": "weekly",
@@ -2038,7 +2366,7 @@
     "entries": [
       {
         "department": "01 Sales & Growth",
-        "last_skill_load": "2026-11-29T20:36:02.215807+00:00",
+        "last_skill_load": "2026-12-02T17:03:14.817970+00:00",
         "role": "Lead Research Agent",
         "skill_file": "01-Agency-Department/engine/skills/prospect-researcher.md",
         "status": "EXISTING",
@@ -2056,7 +2384,7 @@
       },
       {
         "department": "01 Sales & Growth",
-        "last_skill_load": "2026-11-29T20:35:41.178139+00:00",
+        "last_skill_load": "2026-12-02T17:03:07.213826+00:00",
         "role": "Business Verification Agent",
         "skill_file": "01-Agency-Department/departments/01-sales-growth/skills/business-verification-agent.md",
         "status": "EXISTING",
@@ -2110,7 +2438,7 @@
       },
       {
         "department": "01 Sales & Growth",
-        "last_skill_load": "2026-11-29T20:36:02.706167+00:00",
+        "last_skill_load": "2026-12-02T17:03:15.309389+00:00",
         "role": "ReplyHandler",
         "skill_file": "01-Agency-Department/engine/skills/reply-triager.md",
         "status": "EXISTING",
@@ -2128,7 +2456,7 @@
       },
       {
         "department": "01 Sales & Growth",
-        "last_skill_load": "2026-11-29T20:36:01.847625+00:00",
+        "last_skill_load": "2026-12-02T17:03:14.449726+00:00",
         "role": "ObjectionSimulator",
         "skill_file": "01-Agency-Department/engine/skills/objection-simulator.md",
         "status": "EXISTING",
@@ -2137,7 +2465,7 @@
       },
       {
         "department": "01 Sales & Growth",
-        "last_skill_load": "2026-11-29T20:31:43.729047+00:00",
+        "last_skill_load": "2026-12-02T16:58:23.954749+00:00",
         "role": "SalesCloser",
         "skill_file": "01-Agency-Department/sections/sell/skills/sales-closer.md",
         "status": "EXISTING",
@@ -2164,7 +2492,7 @@
       },
       {
         "department": "02 Marketing",
-        "last_skill_load": "2026-11-29T20:36:01.476405+00:00",
+        "last_skill_load": "2026-12-02T17:03:14.075840+00:00",
         "role": "Content Strategy Agent",
         "skill_file": "01-Agency-Department/engine/skills/content-planner.md",
         "status": "EXISTING",
@@ -2182,7 +2510,7 @@
       },
       {
         "department": "02 Marketing",
-        "last_skill_load": "2026-11-29T19:57:03.042315+00:00",
+        "last_skill_load": "2026-12-02T16:53:42.567770+00:00",
         "role": "Ad Campaign Agent",
         "skill_file": "01-Agency-Department/departments/02-marketing/skills/ad-campaign-agent.md",
         "status": "EXISTING",
@@ -2191,7 +2519,7 @@
       },
       {
         "department": "02 Marketing",
-        "last_skill_load": "2026-11-29T20:39:30.834107+00:00",
+        "last_skill_load": "2026-12-03T15:33:07.588091+00:00",
         "role": "Copywriting Agent",
         "skill_file": "01-Agency-Department/engine/skills/caption-writer.md",
         "status": "EXISTING",
@@ -2227,7 +2555,7 @@
       },
       {
         "department": "02 Marketing",
-        "last_skill_load": "2026-11-29T20:36:02.338472+00:00",
+        "last_skill_load": "2026-12-02T17:03:14.944151+00:00",
         "role": "PublishPrep",
         "skill_file": "01-Agency-Department/engine/skills/publish-prep.md",
         "status": "EXISTING",
@@ -2245,7 +2573,7 @@
       },
       {
         "department": "03 AI Engineering",
-        "last_skill_load": "2026-11-29T20:36:02.458172+00:00",
+        "last_skill_load": "2026-12-02T17:03:15.065068+00:00",
         "role": "Voice Agent Builder",
         "skill_file": "01-Agency-Department/engine/skills/receptionist-builder.md",
         "status": "EXISTING",
@@ -2254,7 +2582,7 @@
       },
       {
         "department": "03 AI Engineering",
-        "last_skill_load": "2026-11-29T20:31:42.978584+00:00",
+        "last_skill_load": "2026-12-02T16:58:23.175622+00:00",
         "role": "Conversation Designer",
         "skill_file": "01-Agency-Department/departments/03-ai-engineering/skills/conversation-designer.md",
         "status": "EXISTING",
@@ -2290,7 +2618,7 @@
       },
       {
         "department": "03 AI Engineering",
-        "last_skill_load": "2026-11-29T19:57:03.267154+00:00",
+        "last_skill_load": "2026-12-02T16:53:42.882210+00:00",
         "role": "Calendar Integration Agent",
         "skill_file": "01-Agency-Department/departments/03-ai-engineering/skills/calendar-integration-agent.md",
         "status": "EXISTING",
@@ -2335,7 +2663,7 @@
       },
       {
         "department": "04 Client Operations",
-        "last_skill_load": "2026-11-29T20:33:42.040303+00:00",
+        "last_skill_load": "2026-12-02T17:00:46.359839+00:00",
         "role": "Business Requirement Analyst",
         "skill_file": "01-Agency-Department/sections/receive/skills/client-intake-receiver.md",
         "status": "EXISTING",
@@ -2353,7 +2681,7 @@
       },
       {
         "department": "04 Client Operations",
-        "last_skill_load": "2026-11-29T19:57:03.505708+00:00",
+        "last_skill_load": "2026-12-02T16:53:43.201185+00:00",
         "role": "Call Monitoring Agent",
         "skill_file": "01-Agency-Department/departments/04-client-operations/skills/call_monitoring.md",
         "status": "EXISTING",
@@ -2398,7 +2726,7 @@
       },
       {
         "department": "04 Client Operations",
-        "last_skill_load": "2026-11-29T20:36:01.602481+00:00",
+        "last_skill_load": "2026-12-02T17:03:14.201111+00:00",
         "role": "InboxTriager",
         "skill_file": "01-Agency-Department/engine/skills/inbox-triager.md",
         "status": "EXISTING",
@@ -2407,7 +2735,7 @@
       },
       {
         "department": "05 Research & Strategy",
-        "last_skill_load": "2026-11-29T20:31:43.231026+00:00",
+        "last_skill_load": "2026-12-02T16:58:23.416184+00:00",
         "role": "Competitor Research Agent",
         "skill_file": "01-Agency-Department/departments/05-research-strategy/skills/competitor-research-agent.md",
         "status": "EXISTING",
@@ -2461,7 +2789,7 @@
       },
       {
         "department": "05 Research & Strategy",
-        "last_skill_load": "2026-11-29T19:57:03.731366+00:00",
+        "last_skill_load": "2026-12-02T16:53:43.539992+00:00",
         "role": "Business Intelligence Agent",
         "skill_file": "01-Agency-Department/departments/05-research-strategy/skills/business-intelligence-agent.md",
         "status": "EXISTING",
@@ -2488,7 +2816,7 @@
       },
       {
         "department": "06 Finance & Admin",
-        "last_skill_load": "2026-11-29T20:36:02.955126+00:00",
+        "last_skill_load": "2026-12-02T17:03:15.560183+00:00",
         "role": "Invoice Management Agent",
         "skill_file": "01-Agency-Department/sections/ops/skills/billing-invoice-agent.md",
         "status": "EXISTING",
@@ -2506,7 +2834,7 @@
       },
       {
         "department": "06 Finance & Admin",
-        "last_skill_load": "2026-11-29T20:36:02.829220+00:00",
+        "last_skill_load": "2026-12-02T17:03:15.438617+00:00",
         "role": "Financial Reporting Agent",
         "skill_file": "01-Agency-Department/engine/skills/report-compiler.md",
         "status": "EXISTING",
@@ -2524,7 +2852,7 @@
       },
       {
         "department": "06 Finance & Admin",
-        "last_skill_load": "2026-11-29T19:57:03.948323+00:00",
+        "last_skill_load": "2026-12-02T16:53:43.856054+00:00",
         "role": "Compliance Calendar Agent",
         "skill_file": "01-Agency-Department/departments/06-finance-admin/skills/compliance-calendar-agent.md",
         "status": "EXISTING",
@@ -2578,7 +2906,7 @@
       },
       {
         "department": "07 Quality & Security",
-        "last_skill_load": "2026-11-29T19:57:04.189924+00:00",
+        "last_skill_load": "2026-12-02T16:53:44.167128+00:00",
         "role": "Access Control Agent",
         "skill_file": "01-Agency-Department/departments/07-quality-security/skills/access-control-agent.md",
         "status": "EXISTING",
@@ -2587,7 +2915,7 @@
       },
       {
         "department": "07 Quality & Security",
-        "last_skill_load": "2026-11-29T20:35:41.466783+00:00",
+        "last_skill_load": "2026-12-02T16:58:23.700474+00:00",
         "role": "Backup & Recovery Agent",
         "skill_file": "01-Agency-Department/departments/07-quality-security/skills/backup-recovery-agent.md",
         "status": "EXISTING",
@@ -2605,7 +2933,7 @@
       },
       {
         "department": "08 Product & Innovation",
-        "last_skill_load": "2026-11-29T20:31:43.605355+00:00",
+        "last_skill_load": "2026-12-02T16:58:23.822788+00:00",
         "role": "New AI Product Research Agent",
         "skill_file": "01-Agency-Department/departments/08-product-innovation/skills/new-ai-product-research-agent.md",
         "status": "EXISTING",
@@ -2623,7 +2951,7 @@
       },
       {
         "department": "08 Product & Innovation",
-        "last_skill_load": "2026-11-29T19:57:04.399244+00:00",
+        "last_skill_load": "2026-12-02T16:53:44.550122+00:00",
         "role": "Automation R&D Agent",
         "skill_file": "01-Agency-Department/departments/08-product-innovation/skills/automation-rd-agent.md",
         "status": "EXISTING",
@@ -2756,7 +3084,7 @@
   "toolpilot_subs": 0,
   "usage_ledger": {
     "monthly_cap_usd": 0.0,
-    "monthly_total_usd": 0.0,
+    "monthly_total_usd": 0,
     "over_monthly_cap": false,
     "total_calls": 64,
     "total_usd": 0.0
@@ -2782,6 +3110,22 @@
     "loop_exists": true,
     "loop_file": "00-CEO-Core/voice/loop.py",
     "reason": "The voice loop is a PC-side Python process (needs a mic + local models); this browser page cannot reach it."
+  },
+  "voice_dashboard": {
+    "brain_chain": [
+      "ollama:qwen2.5-coder:1.5b",
+      "gemini:gemini-3.5-flash-lite"
+    ],
+    "brain_first": "ollama:qwen2.5-coder:1.5b",
+    "endpoint": "POST /api/voice/turn (taskboard 8766)",
+    "endpoint_exists": true,
+    "gate": "spoken gate words only write PENDING via the ApprovalGateway, never execute",
+    "hud_wired": true,
+    "interruptible": false,
+    "script": "scripts/voice_turn.py",
+    "script_exists": true,
+    "status_endpoint": "GET /api/voice/status",
+    "turn_based": true
   },
   "workflow_auto_send": {
     "name": "Talvenor Tier 2 — Daily auto-send 18:00 Dhaka",
