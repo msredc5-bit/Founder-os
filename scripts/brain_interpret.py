@@ -31,6 +31,12 @@ Usage:
   python3 scripts/brain_interpret.py --message "write a caption"
   python3 scripts/brain_interpret.py --message "..." --business agency
   python3 scripts/brain_interpret.py --message "..." --config PATH
+  python3 scripts/brain_interpret.py --message "how many leads?" --answer
+    --answer: the brain ANSWERS in plain words (simple dashboard chat)
+    using only counts from dashboards/status.json — never names,
+    emails or phones; drafts are labelled DRAFT; gated actions are
+    never executed. Mock mode still short-circuits with
+    {"status": "mock"}.
 """
 import argparse
 import json
@@ -121,6 +127,105 @@ def interpret_reply(text, business=None):
             "task_type": task_type}
 
 
+# ------------------------------------------------------------------
+# Answer mode (simple dashboard, 2026-12-02): the brain ANSWERS the
+# founder in plain words instead of only classifying. The prompt
+# carries ONLY counts from dashboards/status.json — never names,
+# emails, phones, or any lead detail — so the brain cannot leak
+# private data to a free-tier model and cannot invent a number.
+# The brain NEVER sends, publishes, spends, deletes or uploads;
+# anything it drafts is labelled DRAFT. Same call path as
+# classification (BrainFactory.get_brain, same config); mock mode
+# short-circuits fast with {"status": "mock"}.
+# ------------------------------------------------------------------
+_ANSWER_HEAD = (
+    "You are the assistant inside the Talvenor Founder OS dashboard. "
+    "A founder asked you a question. Answer in plain, simple English "
+    "— short sentences, no jargon.\n"
+    "Use ONLY the real numbers below. Never invent a number, a name, "
+    "or a result. If you do not know, say so plainly and say what "
+    "would tell you.\n"
+    "You never send, publish, spend, delete or upload anything. If "
+    "the founder asks you to do one of those, say it needs their "
+    "approval in the Approval Center.\n"
+    "If you draft anything (a caption, an email, a script), start "
+    "the draft with \"DRAFT:\".\n"
+    "Keep the answer short.\n"
+)
+
+
+def _num(status, *keys):
+    """A count from the status dict, or 'unknown' — never a guess."""
+    value = status
+    for key in keys:
+        if not isinstance(value, dict):
+            return "unknown"
+        value = value.get(key)
+    if value is None:
+        return "unknown"
+    return value
+
+
+def build_answer_prompt(message, status=None):
+    """The answer prompt: the founder's question + the dashboard's
+    real numbers (counts only). Pure — no brain call."""
+    status = status if isinstance(status, dict) else {}
+    lines = [_ANSWER_HEAD]
+    lines.append("NUMBERS (from the dashboard — these are the only "
+                 "numbers you may use):")
+    lines.append(f"- Leads in the list: {_num(status, 'leads_total')}")
+    lines.append(f"- First emails sent: {_num(status, 'first_mails')}")
+    lines.append(f"- Paying clients: {_num(status, 'paying_clients')}")
+    lines.append(f"- Email: {_num(status, 'email')}")
+    lines.append(f"- Gate 0 (Vet Kit launch): {_num(status, 'gate0')}")
+    lines.append(f"- Vet Kit sales: "
+                 f"{_num(status, 'finance', 'gate0', 'kit_sales')}")
+    lines.append(f"- Approvals waiting: "
+                 f"{_num(status, 'approvals_pending')}")
+    lines.append(f"- PA vet clinics listed: {_num(status, 'pa_list')}")
+    lines.append(f"Question: {message!r}")
+    return "\n".join(lines)
+
+
+def _read_status(status_path):
+    """dashboards/status.json -> dict, or {} when unreadable."""
+    try:
+        with open(status_path, "r", encoding="utf-8") as fh:
+            data = json.load(fh)
+    except (FileNotFoundError, json.JSONDecodeError, OSError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def answer_with_brain(message, config_path=CONFIG_PATH,
+                      status_path=None, max_tokens=400):
+    """One brain answer in plain words. Mock mode short-circuits
+    fast (no adapter, no network). Any failure -> "error"; the
+    caller falls back to the keyword clarify reply. Never raises."""
+    mode = _brain_mode(config_path)
+    if mode == "mock":
+        return {"status": "mock",
+                "detail": "brain is mock in this config — keyword "
+                          "parser decides"}
+    if status_path is None:
+        status_path = os.path.join(REPO_ROOT, "dashboards", "status.json")
+    try:
+        if CEO_CORE_DIR not in sys.path:
+            sys.path.insert(0, CEO_CORE_DIR)
+        from brain import BrainFactory  # noqa: PLC0415
+        brain = BrainFactory.get_brain("agency",
+                                       config_path=config_path)
+        reply = brain.complete(
+            build_answer_prompt(message, _read_status(status_path)),
+            max_tokens=max_tokens)
+    except Exception as exc:  # noqa: BLE001 — reported, never raised
+        return {"status": "error",
+                "detail": f"{type(exc).__name__}: {exc}"}
+    if not isinstance(reply, str) or not reply.strip():
+        return {"status": "error", "detail": "empty brain reply"}
+    return {"status": "ok", "answer": reply.strip()}
+
+
 def _brain_mode(config_path=CONFIG_PATH):
     """config.json "brain" — "mock" when missing/unreadable."""
     try:
@@ -164,7 +269,20 @@ def main(argv=None):
                         choices=[None, "agency", "products", "content"])
     parser.add_argument("--config", default=CONFIG_PATH)
     parser.add_argument("--max-tokens", type=int, default=300)
+    parser.add_argument("--answer", action="store_true",
+                        help="answer mode: reply in plain words "
+                             "instead of classifying")
+    parser.add_argument("--status", default=None,
+                        help="status.json path for answer mode "
+                             "(default: dashboards/status.json)")
     args = parser.parse_args(argv)
+    if args.answer:
+        out = answer_with_brain(
+            args.message, config_path=args.config,
+            status_path=args.status,
+            max_tokens=max(args.max_tokens, 400))
+        print(json.dumps(out, ensure_ascii=False))
+        return 0
     out = interpret_with_brain(args.message, business=args.business,
                                config_path=args.config,
                                max_tokens=args.max_tokens)

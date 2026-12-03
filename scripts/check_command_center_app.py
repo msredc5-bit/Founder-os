@@ -5,11 +5,18 @@ What it checks (offline ONLY — no network beyond localhost test
 ports, no live LLM call, no live brain key, temp stores only,
 never the real store/; $0):
 
-  1. One-click entry: run_command_center.bat starts BOTH servers
-     (taskboard 8766 + dashboard 8765), binds 127.0.0.1 only,
-     runs the health check, opens command-center.html; and
-     run_local.bat is byte-identical to the pre-build backup
-     (dashboard-only, untouched).
+  1. One-click entry: run_command_center.bat starts Ollama (the
+     local brain — best-effort, never blocks the app) + BOTH
+     servers (taskboard 8766 + dashboard 8765), binds 127.0.0.1
+     only, runs the health check, opens the HUD dashboard
+     (index.html at http://localhost:8765/); and run_local.bat
+     opens the HUD dashboard at / too (dashboard-only, no
+     taskboard — Boss's order 2026-12-02; the old
+     byte-identical-to-backup guard went stale when the bat's
+     opened page changed). (localhost, not 127.0.0.1: the
+     taskboard's CORS
+     allows exactly the localhost:8765 origin, so the bat must open
+     that origin — 2026-12-02 CORS fix, verified in a real browser.)
   2. /api/health endpoint + live smoke on test ports (18765/18766)
      from a slim repo copy: GET /api/health -> 200 {"status":
      "ok"}; POST /api/chat -> draft-ready; GET /api/events -> 200.
@@ -59,8 +66,6 @@ import urllib.error
 import urllib.request
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-BACKUP = os.path.expanduser(
-    "~/workspace/backups/command-center-app-before-2026-11-29")
 TEST_DASH_PORT = 18765
 TEST_TASK_PORT = 18766
 
@@ -184,9 +189,16 @@ def main():
     bat_path = os.path.join(BASE, "run_command_center.bat")
     bat = _read(bat_path) if os.path.exists(bat_path) else ""
     local_bat = os.path.join(BASE, "run_local.bat")
-    local_before = os.path.join(BACKUP, "run_local.bat")
-    local_ok = os.path.exists(local_before) and \
-        _sha(local_bat) == _sha(local_before)
+    local_text = _read(local_bat)
+    # run_local.bat (Boss's order 2026-12-02): opens the HUD
+    # dashboard at / now. The old byte-identical-to-backup guard
+    # went stale the day the bat's opened page changed, so the
+    # check asserts the intended content instead: opens /,
+    # dashboard-only, no taskboard, Command Center still named.
+    local_ok = (
+        'start "" "http://localhost:8765/"' in local_text
+        and "Does not run the taskboard" in local_text
+        and "command-center.html" in local_text)
     entry_ok = (
         os.path.exists(bat_path)
         # The real START commands — not mere mentions: a REM line or
@@ -197,15 +209,24 @@ def main():
         in bat
         and "--bind 127.0.0.1" in bat
         and "python scripts\\app_health.py --wait" in bat
-        and 'start "" "http://127.0.0.1:8765/command-center.html"' in bat
+        # Simple dashboard (2026-12-02): the bat opens the simple
+        # landing page at the root URL (index.html). The Command
+        # Center's 21 modules live at command-center.html, linked
+        # from it — the bat no longer opens that page directly.
+        and 'start "" "http://localhost:8765/"' in bat
+        # One-click also starts Ollama (the local brain) when it is
+        # installed — best-effort: a missing Ollama never blocks
+        # the app, so the check only asks that the start is there.
+        and "ollama serve" in bat
         and "0.0.0.0" not in bat
         and "Does not run the taskboard" in _read(local_bat)
         and local_ok)
-    check("one-click entry: run_command_center.bat starts BOTH "
-          "servers (127.0.0.1 only) + health check + opens the "
-          "dashboard; run_local.bat byte-identical to the backup "
-          "(dashboard-only, untouched)", entry_ok,
-          f"backup_match={local_ok}")
+    check("one-click entry: run_command_center.bat starts Ollama "
+          "(when installed) + BOTH servers (127.0.0.1 only) + "
+          "health check + opens the HUD dashboard; "
+          "run_local.bat opens the HUD dashboard at / "
+          "(dashboard-only, no taskboard)", entry_ok,
+          f"local_ok={local_ok}")
 
     # ---------- servers up (slim copy, test ports) ----------
     tmp = tempfile.mkdtemp(prefix="cc-app-check-")

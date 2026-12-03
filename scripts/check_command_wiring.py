@@ -183,10 +183,12 @@ def main():
         and os.path.exists(os.path.join(cc_dir, "event_stream.py"))
         and os.path.exists(os.path.join(cc_dir, "README.md"))
         and '"/api/chat"' in server and '"/api/events"' in server
+        and '"/api/voice/turn"' in server and '"/api/voice/status"' in server
         and 'id="chat-input"' in html
         and 'id="exec-live-body"' in html)
     check("wiring inventory: command_center/ modules + /api/chat + "
-          "/api/events + live chat input + live feed table", inv_ok)
+          "/api/events + /api/voice/turn + /api/voice/status + live chat "
+          "input + live feed table", inv_ok)
 
     # ---------- 2. Gateway table vs the real chief tables ----------
     derived = {}

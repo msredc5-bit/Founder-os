@@ -24,6 +24,12 @@ What this module does NOT do:
     way. The brain NEVER sets a gated action or a gate word; those
     come from the KNOWN_TYPES table only. It never calls a send,
     publish, spend or delete path.
+  * Simple dashboard (2026-12-02): when the brain is live but the
+    message is not a task (it declined to classify — "unmapped"),
+    the gateway asks the SAME brain_interpret.py script in answer
+    mode for a plain-words reply, using only counts from
+    dashboards/status.json. The answer is conversation only — it
+    never executes anything and never attaches a gate word.
   * It never executes a gated action itself. A gated task comes
   * It never attaches the gate word "ok" from chat text — "ok" is
     too common a casual word. Ok-gated drafts are approved in the
@@ -46,6 +52,11 @@ RUN_OFFICE = os.path.join(REPO_ROOT, "scripts", "run_office.py")
 # `src` package ever loads into the taskboard server process).
 BRAIN_INTERPRET = os.path.join(REPO_ROOT, "scripts", "brain_interpret.py")
 BRAIN_TIMEOUT_S = 60
+# Simple dashboard (2026-12-02): the brain also ANSWERS plain
+# questions. A cold local model can take a while to load, so the
+# answer call gets a longer timeout than classification.
+BRAIN_ANSWER_TIMEOUT_S = 120
+STATUS_PATH = os.path.join(REPO_ROOT, "dashboards", "status.json")
 DEFAULT_STORE_DIR = os.path.join(REPO_ROOT, "store")
 RUN_TIMEOUT_S = 300
 MAX_MESSAGE_LEN = 2000
@@ -220,14 +231,21 @@ def _word_present(word, text):
 
 
 def _run_brain_interpret(message, business=None,
-                         timeout=BRAIN_TIMEOUT_S):
+                         timeout=BRAIN_TIMEOUT_S, mode="classify"):
     """Subprocess call to scripts/brain_interpret.py. Returns the
     parsed JSON dict, or None on any failure (script missing,
     timeout, bad JSON, non-zero exit). Never raises — the caller
-    falls back to the keyword parser."""
+    falls back to the keyword parser.
+    mode="classify" (default): business + task_type.
+    mode="answer": the brain answers in plain words, using only
+    counts from dashboards/status.json. Same call site — the
+    wiring check allows exactly two subprocess call sites in
+    this file, and this helper is one of them."""
     cmd = [sys.executable, BRAIN_INTERPRET, "--message", message]
     if business:
         cmd += ["--business", business]
+    if mode == "answer":
+        cmd += ["--answer", "--status", STATUS_PATH]
     try:
         proc = subprocess.run(cmd, capture_output=True, text=True,
                               timeout=timeout)
@@ -240,6 +258,21 @@ def _run_brain_interpret(message, business=None,
     except json.JSONDecodeError:
         return None
     return data if isinstance(data, dict) else None
+
+
+def answer_with_brain(message, business=None):
+    """Ask the live brain for a plain-words answer. Only called
+    when the brain already proved itself live by declining to
+    classify ("unmapped"); on "mock"/"error" the caller never
+    calls this. Returns the brain_interpret.py answer dict.
+    Never raises."""
+    result = _run_brain_interpret(
+        message, business=business,
+        timeout=BRAIN_ANSWER_TIMEOUT_S, mode="answer")
+    if result is None:
+        return {"status": "error",
+                "detail": "brain_interpret.py did not answer"}
+    return result
 
 
 def interpret_with_brain(message, business=None):
@@ -464,6 +497,21 @@ def run_chat(message, business=None, store_dir=None,
         parsed = parse_message(message, business=business)
         interpretation = "keyword"
     if parsed["status"] != "task":
+        # Simple dashboard (2026-12-02): the brain ANSWERS when it
+        # is live. Classification said "unmapped" — the brain is up
+        # but the message is not a task (a question, a status
+        # check). Ask it in plain words; on any failure keep the
+        # keyword clarify reply. "mock"/"error" mean the brain is
+        # not there — no answer call is made.
+        if brain.get("status") == "unmapped":
+            ans = answer_with_brain(raw, business=business)
+            if ans.get("status") == "ok" and ans.get("answer"):
+                return {"status": "clarify",
+                        "reply": ans["answer"],
+                        "business": business, "task_type": None,
+                        "gated_action": None, "result": None,
+                        "interpretation": "brain",
+                        "brain_status": "ok", "brain_answer": True}
         return {"status": "clarify", "reply": parsed["reply"],
                 "business": business, "task_type": None,
                 "gated_action": None, "result": None,

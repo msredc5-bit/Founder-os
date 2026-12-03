@@ -707,6 +707,23 @@ def main():
           "mic not live in browser",
           vc_ok, f"gate_phrases={sorted(gp)}")
 
+    # 15b. voice_dashboard hand-off vs the code (2026-12-03).
+    vd = (status or {}).get("voice_dashboard") or {}
+    vd_ok = (
+        vd.get("endpoint_exists") is True
+        and vd.get("script_exists") is True
+        and vd.get("hud_wired") is True
+        and vd.get("turn_based") is True
+        and vd.get("interruptible") is False
+        and vd.get("brain_first") == "ollama:qwen2.5-coder:1.5b"
+        and "PENDING" in str(vd.get("gate")))
+    check("voice_dashboard hand-off matches code (endpoint + script + "
+          "HUD wired; turn-based, not interruptible; Ollama first; "
+          "gate words only PENDING)",
+          vd_ok, f"endpoint={vd.get('endpoint_exists')} "
+          f"script={vd.get('script_exists')} hud={vd.get('hud_wired')} "
+          f"brain_first={vd.get('brain_first')}")
+
     # 16. personas vs 00-CEO-Core/personas.json.
     ps = (status or {}).get("personas") or {}
     personas_file = json.loads(_read(os.path.join(
@@ -777,8 +794,9 @@ def main():
                     == published_recent:
                 run_found = True
                 break
-    call_lines = _read(os.path.join(BASE, "logs",
-                                    "dev_brain_calls.jsonl")).splitlines()
+    call_lines = (_snapshot(os.path.join(BASE, "logs",
+                                         "dev_brain_calls.jsonl"))
+                  or "").splitlines()
     want_calls = []
     for ln in call_lines:
         if not ln.strip():
@@ -1644,6 +1662,57 @@ def main():
     finally:
         server.shutdown()
         server.server_close()
+
+    # ---------- H. HUD Stage 1 — Founder Overview panels ----------
+    hud = _read(os.path.join(DASH, "index.html"))
+    hud_nostyle = _strip_style(hud)
+
+    def _panel_block(pid):
+        start = hud_nostyle.find(f'id="{pid}"')
+        if start < 0:
+            return ""
+        sec_start = hud_nostyle.rfind("<section", 0, start)
+        sec_end = hud_nostyle.find("</section>", start)
+        if sec_start < 0 or sec_end < 0:
+            return ""
+        return hud_nostyle[sec_start:sec_end]
+
+    stage1_ids = ("tasks-panel", "divisions-panel", "budget-panel")
+    check("HUD has the 3 Stage 1 panels (tasks / divisions / budget)",
+          all(f'id="{pid}"' in hud for pid in stage1_ids),
+          "present=" + str([pid for pid in stage1_ids
+                            if f'id="{pid}"' in hud]))
+    check("tasks panel reads live /api/tasks with status.json "
+          "task_counts fallback",
+          "/api/tasks" in hud and "task_counts" in hud
+          and "renderTasksSnapshot" in hud
+          and "paintTasks" in hud,
+          "api_tasks=" + str("/api/tasks" in hud)
+          + " task_counts=" + str("task_counts" in hud))
+    check("division + budget panels read every number from "
+          "status.json (departments / digital_business / "
+          "content_creation / usage_ledger / spend_cap_usd)",
+          all(k in hud for k in
+              ("departments", "digital_business", "content_creation",
+               "usage_ledger", "spend_cap_usd")),
+          "missing=" + str([k for k in
+                             ("departments", "digital_business",
+                              "content_creation", "usage_ledger",
+                              "spend_cap_usd") if k not in hud]))
+    def _panel_digits(pid):
+        block = _panel_block(pid)
+        if not block:
+            return "missing"
+        text = re.sub(r"<[^>]+>", "", block)
+        m = re.search(r"\d+", text)
+        return m.group(0) if m else None
+
+    check("no hardcoded numbers in the 3 new panels' static text "
+          "(every number has a source)",
+          all(_panel_digits(pid) is None for pid in stage1_ids),
+          "digits_in=" + str({pid: _panel_digits(pid)
+                              for pid in stage1_ids
+                              if _panel_digits(pid) is not None}))
 
     # 14. Real stores untouched.
     check("real store/approvals.json untouched by this check run",

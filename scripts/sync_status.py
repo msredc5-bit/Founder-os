@@ -159,6 +159,16 @@ def read_pa_list_count():
         return UNKNOWN
 
 
+def read_leads_total():
+    """Count of leads in store/leads.json (leads-v1) — unknown if
+    the file is missing or unreadable. Never invents a count."""
+    data = _read_json(os.path.join(BASE, "store", "leads.json"))
+    if not isinstance(data, dict):
+        return UNKNOWN
+    leads = data.get("leads")
+    return len(leads) if isinstance(leads, list) else UNKNOWN
+
+
 def read_toolpilot_subs():
     text = _read_text(os.path.join(
         BASE, "03-Content-Creation-Department", "toolpilot-status.md"))
@@ -1156,6 +1166,42 @@ def read_voice_command(cfg):
         "brain_note": ("The loop speaks the brain's answer; with a "
                        "mock brain the answer is a draft "
                        "(voice/loop.py docstring)."),
+    }
+
+
+def read_voice_dashboard():
+    """Dashboard voice hand-off (2026-12-03): the HUD mic starts a
+    live voice turn in the browser — mic audio -> taskboard
+    POST /api/voice/turn -> STT (Vosk en / sherpa-onnx bn) -> chat
+    gateway + brain (Ollama first) -> Piper TTS -> browser playback.
+    Turn-based (no interruption); spoken gate words only write
+    PENDING via the ApprovalGateway, never execute. This record is
+    about the BROWSER hand-off; the terminal loop stays in
+    voice_command above."""
+    server_path = os.path.join(BASE, "scripts", "taskboard_server.py")
+    turn_path = os.path.join(BASE, "scripts", "voice_turn.py")
+    hud_path = os.path.join(BASE, "dashboards", "index.html")
+    server_src = _read_text(server_path) or ""
+    hud_src = _read_text(hud_path) or ""
+    cfg = _read_json(os.path.join(BASE, "00-CEO-Core", "config.json"))
+    chain = []
+    if isinstance(cfg, dict):
+        chain = (cfg.get("development_brain") or {}).get("fallback_chain") \
+            or []
+    return {
+        "endpoint": "POST /api/voice/turn (taskboard 8766)",
+        "status_endpoint": "GET /api/voice/status",
+        "endpoint_exists": "/api/voice/turn" in server_src,
+        "script": "scripts/voice_turn.py",
+        "script_exists": os.path.exists(turn_path),
+        "hud_wired": "/api/voice/turn" in hud_src
+                     and "getUserMedia" in hud_src,
+        "turn_based": True,
+        "interruptible": False,
+        "brain_first": chain[0] if chain else UNKNOWN,
+        "brain_chain": chain,
+        "gate": ("spoken gate words only write PENDING via the "
+                 "ApprovalGateway, never execute"),
     }
 
 
@@ -2244,6 +2290,7 @@ def collect_status():
         "gates_enabled": gates.get("enabled", UNKNOWN),
         "spend_cap_usd": cfg.get("spend_cap_usd", UNKNOWN),
         "first_mails": honest.get("first_mails_sent", UNKNOWN),
+        "leads_total": read_leads_total(),
         "paying_clients": honest.get("paying_clients", UNKNOWN),
         "email": email,
         "gate0": read_gate0_status(),
@@ -2281,6 +2328,7 @@ def collect_status():
         # F2 batch 3 — additive keys only; existing keys never renamed.
         "chat": read_chat(cfg),
         "voice_command": read_voice_command(cfg),
+        "voice_dashboard": read_voice_dashboard(),
         "personas": read_personas(),
         "execution": read_execution(task_records),
         "memory": read_memory(),
@@ -2564,8 +2612,11 @@ def write_ceo_report_json(status):
     """Publishes the latest CEO report JSON into dashboards/ so the
     Command Center (same origin) can fetch it. Copies the file
     status["ceo_report"]["path"] byte-for-byte when it is a .json
-    report; removes a stale dashboards/ceo-report.json when no report
-    is available, so the UI never shows an old report as live.
+    report. When no report is available the existing published
+    dashboards/ceo-report.json is KEPT (never deleted) and a loud
+    WARNING is printed, so a sync can never destroy a committed
+    dashboard file — a stale report is safer than a deleted one,
+    and the warning makes the missing source visible.
     Never raises — a missing report is "unknown", not a crash."""
     out = os.path.join(BASE, "dashboards", "ceo-report.json")
     ceo = status.get("ceo_report") or {}
@@ -2579,7 +2630,9 @@ def write_ceo_report_json(status):
                 f.write(data)
             return out
         if os.path.exists(out):
-            os.remove(out)
+            print("WARNING: no CEO report available — keeping "
+                  "existing dashboards/ceo-report.json, not deleting it")
+            return out
     except OSError:
         pass
     return None
